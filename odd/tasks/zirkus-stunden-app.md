@@ -1,0 +1,42 @@
+# Zirkus-Stunden — app real (artboard 01)
+
+Stack nuevo, sin código previo: SPA/PWA en Vite + React + TypeScript, datos locales tras un repositorio sustituible, deploy estático en Cloudflare Pages y Supabase (Auth + Postgres) cuando llegue el login. Artboard de referencia: `design/zirkus-stunden/01-semana-toque.html`.
+
+## Specs
+
+**S1** — Visual: implementar el artboard como spec visual, mapeando sus partes a componentes y estilos reales, sin copiar el HTML del artboard.
+> "Implement it in the project's real stack. Use the artboard as the visual spec: map its parts to the project's existing components and styles, and do not copy the artboard HTML verbatim."
+
+**S2** — Cuentas: el diseño de datos debe permitir registro y propiedad de la información, con login social/Google rápido.
+> "necesitamos al menos control de cuentas de usuario para que se puedan registrar a quien pertenece cada informacion, usa la que lo tenga y donde podamos ademas implementar login de red social o de google rapidamente"
+
+**S3** — Datos de esta versión: locales, detrás de un repositorio sustituible; Supabase entra después sin cambiar UI ni tipos.
+> "Local ahora, Supabase después (recomendado)"
+
+**S4** — Repositorio git dentro del proyecto, con rama de trabajo y commits por unidad.
+> "Inicializar git en SportJugend/"
+
+**S5** — Comportamiento heredado del artboard (todos los comentarios aplicados): mes/semana/día con un selector; flechas de período; horas y tarifa destacadas; "hoy" real; engranaje; idioma es-CL/de/en con banderas; encargado + teléfono con WhatsApp; hoja del día con chips y "No puedo asistir" (profesores disponibles con horario y teléfono, sin distancia, mensaje corto de WhatsApp que pide confirmación); reemplazos con estados **Pendiente**/**Confirmado** (`requested` → `taken`), aceptación solo del profesor, cancelación solo mientras está pendiente; historial con badge de una línea y colores de estado; la asociación no se repite en el historial.
+
+## Tasks
+
+| ID | Specs | Tarea | Commit |
+| --- | --- | --- | --- |
+| T1 | S4 | Scaffold Vite + React + TS + Vitest, tokens del artboard, git init + rama | `chore: scaffold vite react app` |
+| T2 | S5 | Dominio puro: claves de día UTC, períodos, totales, transiciones de reemplazo | `feat(domain): day keys, periods and totals` |
+| T3 | S5 | i18n es-CL/de/en con `Intl`, dinero `de-DE` EUR | `feat(i18n): es-cl, de and en` |
+| T4 | S3 | Persistencia local versionada + seed de datos reales | `feat(store): local persisted store` |
+| T5 | S1 S5 | Barra superior, cabecera de período y selector de vista | `feat(shell): org bar and period header` |
+| T6 | S1 S5 | Vistas Mes / Semana / Día | `feat(calendar): month, week and day views` |
+| T7 | S1 S5 | Hoja del día: horas, "No puedo asistir", profesores y preview de WhatsApp | `feat(day-sheet): hours and cover request` |
+| T8 | S1 S5 | Hoja de reemplazos con estados y vista del profesor | `feat(replacements): requests and teacher view` |
+| T9 | S1 S2 S5 | Ajustes, historial, verificación en navegador | `feat(settings): org settings and history` |
+
+## Log
+
+**L1** — Pedido original:
+> "Implement the design artboard design/zirkus-stunden/01-semana-toque.html — Artboard: design/zirkus-stunden/01-semana-toque.html, Title: Semana a un toque, Tradeoff: Registrar cuesta dos toques y el mes entero entra en una pantalla; un solo selector abajo cambia entre día, semana y mes y las flechas junto al título mueven el período. Se pierde detalle por clase (horario, grupo, notas largas). Implement it in the project's real stack. Use the artboard as the visual spec: map its parts to the project's existing components and styles, and do not copy the artboard HTML verbatim. Report progress with the gentle_design tool: action "handoff", target "zirkus-stunden/01-semana-toque.html", status "in_progress" when you start; status "implemented" when it is done, with previewUrl set to the running app's loopback URL (localhost, 127.0.0.1 or [::1]) when one is running, so the canvas can compare it with the artboard. This design is not linked to an ODD feature document: size it under the project's ODD rules as usual. This handoff itself commits nothing."
+
+**L2** — El proyecto no tenía código ni stack; se preguntó y el usuario eligió: deploy con cuentas/login social (se resolvió Cloudflare Pages + Supabase Auth/Postgres para la fase 2), datos locales ahora, repo git en `SportJugend/`.
+
+**L3** — Verificación de plataforma: Supabase Free = 500 MB DB, 50k MAU, 2 proyectos, pausa tras 7 días de inactividad; Cloudflare Pages = hosting estático gratis e ilimitado. Neon Free = 1 GB sin pausa pero sin auth.
