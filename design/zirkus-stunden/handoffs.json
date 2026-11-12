@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-semana-toque.html",
+  "handoffs": {
+    "01-semana-toque.html": {
+      "status": "in_progress",
+      "queued": false,
+      "sentAt": "2026-11-12T19:17:53.058Z",
+      "startedAt": "2026-11-12T23:56:24.436Z",
+      "implementedAt": null,
+      "note": "Scaffolding Vite + React + TS, dominio puro con tests, luego vistas y hojas del artboard 01."
+    }
+  }
+}

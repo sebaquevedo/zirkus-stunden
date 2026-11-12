@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zirkus-Stunden · Hoy y próxima clase</title>
+<style>
+  :root {
+    --bg: #0f1312;
+    --card: #191f1d;
+    --card-2: #212825;
+    --line: #2b332f;
+    --ink: #eef3f0;
+    --ink-soft: #93a29b;
+    --amber: #f5b544;
+    --amber-ink: #20180a;
+    --green: #6ee7a8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #050706;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    display: flex; justify-content: center;
+  }
+  .app {
+    width: 390px; height: 844px;
+    background: var(--bg);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .top { padding: 18px 18px 10px; }
+  .top .eyebrow {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .14em;
+    color: var(--ink-soft);
+  }
+  .top h1 { margin: 4px 0 0; font-size: 25px; letter-spacing: -.03em; }
+  .orgrow { display: flex; align-items: center; gap: 7px; margin-top: 10px; }
+  .orgsel, .orgadd {
+    display: inline-flex; align-items: center; gap: 7px;
+    font: inherit; font-size: 11.5px; font-weight: 600;
+    padding: 6px 11px; min-height: 32px; border-radius: 999px; cursor: pointer;
+    background: var(--card); border: 1px solid var(--line); color: var(--ink);
+    white-space: nowrap;
+  }
+  .orgsel i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); display: block; flex: 0 0 auto; }
+  .orgsel .chev { font-size: 9px; color: var(--ink-soft); margin-left: 1px; }
+  .orgadd { background: transparent; border-style: dashed; color: var(--ink-soft); font-weight: 600; }
+  .orgsel:hover, .orgadd:hover { border-color: var(--ink-soft); color: var(--ink); }
+  .orgsel[aria-expanded="true"] { border-color: var(--amber); color: var(--amber); }
+
+  .picker {
+    position: absolute; inset: 0; z-index: 6;
+    background: rgba(4, 7, 6, .58);
+    display: grid; align-items: end;
+  }
+  .picker[hidden] { display: none; }
+  .picker-sheet {
+    background: var(--card); border-top: 1px solid var(--line);
+    border-radius: 18px 18px 0 0; padding: 14px 14px 18px;
+  }
+  .picker-title {
+    margin: 0 0 10px; font-size: 10.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .12em; color: var(--ink-soft);
+  }
+  .picker ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+  .pick {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font: inherit; font-size: 13px; font-weight: 600; text-align: left;
+    padding: 12px 14px; border-radius: 12px; cursor: pointer;
+    background: var(--card-2); border: 1px solid var(--line); color: var(--ink);
+  }
+  .pick small { font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+  .pick[aria-selected="true"] { border-color: var(--amber); color: var(--amber); }
+  .picker-add {
+    width: 100%; font: inherit; font-size: 13px; font-weight: 700; min-height: 46px;
+    border-radius: 12px; border: 1px dashed var(--line);
+    background: transparent; color: var(--amber); cursor: pointer;
+  }
+
+  .empty { padding: 4px 0 2px; }
+  .empty b { font-size: 15px; letter-spacing: -.01em; }
+  .empty p { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+
+  .scroll { overflow-y: auto; padding: 4px 14px 8px; }
+
+  .hero {
+    background: linear-gradient(160deg, #22302a, #18201d);
+    border: 1px solid #33403a;
+    border-radius: 20px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -40px; top: -50px;
+    width: 150px; height: 150px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(245, 181, 68, .32), transparent 68%);
+  }
+  .hero .when { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--amber); }
+  .hero h2 { margin: 8px 0 4px; font-size: 19px; letter-spacing: -.02em; }
+  .hero p { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+  .hero .logged {
+    display: flex; align-items: center; gap: 8px; margin-top: 14px;
+    font-size: 12px; color: var(--green); font-weight: 600;
+  }
+  .hero .logged .pill {
+    background: rgba(110, 231, 168, .12); border: 1px solid rgba(110, 231, 168, .3);
+    padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums;
+  }
+  .actions { display: flex; gap: 8px; margin-top: 16px; position: relative; z-index: 1; }
+  .actions button {
+    font: inherit; font-size: 13px; font-weight: 700; border-radius: 13px;
+    padding: 12px 14px; cursor: pointer; border: 1px solid var(--line);
+    background: var(--card-2); color: var(--ink); min-height: 46px;
+  }
+  .actions .go { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
+  .actions .ghost { color: var(--ink-soft); font-weight: 600; }
+
+  h3.sect {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .14em;
+    color: var(--ink-soft); margin: 18px 4px 9px; font-weight: 600;
+  }
+
+  .next {
+    display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 12px; margin-bottom: 8px;
+  }
+  .next .cal {
+    text-align: center; border-radius: 11px; background: var(--card-2);
+    border: 1px solid var(--line); padding: 6px 0;
+  }
+  .next .cal b { display: block; font-size: 17px; letter-spacing: -.02em; }
+  .next .cal span { font-size: 9.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); }
+  .next .info b { display: block; font-size: 13.5px; letter-spacing: -.01em; }
+  .next .info span { font-size: 11.5px; color: var(--ink-soft); }
+  .next .log {
+    font: inherit; font-size: 12px; font-weight: 700; min-height: 40px;
+    border-radius: 11px; padding: 0 12px; cursor: pointer;
+    background: transparent; border: 1px solid var(--line); color: var(--amber);
+    font-variant-numeric: tabular-nums;
+  }
+  .next .log[data-done="true"] { background: rgba(110, 231, 168, .12); border-color: rgba(110, 231, 168, .35); color: var(--green); }
+  .next.rest { opacity: .55; }
+
+  .year { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 12px 11px; }
+  .year .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+  .year .m {
+    text-align: center; font-size: 9.5px; color: var(--ink-soft);
+    border-radius: 7px; padding: 7px 0 6px; background: var(--card-2);
+    border: 1px solid transparent; letter-spacing: .02em;
+  }
+  .year .m b { display: block; font-size: 11px; color: var(--ink); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .year .m.has { background: rgba(245, 181, 68, .14); border-color: rgba(245, 181, 68, .35); }
+  .year .m.has b { color: var(--amber); }
+  .year .foot {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
+    font-size: 11.5px; color: var(--ink-soft);
+  }
+  .year .foot b { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .alert {
+    display: flex; gap: 9px; align-items: flex-start; margin-top: 12px;
+    background: rgba(245, 181, 68, .1); border: 1px solid rgba(245, 181, 68, .32);
+    border-radius: 14px; padding: 11px 12px; font-size: 11.5px; line-height: 1.45;
+    color: #f3dcae;
+  }
+  .alert b { color: var(--amber); }
+
+  /* ---------- vistas ---------- */
+  .view[hidden] { display: none; }
+
+  /* ---------- mes ---------- */
+  .mes-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 12px; margin: 2px 2px 12px;
+  }
+  .mes-money .label {
+    display: block; font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--amber);
+  }
+  .mes-money b {
+    display: block; font-size: 25px; letter-spacing: -.02em;
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .mes-money .d {
+    display: block; font-size: 11px; color: var(--ink-soft);
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .mes-side { text-align: right; font-size: 11px; color: var(--ink-soft); line-height: 1.45; }
+  .mes-side b { display: block; font-size: 13px; color: var(--ink); }
+
+  .monthcal {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 10px;
+  }
+  .monthcal .dow {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    margin-bottom: 6px; text-align: center;
+    font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+  }
+  .monthcal .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .monthcal .d {
+    aspect-ratio: 1 / 1.06; display: grid; place-items: center; align-content: center; gap: 0;
+    border-radius: 10px; background: var(--card-2); border: 1px solid transparent;
+    font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+  }
+  .monthcal .d small { display: block; font-size: 9px; font-weight: 700; }
+  .monthcal .d.out { background: transparent; color: #5c675f; }
+  .monthcal .d.has {
+    background: rgba(245, 181, 68, .16); border-color: rgba(245, 181, 68, .38);
+    color: var(--amber); font-weight: 700;
+  }
+  .monthcal .d.today { outline: 2px solid var(--amber); outline-offset: -2px; }
+
+  ul.regs { list-style: none; margin: 0 0 4px; padding: 0; }
+  ul.regs li {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 13px;
+  }
+  ul.regs li:last-child { border-bottom: 0; }
+  ul.regs .when2 { color: var(--ink-soft); font-size: 12px; }
+  ul.regs .when2 b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+  ul.regs .h { color: var(--amber); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  ul.regs .tag2 {
+    font-size: 10.5px; color: var(--ink-soft); border: 1px solid var(--line);
+    border-radius: 999px; padding: 2px 8px; margin-left: 6px;
+  }
+
+  /* ---------- ajustes ---------- */
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px; margin-bottom: 10px;
+  }
+  .orgcard b { display: block; font-size: 15px; letter-spacing: -.01em; }
+  .orgcard span { font-size: 12px; color: var(--ink-soft); }
+  .field { display: grid; gap: 6px; margin-bottom: 12px; }
+  .field:last-of-type { margin-bottom: 0; }
+  .field label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--ink-soft);
+  }
+  .field input {
+    font: inherit; font-size: 15px; min-height: 44px; padding: 0 12px;
+    border-radius: 11px; border: 1px solid var(--line);
+    background: var(--card-2); color: var(--ink); width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  .money-row { display: flex; align-items: center; gap: 8px; }
+  .money-row input { flex: 1 1 auto; }
+  .money-row .cur {
+    flex: 0 0 auto; min-height: 44px; display: grid; place-items: center;
+    padding: 0 12px; border-radius: 11px; border: 1px dashed var(--line);
+    color: var(--ink-soft); font-weight: 700;
+  }
+  .sum {
+    margin: 12px 0 0; padding: 10px 12px; border-radius: 12px;
+    background: rgba(245, 181, 68, .1); border: 1px solid rgba(245, 181, 68, .3);
+    font-size: 12px; line-height: 1.45; color: #f3dcae; white-space: pre-line;
+    font-variant-numeric: tabular-nums;
+  }
+
+  nav {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line); background: #0c100f;
+  }
+  nav button {
+    font: inherit; font-size: 10.5px; letter-spacing: .04em;
+    background: none; border: 0; color: var(--ink-soft); cursor: pointer;
+    padding: 12px 0 14px; display: grid; gap: 3px; justify-items: center;
+  }
+  nav button span:first-child { font-size: 16px; line-height: 1; }
+  nav button[aria-current="page"] { color: var(--amber); }
+
+  button:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="eyebrow" id="topEyebrow">Jueves 29 · octubre 2026</div>
+    <h1 id="topTitle">Hoy</h1>
+    <div class="orgrow">
+      <button class="orgsel" id="orgSel" type="button" aria-haspopup="listbox" aria-expanded="false">
+        <i></i><span id="orgName">SportJugend e.V.</span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <button class="orgadd" id="orgAdd" type="button">+ Asociación</button>
+    </div>
+  </div>
+
+  <div class="picker" id="picker" hidden>
+    <div class="picker-sheet" role="dialog" aria-label="Elegir asociación">
+      <p class="picker-title">Asociación</p>
+      <ul role="listbox" id="orgList"></ul>
+      <button class="picker-add" type="button" id="pickerAdd">+ Añadir otra asociación</button>
+    </div>
+  </div>
+
+  <div class="scroll">
+    <section class="view" id="view-hoy">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div id="heroBody">
+        <div class="when" id="heroWhen">Hoy · 15:00–16:30</div>
+        <h2 id="heroTitle">Zirkus · grupo de niños</h2>
+        <p>30. Grundschule, Dresden · con Jule</p>
+        <div class="logged"><span class="pill" id="heroHours">1,5 h</span> registrado</div>
+        <div class="actions">
+          <button class="go" type="button" id="addHalf">+ 0,5 h</button>
+          <button class="ghost" type="button" id="clearHero">Borrar</button>
+          <button class="ghost" type="button" id="nota">Nota</button>
+        </div>
+      </div>
+      <div class="empty" id="heroEmpty" hidden>
+        <b>Todavía no hay clases acá</b>
+        <p>Registrá la primera clase de esta asociación y el resumen del mes aparece solo.</p>
+      </div>
+    </section>
+
+    <h3 class="sect">Próximas</h3>
+    <div class="next">
+      <div class="cal"><b>30</b><span>vie</span></div>
+      <div class="info"><b>Zirkus · niños</b><span>30. Grundschule · 3 h previstas</span></div>
+      <button class="log" type="button" data-key="2026-10-30" data-h="3" data-done="false">3 h</button>
+    </div>
+    <div class="next">
+      <div class="cal"><b>05</b><span>sáb</span></div>
+      <div class="info"><b>Zirkus · taller</b><span>Sábado 5 · fuera de tus días (jue · vie), revisá la fecha</span></div>
+      <button class="log" type="button" data-key="2026-12-05" data-h="3" data-done="false">3 h</button>
+    </div>
+    <h3 class="sect">Octubre</h3>
+    <div class="year">
+      <div class="months" id="yearStrip"></div>
+      <div class="foot">
+        <span>Oct. acumulado · 4 clases</span>
+        <b id="octTotal">10,5 h</b>
+      </div>
+    </div>
+
+    <p class="alert">
+      <span aria-hidden="true">✉️</span>
+      <span><b>Todos los meses:</b> se envía antes del 10 del mes siguiente. Octubre vence el 10 de noviembre; la app avisa el día 1.</span>
+    </p>
+    </section>
+
+    <section class="view" id="view-mes" hidden>
+      <div class="mes-head">
+        <div class="mes-money">
+          <span class="label">A recibir</span>
+          <b id="mesMoney">157,50 €</b>
+          <span class="d" id="mesDetail">10,5 h × 15,00 €</span>
+        </div>
+        <div class="mes-side">
+          <b id="mesCount">4 clases</b>
+          <span id="mesTotalH">10,5 h</span> dictadas
+        </div>
+      </div>
+
+      <div class="monthcal">
+        <div class="dow" aria-hidden="true">
+          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+        <div class="grid" id="calGrid"></div>
+      </div>
+
+      <h3 class="sect">Registros de octubre</h3>
+      <ul class="regs" id="regList"></ul>
+
+      <p class="alert">
+        <span aria-hidden="true">✉️</span>
+        <span><b>Todos los meses:</b> el formulario se manda antes del <span id="ruleDay">10</span> del mes siguiente, también en diciembre.</span>
+      </p>
+    </section>
+
+    <section class="view" id="view-ajustes" hidden>
+      <div class="card orgcard">
+        <b>SportJugend e.V.</b>
+        <span>30. Grundschule · Dresden · con Jule</span>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label for="cfgRate">Valor por hora que se recibe</label>
+          <div class="money-row">
+            <input id="cfgRate" type="text" inputmode="decimal" value="15" autocomplete="off">
+            <span class="cur" aria-hidden="true">€</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cfgDay">Enviar antes del día</label>
+          <input id="cfgDay" type="number" min="1" max="28" step="1" value="10" inputmode="numeric">
+        </div>
+
+        <p class="sum" id="cfgSum"></p>
+      </div>
+
+      <p class="alert">
+        <span aria-hidden="true">ℹ️</span>
+        <span>Estos valores se aplican al pago del mes y al resumen de <b>Mes</b>; cada asociación tiene los suyos.</span>
+      </p>
+    </section>
+  </div>
+
+  <nav aria-label="Navegación principal">
+    <button type="button" data-view="hoy" aria-current="page"><span aria-hidden="true">●</span>Hoy</button>
+    <button type="button" data-view="mes"><span aria-hidden="true">▦</span>Mes</button>
+    <button type="button" data-view="ajustes"><span aria-hidden="true">⚙</span>Ajustes</button>
+  </nav>
+</div>
+
+<script>
+  const SESSIONS = { "2026-10-02": 3, "2026-10-16": 3, "2026-10-29": 1.5, "2026-10-30": 3, "2026-12-05": 3 };
+  const fmt = (n) => (n % 1 === 0 ? String(n) : n.toFixed(1).replace(".", ","));
+  const TOTAL_HERO = 1.5;
+  let heroHours = TOTAL_HERO;
+
+  document.getElementById("heroHours").textContent = fmt(heroHours) + " h";
+  document.getElementById("addHalf").addEventListener("click", () => {
+    heroHours = Math.round((heroHours + 0.5) * 2) / 2;
+    document.getElementById("heroHours").textContent = fmt(heroHours) + " h";
+    SESSIONS["2026-10-29"] = heroHours;
+    paint();
+  });
+  document.getElementById("clearHero").addEventListener("click", () => {
+    heroHours = 0;
+    document.getElementById("heroHours").textContent = "0 h";
+    delete SESSIONS["2026-10-29"];
+    paint();
+  });
+  document.getElementById("nota").addEventListener("click", (e) => {
+    e.currentTarget.textContent = "Vertretung Franziska ✓";
+  });
+
+  document.querySelectorAll(".next .log").forEach((btn) => {
+    const key0 = btn.dataset.key, h0 = Number(btn.dataset.h);
+    if (h0 > 0 && SESSIONS[key0]) {
+      btn.dataset.done = "true";
+      btn.textContent = fmt(h0) + " h \u2713";
+    }
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.key, h = Number(btn.dataset.h);
+      const on = btn.dataset.done !== "true";
+      if (on) SESSIONS[key] = h; else delete SESSIONS[key];
+      btn.dataset.done = String(on);
+      btn.textContent = on ? fmt(h) + " h ✓" : h ? fmt(h) + " h" : "—";
+      paint();
+    });
+  });
+
+  const NAMES = ["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+  function paint() {
+    let oct = 0, count = 0;
+    const perMonth = new Array(12).fill(0);
+    for (const k in SESSIONS) {
+      const m = Number(k.slice(5, 7)) - 1;
+      perMonth[m] += SESSIONS[k];
+      if (m === 9) { oct += SESSIONS[k]; count++; }
+    }
+    const total = perMonth.reduce((a, b) => a + b, 0);
+    document.getElementById("octTotal").textContent = fmt(oct) + " h";
+    document.querySelector(".year .foot span").textContent = "Oct. acumulado · " + count + " clases · año " + fmt(total) + " h";
+    document.getElementById("yearStrip").innerHTML = perMonth.map((h, i) =>
+      '<div class="m' + (h > 0 ? " has" : "") + (i === 9 ? ' style="outline:1px solid var(--amber);outline-offset:1px"' : "") + '">' +
+      NAMES[i] + "<b>" + (h > 0 ? fmt(h) : "·") + "</b></div>").join("");
+  }
+
+  // ---------- vistas: Hoy / Mes / Ajustes ----------
+  const DAYS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+  const DATE_NOTES = { "2026-10-16": "Vertretung Franziska" };
+  const HEAD = {
+    hoy: ["Jueves 29 · octubre 2026", "Hoy"],
+    mes: ["Octubre 2026", "Mes"],
+    ajustes: ["SportJugend e.V.", "Ajustes"]
+  };
+  let RATE = 15;
+  let DEADLINE = 10;
+
+  const eur = (n) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
+  const octKeys = () => Object.keys(SESSIONS).filter((k) => k.startsWith("2026-10"));
+  const octHours = () => octKeys().reduce((a, k) => a + SESSIONS[k], 0);
+
+  function renderMes() {
+    const h = octHours(), n = octKeys().length;
+    document.getElementById("mesMoney").textContent = RATE > 0 ? eur(h * RATE) : "—";
+    document.getElementById("mesDetail").textContent = RATE > 0
+      ? fmt(h) + " h × " + eur(RATE)
+      : fmt(h) + " h · sin valor por hora";
+    document.getElementById("mesCount").textContent = n + (n === 1 ? " clase" : " clases");
+    document.getElementById("mesTotalH").textContent = fmt(h) + " h";
+    document.getElementById("ruleDay").textContent = DEADLINE;
+
+    const first = new Date(Date.UTC(2026, 9, 1));
+    const offset = (first.getUTCDay() + 6) % 7;
+    const dim = new Date(Date.UTC(2026, 10, 0)).getUTCDate();
+    const cells = Math.ceil((offset + dim) / 7) * 7;
+    const grid = document.getElementById("calGrid");
+    grid.innerHTML = "";
+    for (let i = 0; i < cells; i++) {
+      const d = new Date(Date.UTC(2026, 9, 1 - offset + i));
+      const inMonth = d.getUTCMonth() === 9;
+      const key = d.toISOString().slice(0, 10);
+      const hh = inMonth ? (SESSIONS[key] || 0) : 0;
+      const el = document.createElement("div");
+      el.className = "d" + (inMonth ? "" : " out") + (hh > 0 ? " has" : "") +
+        (key === "2026-10-29" ? " today" : "");
+      el.innerHTML = "<span>" + d.getUTCDate() + "</span>" + (hh > 0 ? "<small>" + fmt(hh) + "</small>" : "");
+      el.setAttribute("aria-label", DAYS[d.getUTCDay()] + " " + d.getUTCDate() +
+        (hh > 0 ? ", " + fmt(hh) + " horas" : ", sin clase"));
+      grid.appendChild(el);
+    }
+
+    document.getElementById("regList").innerHTML = octKeys().sort().reverse().map((k) => {
+      const d = new Date(k + "T00:00:00Z");
+      return '<li><span class="when2"><b>' + d.getUTCDate() + " · " + DAYS[d.getUTCDay()] + "</b>" +
+        "Zirkus · 30. Grundschule" +
+        (DATE_NOTES[k] ? '<span class="tag2">' + DATE_NOTES[k] + "</span>" : "") + "</span>" +
+        '<span class="h">' + fmt(SESSIONS[k]) + " h</span></li>";
+    }).join("");
+  }
+
+  function renderCfg() {
+    const h = octHours();
+    document.getElementById("cfgSum").textContent = RATE > 0
+      ? "Octubre · " + fmt(h) + " h × " + eur(RATE) + " = " + eur(h * RATE) +
+        "\nSe manda antes del día " + DEADLINE + " de noviembre."
+      : "Sin valor por hora cargado: las horas no se convierten en dinero.";
+    renderMes();
+  }
+
+  function showView(name) {
+    document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== "view-" + name; });
+    document.querySelectorAll("nav button").forEach((b) => {
+      if (b.dataset.view === name) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    document.getElementById("topEyebrow").textContent = HEAD[name][0];
+    document.getElementById("topTitle").textContent = HEAD[name][1];
+    document.querySelector(".scroll").scrollTop = 0;
+    if (name !== "hoy") renderMes();
+  }
+
+  document.querySelectorAll("nav button").forEach((b) => {
+    b.addEventListener("click", () => showView(b.dataset.view));
+  });
+
+  document.getElementById("cfgRate").addEventListener("input", (e) => {
+    const v = parseFloat(String(e.target.value).replace(",", ".").replace(/[^\d.]/g, ""));
+    RATE = isFinite(v) && v > 0 ? v : 0;
+    renderCfg();
+  });
+  document.getElementById("cfgDay").addEventListener("input", (e) => {
+    const v = parseInt(e.target.value, 10);
+    DEADLINE = isFinite(v) ? Math.min(28, Math.max(1, v)) : 10;
+    renderCfg();
+  });
+
+  paint();
+  renderCfg();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "title": "Zirkus-Stunden — registro de horas para SportJugend e.V.",
+  "brief": "App de celular (acceso directo en pantalla de inicio) para reemplazar la hoja 'Abrechnung ÜL-Geld' al registrar las clases de circo para niños en SportJugend e.V. / 30. Grundschule con Jule: marcar los días dictados en segundos, agrupar por asociación en pestañas, ver el resumen del mes y preparar el envío del formulario antes del día 10. La salida siempre es el mismo archivo original (Tabelle1: días 1–31 × Jan–Dez, columna N Bemerkung, fila 34 Ges.), no un archivo nuevo.",
+  "artboards": [
+    {
+      "file": "01-semana-toque.html",
+      "title": "Semana a un toque",
+      "tradeoff": "Registrar cuesta dos toques y el mes entero entra en una pantalla; un solo selector abajo cambia entre día, semana y mes y las flechas junto al título mueven el período. Se pierde detalle por clase (horario, grupo, notas largas).",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "02-mes-abrechnung.html",
+      "title": "Mes + Abrechnung",
+      "tradeoff": "La lista del mes es literalmente la del formulario del Verein, así que el cierre mensual es inmediato; cada alta necesita un toque extra en el stepper.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "03-hoy-proxima.html",
+      "title": "Hoy y próxima clase",
+      "tradeoff": "Guía la rutina y evita el olvido con la clase de hoy y el vencimiento del día 10 al frente; menos control cuando hay que corregir varias semanas de una vez.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "04-hoja-excel.html",
+      "title": "La hoja, tal cual",
+      "tradeoff": "La app es el Excel: se ve la grilla real (Tag × Jan–Dez, Bem., Ges.) y cada celda con su dirección A1, así nunca hay que rearmar nada ni exportar otro archivo. A cambio, la pantalla es densa y las notas largas solo se leen en el globo de la celda.",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}
