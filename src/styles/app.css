@@ -1568,14 +1568,25 @@ html[data-theme="dark"] .repl-actions .drop {
   .period-title .sub { white-space: normal; }
 
   .scroll {
-    flex: 0 0 auto;
+    flex: 1 1 auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 460px);
     column-gap: clamp(20px, 2vw, 40px);
-    align-content: start;
+    align-content: stretch;
     overflow: visible;
     padding: 0 24px 20px;
   }
+
+  /* La grilla del mes ocupa la altura disponible: las cajas crecen con la pantalla. */
+  .scroll > section:not(.recent-block) {
+    display: grid;
+    grid-template-rows: auto repeat(6, minmax(64px, 1fr));
+    gap: 4px;
+    min-height: 0;
+  }
+
+  .scroll > section:not(.recent-block) .week { margin-bottom: 0; }
+  .scroll > section:not(.recent-block) .day { min-height: 0; }
 
   .scroll > section:not(.recent-block) { grid-column: 1; }
 
@@ -1638,7 +1649,6 @@ html[data-theme="dark"] .repl-actions .drop {
   .period-title h1 { font-size: 26px; }
   .stat.hours b { font-size: 32px; }
   .stat b { font-size: 23px; }
-  .day { min-height: 86px; }
   .day .n { font-size: 16px; }
 }
 
@@ -1655,7 +1665,8 @@ html[data-theme="dark"] .repl-actions .drop {
   .views .view { min-height: 30px; }
   .period-action { margin-top: 6px; }
   .period-action .primary { min-height: 42px; font-size: 14px; }
-  .day { min-height: 62px; padding: 6px 9px; }
+  .scroll > section:not(.recent-block) { grid-template-rows: auto repeat(6, minmax(54px, 1fr)); }
+  .day { padding: 6px 9px; }
   .day .n { font-size: 13.5px; }
   .day .h { font-size: 10px; }
   .dow { padding-bottom: 4px; }
@@ -1670,7 +1681,7 @@ html[data-theme="dark"] .repl-actions .drop {
   .dock { padding: 14px 32px 24px; }
   .period-title h1 { font-size: 30px; }
   .period-title .sub { font-size: 13px; }
-  .day { min-height: 96px; }
+  .scroll > section:not(.recent-block) { grid-template-rows: auto repeat(6, minmax(76px, 1fr)); }
   .day .n { font-size: 17px; }
   .day .h { font-size: 12px; }
   .dow { font-size: 10.5px; }
