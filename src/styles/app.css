@@ -1498,22 +1498,22 @@ html[data-theme="dark"] .repl-actions .drop {
    1100px+: mismas piezas, columnas y celdas más grandes. */
 @media (min-width: 720px) {
   .app {
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    width: min(100%, 1120px);
-    height: 100dvh;
-    box-shadow: 0 0 0 1px var(--line);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
   }
 
-  .orgbar { padding: 16px 20px 10px; }
+  .orgbar { padding: 16px 24px 10px; }
   .orgsel { flex: 0 1 300px; }
 
   .period {
     display: grid;
-    grid-template-columns: minmax(0, 640px) 340px;
-    justify-content: center;
-    column-gap: 24px;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 460px);
+    column-gap: clamp(20px, 2vw, 40px);
     align-items: start;
-    padding: 4px 20px 12px;
+    padding: 4px 24px 12px;
   }
 
   .period-head { grid-column: 1; justify-content: flex-start; gap: 10px; }
@@ -1539,12 +1539,13 @@ html[data-theme="dark"] .repl-actions .drop {
   .period-title .sub { white-space: normal; }
 
   .scroll {
+    flex: 0 0 auto;
     display: grid;
-    grid-template-columns: minmax(0, 640px) 340px;
-    justify-content: center;
-    column-gap: 24px;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 460px);
+    column-gap: clamp(20px, 2vw, 40px);
     align-content: start;
-    padding: 0 20px 16px;
+    overflow: visible;
+    padding: 0 24px 20px;
   }
 
   .scroll > section:not(.recent-block) { grid-column: 1; }
@@ -1562,15 +1563,21 @@ html[data-theme="dark"] .repl-actions .drop {
   }
 
   .dock {
-    grid-template-columns: minmax(0, 640px) 340px;
-    justify-content: center;
-    column-gap: 24px;
-    padding: 10px 20px 16px;
+    margin-top: auto;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 460px);
+    column-gap: clamp(20px, 2vw, 40px);
+    padding: 12px 24px 20px;
   }
 
   .dock .primary { grid-column: 2; }
 
-  .day { aspect-ratio: auto; min-height: 68px; }
+  .day {
+    aspect-ratio: auto;
+    min-height: 68px;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 9px 11px;
+  }
   .day .n { font-size: 15px; }
   .dow { font-size: 10px; }
 
@@ -1602,12 +1609,26 @@ html[data-theme="dark"] .repl-actions .drop {
 }
 
 @media (min-width: 1100px) {
-  .app { width: min(100%, 1240px); }
   .period,
   .scroll,
-  .dock { grid-template-columns: minmax(0, 720px) 380px; }
-  .period-title h1 { font-size: 24px; }
-  .stat.hours b { font-size: 30px; }
-  .stat b { font-size: 22px; }
-  .day { min-height: 72px; }
+  .dock { grid-template-columns: minmax(0, 1fr) clamp(380px, 24vw, 560px); }
+  .period-title h1 { font-size: 26px; }
+  .stat.hours b { font-size: 32px; }
+  .stat b { font-size: 23px; }
+  .day { min-height: 76px; }
+  .day .n { font-size: 16px; }
+}
+
+/* Pantallas muy anchas: más aire y celdas más altas, sin dejar de usar el ancho. */
+@media (min-width: 1600px) {
+  .orgbar { padding: 20px 32px 12px; }
+  .period { padding: 6px 32px 16px; }
+  .scroll { padding: 0 32px 24px; }
+  .dock { padding: 14px 32px 24px; }
+  .period-title h1 { font-size: 30px; }
+  .period-title .sub { font-size: 13px; }
+  .day { min-height: 88px; }
+  .day .n { font-size: 17px; }
+  .day .h { font-size: 12px; }
+  .dow { font-size: 10.5px; }
 }

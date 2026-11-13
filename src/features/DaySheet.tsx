@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Iso } from "../domain/date";
-import type { DayEntry } from "../domain/entries";
+import { canClear, type DayEntry } from "../domain/entries";
 import { formatHours } from "../domain/money";
 import type { Lang, Org, Teacher } from "../domain/types";
 import type { Messages } from "../i18n/types";
@@ -46,9 +46,11 @@ export function DaySheet({ day, entry, teachers, org, lang, t, onHours, onReques
             {formatHours(value, LOCALES[lang])} h
           </button>
         ))}
-        <button type="button" className="chip wide" aria-pressed={!entry?.hours} onClick={() => onHours(day, 0)}>
-          {t.clear}
-        </button>
+        {canClear(entry) ? (
+          <button type="button" className="chip wide" onClick={() => onHours(day, 0)}>
+            {t.clear}
+          </button>
+        ) : null}
       </div>
 
       <div className="divider" aria-hidden="true" />

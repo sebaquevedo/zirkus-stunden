@@ -52,3 +52,5 @@ Stack nuevo, sin código previo: SPA/PWA en Vite + React + TypeScript, datos loc
 Arreglo de base necesario: `body` era `flex` y `#root` se encogía al contenido (la app medía 351 px en un viewport de 390). Ahora `body` es bloque y `#app` centra con `margin-inline:auto`, así el 100% resuelve contra el viewport.
 
 Verificado con ego-browser: 390 (paridad con el artboard), 360, 834, 1024 y 1280; sin overflow horizontal en ninguno; diálogo centrado a 1280 (520 px, x=380); 41 tests verdes, `tsc` limpio, build OK. Nuevo artboard `05-responsivo.html` con los tres tamaños (container queries + frames a escala) y las reglas por ancho.
+
+**L6** — Regla de borrado (pedido: "lo de sin clase o borrar debe ocurrir solo cuando ya tiene una clase en ese dia que ha tappeado/clickeado"). `canClear(entry)` en `src/domain/entries.ts` (testeado); el chip "Sin clase / borrar" se renderiza **sólo si el día ya tiene horas**, tanto en la hoja del día como en la vista Día. Deja de ser un estado presionado: es una acción. Verificado: día sin horas → 4 chips; con 2 h → 5 chips y el chip borra y desaparece; 42 tests verdes.

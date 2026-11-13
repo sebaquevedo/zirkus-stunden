@@ -43,6 +43,11 @@ export function hoursOf(days: DayMap): number {
   return Object.values(days).reduce((sum, e) => sum + (e.hours && e.hours > 0 ? e.hours : 0), 0);
 }
 
+/** Sólo se ofrece borrar cuando el día ya tiene horas cargadas. */
+export function canClear(entry: DayEntry | undefined): boolean {
+  return Boolean(entry?.hours && entry.hours > 0);
+}
+
 /** Registrar horas reemplaza cualquier ausencia del día: el que dictó fue el titular. */
 export function withHours(entry: DayEntry | undefined, hours: number): DayEntry | undefined {
   if (hours <= 0) return undefined;

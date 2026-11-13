@@ -1,6 +1,6 @@
 import type { Iso } from "../domain/date";
 import { monthOf } from "../domain/date";
-import type { DayEntry, DayMap } from "../domain/entries";
+import { canClear, type DayEntry, type DayMap } from "../domain/entries";
 import { formatEur, formatHours } from "../domain/money";
 import type { Lang } from "../domain/types";
 import type { Messages } from "../i18n/types";
@@ -210,9 +210,11 @@ export function DayView({ day, entry, owner, lang, today, t, teacherName, onHour
               {formatHours(value, LOCALES[lang])} h
             </button>
           ))}
-          <button type="button" className="chip wide" aria-pressed={state.hours === 0} onClick={() => onHours(day, 0)}>
-            {t.clear}
-          </button>
+          {canClear(entry) ? (
+            <button type="button" className="chip wide" onClick={() => onHours(day, 0)}>
+              {t.clear}
+            </button>
+          ) : null}
         </div>
         {entry?.note ? <p className="day-note">{entry.note}</p> : null}
       </article>

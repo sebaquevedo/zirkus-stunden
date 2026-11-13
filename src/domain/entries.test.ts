@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canClear,
   coversOf,
   isCoverPending,
   isCoverTaken,
@@ -41,6 +42,15 @@ describe("estado de un día", () => {
     const previous = { absence: { teacherId: "x", status: "requested" as const }, note: "Vertretung" };
     expect(withHours(previous, 2)).toEqual({ hours: 2, note: "Vertretung" });
     expect(withHours(previous, 0)).toBeUndefined();
+  });
+
+  it("sólo ofrece borrar si el día ya tiene horas", () => {
+    expect(canClear({ hours: 3 })).toBe(true);
+    expect(canClear({ hours: 1.5 })).toBe(true);
+    expect(canClear({})).toBe(false);
+    expect(canClear(undefined)).toBe(false);
+    expect(canClear({ absence: { teacherId: "x", status: "requested" } })).toBe(false);
+    expect(canClear({ hours: 0 })).toBe(false);
   });
 
   it("agrega y limpia notas sin tocar las horas", () => {
