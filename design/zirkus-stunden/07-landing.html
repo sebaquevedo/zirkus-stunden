@@ -132,6 +132,8 @@
   footer { padding: 34px 0 48px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 12px; color: var(--ink-soft); }
   footer a { text-decoration: none; }
+  footer .credit a { font-weight: 700; color: var(--ink-soft); }
+  footer .credit a:hover { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -167,8 +169,8 @@
       <div class="eyebrow" data-i18n-html="heroEyebrow"><span>Para Vereine y escuelas</span> sin planillas</div>
       <h1 data-i18n-html="heroTitle">Las horas de circo, <em>en dos toques</em>.</h1>
       <p class="sub" data-i18n="heroSub">
-        Marcá los días dictados desde el aula, pedí un reemplazo por WhatsApp cuando no podés ir y llegá al
-        día 10 con la hoja del Verein lista. El entregable es el mismo Excel de siempre: sólo cambia cómo lo
+        Marca los días dictados desde el aula, pide un reemplazo por WhatsApp cuando no puedes ir y llega al
+        día 10 con la hoja del Verein lista. El entregable es el mismo Excel de siempre: solo cambia cómo lo
         llenás.
       </p>
       <div class="cta">
@@ -219,7 +221,7 @@
     <h2 data-i18n="probTitle">Una grilla de 31 × 12 y una fecha que no se puede pasar.</h2>
     <p class="lede" data-i18n="probLede">
       La hoja del Verein es un Excel con un día por fila y un mes por columna. Se llena a mano, se manda por
-      mail antes del día 10 y, si te olvidás de una clase, el número del mes ya no cierra.
+      mail antes del día 10 y, si te olvidas de una clase, el número del mes ya no cierra.
     </p>
 
     <div class="two">
@@ -240,7 +242,7 @@
           <span class="tag" data-i18n="lostTag">Lo que se pierde hoy</span>
           <h3 data-i18n="lostTitle">Datos que viven en un archivo suelto</h3>
           <ul>
-            <li data-i18n="lost1">¿Quién dictó el 16: vos o la reemplazante?</li>
+            <li data-i18n="lost1">¿Quién dio la clase el 16: tú o quien te reemplazó?</li>
             <li data-i18n="lost2">Una clase sin cargar y el total del mes no cierra.</li>
             <li data-i18n="lost3">El recordatorio del día 10, en la cabeza.</li>
           </ul>
@@ -266,18 +268,18 @@
     <div class="cards">
       <div class="card">
         <div class="num">1</div>
-        <h3 data-i18n="step1T">Marcá el día</h3>
-        <p data-i18n="step1D">Abrís la app, tocás el día y elegís 1, 1,5, 2 o 3 horas. El mes y lo que vas a recibir se actualizan al instante.</p>
+        <h3 data-i18n="step1T">Marca el día</h3>
+        <p data-i18n="step1D">Abres la app, tocas el día y eliges 1, 1,5, 2 o 3 horas. El mes y lo que vas a recibir se actualizan al instante.</p>
       </div>
       <div class="card">
         <div class="num">2</div>
-        <h3 data-i18n="step2T">Pedí reemplazo</h3>
-        <p data-i18n="step2D">Si no podés ir, elegís a un profesor disponible y la app prepara el mensaje de WhatsApp. Cuando acepta, el día cambia de color.</p>
+        <h3 data-i18n="step2T">Pide un reemplazo</h3>
+        <p data-i18n="step2D">Si no puedes ir, eliges a un profesor disponible y la app prepara el mensaje de WhatsApp. Cuando acepta, el día cambia de color.</p>
       </div>
       <div class="card">
         <div class="num">3</div>
-        <h3 data-i18n="step3T">Enviá el mes</h3>
-        <p data-i18n="step3D">Antes del día 10 revisás el resumen, con la nota de cada clase, y la hoja queda lista en el mismo formato de siempre.</p>
+        <h3 data-i18n="step3T">Envía el mes</h3>
+        <p data-i18n="step3D">Antes del día 10 revisas el resumen, con la nota de cada clase, y la hoja queda lista en el mismo formato de siempre.</p>
       </div>
     </div>
   </div>
@@ -316,8 +318,8 @@
 <div class="wrap" id="entrar">
   <div class="final">
     <div>
-      <h2 data-i18n="finalTitle">Probala con tus clases de octubre.</h2>
-      <p data-i18n="finalSub">Cargá cuatro días y mirá el resumen del mes. Si no te sirve, no cambiaste nada de tu forma de facturar.</p>
+      <h2 data-i18n="finalTitle">Pruébala con tus clases de octubre.</h2>
+      <p data-i18n="finalSub">Carga cuatro días y mira el resumen del mes. Si no te sirve, no cambiaste nada de tu forma de facturar.</p>
     </div>
     <a class="btn" href="#" data-i18n="finalCta">Entrar o crear cuenta</a>
   </div>
@@ -327,6 +329,7 @@
   <div class="wrap">
     <span data-i18n="footRights">© 2026 Zirkus-Stunden · SportJugend e.V., Dresden</span>
     <span data-i18n="footLinks">Privacidad · Términos · Ayuda · sport-jugend-dresden@gmx.de</span>
+    <span class="credit">Desarrollado con <span aria-hidden="true">♥</span> amor por <a href="https://devconcept.cl">DevConcept.cl</a></span>
   </div>
 </footer>
 
@@ -336,17 +339,17 @@
       navHow: "Cómo funciona", navProblem: "El problema", navWho: "Para quién", navEnter: "Entrar",
       heroEyebrow: "<span>Para Vereine y escuelas</span> sin planillas",
       heroTitle: "Las horas de circo, <em>en dos toques</em>.",
-      heroSub: "Marcá los días dictados desde el aula, pedí un reemplazo por WhatsApp cuando no podés ir y llegá al día 10 con la hoja del Verein lista. El entregable es el mismo Excel de siempre: sólo cambia cómo lo llenás.",
+      heroSub: "Marca los días dictados desde el aula, pide un reemplazo por WhatsApp cuando no puedes ir y llega al día 10 con la hoja del Verein lista. El entregable es el mismo Excel de siempre: solo cambia cómo lo llenás.",
       ctaGoogle: "Entrar con Google", ctaHow: "Ver cómo funciona",
       micro: "También con Apple, Facebook, email o enlace mágico · Español · Deutsch · English",
       mockHead: "4 clases · antes del 10 de dic.", mockHours: "Horas", mockReceive: "A recibir",
       mockFoot1: "Reemplazo confirmado: Jonas", mockFoot2: "3 h",
       probKicker: "El problema",
       probTitle: "Una grilla de 31 × 12 y una fecha que no se puede pasar.",
-      probLede: "La hoja del Verein es un Excel con un día por fila y un mes por columna. Se llena a mano, se manda por mail antes del día 10 y, si te olvidás de una clase, el número del mes ya no cierra.",
+      probLede: "La hoja del Verein es un Excel con un día por fila y un mes por columna. Se llena a mano, se manda por mail antes del día 10 y, si te olvidas de una clase, el número del mes ya no cierra.",
       sheetCaption: "Así se ve la hoja real: mismos días, misma columna, misma nota.",
       lostTag: "Lo que se pierde hoy", lostTitle: "Datos que viven en un archivo suelto",
-      lost1: "¿Quién dictó el 16: vos o la reemplazante?",
+      lost1: "¿Quién dio la clase el 16: tú o quien te reemplazó?",
       lost2: "Una clase sin cargar y el total del mes no cierra.",
       lost3: "El recordatorio del día 10, en la cabeza.",
       newTag: "Lo que cambia", newTitle: "La app llena la misma hoja",
@@ -354,15 +357,15 @@
       new2: "El mes y el monto se calculan solos.",
       new3: "El día 10 aparece como vencimiento, no como sorpresa.",
       howKicker: "Cómo funciona", howTitle: "Tres pasos, ningún Excel abierto.",
-      step1T: "Marcá el día", step1D: "Abrís la app, tocás el día y elegís 1, 1,5, 2 o 3 horas. El mes y lo que vas a recibir se actualizan al instante.",
-      step2T: "Pedí reemplazo", step2D: "Si no podés ir, elegís a un profesor disponible y la app prepara el mensaje de WhatsApp. Cuando acepta, el día cambia de color.",
-      step3T: "Enviá el mes", step3D: "Antes del día 10 revisás el resumen, con la nota de cada clase, y la hoja queda lista en el mismo formato de siempre.",
+      step1T: "Marca el día", step1D: "Abres la app, tocas el día y eliges 1, 1,5, 2 o 3 horas. El mes y lo que vas a recibir se actualizan al instante.",
+      step2T: "Pide un reemplazo", step2D: "Si no puedes ir, eliges a un profesor disponible y la app prepara el mensaje de WhatsApp. Cuando acepta, el día cambia de color.",
+      step3T: "Envía el mes", step3D: "Antes del día 10 revisas el resumen, con la nota de cada clase, y la hoja queda lista en el mismo formato de siempre.",
       whoKicker: "Para quién", whoTitle: "Pensada para quien dicta y para quien cubre.",
       who1T: "Profesores y talleristas", who1D: "Registran sus clases desde el teléfono, sin planillas ni memoria. Cada uno ve sólo lo suyo.",
       who2T: "Profesores de reemplazo", who2D: "Reciben el pedido, ven día, horario y escuela, y aceptan desde la app. Sin grupos de WhatsApp eternos.",
       who3T: "Vereine y escuelas", who3D: "Reciben la misma hoja de siempre, antes del día 10, con los reemplazos identificados.",
-      finalTitle: "Probala con tus clases de octubre.",
-      finalSub: "Cargá cuatro días y mirá el resumen del mes. Si no te sirve, no cambiaste nada de tu forma de facturar.",
+      finalTitle: "Pruébala con tus clases de octubre.",
+      finalSub: "Carga cuatro días y mira el resumen del mes. Si no te sirve, no cambiaste nada de tu forma de facturar.",
       finalCta: "Entrar o crear cuenta",
       footRights: "© 2026 Zirkus-Stunden · SportJugend e.V., Dresden",
       footLinks: "Privacidad · Términos · Ayuda · sport-jugend-dresden@gmx.de"

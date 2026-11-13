@@ -300,6 +300,10 @@
   }
   html[data-theme="dark"] .picker-form button,
   html[data-theme="dark"] .cfg-actions .cfg-save { color: #1c1206; }
+  .credit { margin: 18px 4px 6px; font-size: 10.5px; color: var(--ink-soft); text-align: center; }
+  .credit a { color: inherit; font-weight: 700; text-decoration: none; }
+  .credit a:hover { color: var(--accent); }
+
   .sr {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -843,6 +847,7 @@
 
     <h2 class="recent-title" id="recentTitle">Últimos registros</h2>
     <ul class="recent" id="recent"></ul>
+    <p class="credit">Desarrollado con <span aria-hidden="true">♥</span> amor por <a href="https://devconcept.cl" target="_blank" rel="noopener">DevConcept.cl</a></p>
   </main>
 
   <div class="dock">
@@ -1052,8 +1057,8 @@
       noTeachers: "No hay profesores disponibles",
       waSendLabel: "Se envía por WhatsApp",
       waToLabel: "Para",
-      msg: (first, when) => "Hola " + first + ", ¿podés cubrir la clase del " + when + "? Confirmame, por favor.",
-      msgNone: "Elegí un profesor para ver el mensaje.",
+      msg: (first, when) => "Hola " + first + ", ¿puedes cubrir la clase del " + when + "? Confírmame, por favor.",
+      msgNone: "Elige un profesor para ver el mensaje.",
       send: "Enviar solicitud",
       remove: "Quitar solicitud",
       tagPendingOf: (t) => "Reemplazo solicitado a " + t,
@@ -1078,7 +1083,7 @@
       requestedTo: "Pedido a",
       takenBy: "Confirmado por",
       replNone: "No hay reemplazos",
-      replNoneHint: "Cuando no podés asistir, la solicitud aparece acá."
+      replNoneHint: "Cuando no puedes asistir, la solicitud aparece aquí."
     },
     de: {
       org: "Verein", orgNew: "Vereinsname", orgPlace: "Schule oder Ort (optional)",

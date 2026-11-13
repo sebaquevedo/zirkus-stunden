@@ -3,12 +3,13 @@
   "chosen": "01-semana-toque.html",
   "handoffs": {
     "01-semana-toque.html": {
-      "status": "in_progress",
+      "status": "implemented",
       "queued": false,
       "sentAt": "2026-11-12T19:17:53.058Z",
       "startedAt": "2026-11-12T23:56:24.436Z",
-      "implementedAt": null,
-      "note": "Scaffolding Vite + React + TS, dominio puro con tests, luego vistas y hojas del artboard 01."
+      "implementedAt": "2026-11-13T00:10:46.581Z",
+      "note": "SPA Vite + React + TS: mes/semana/día, hoja del día con reemplazos y WhatsApp, sección de reemplazos con estados y vista del profesor, ajustes, i18n es/de/en, tema claro/oscuro. 41 tests verdes.",
+      "previewUrl": "http://127.0.0.1:5173/"
     }
   }
 }

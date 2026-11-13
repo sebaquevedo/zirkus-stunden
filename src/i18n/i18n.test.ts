@@ -68,7 +68,7 @@ describe("textos", () => {
 
   it("arma el mensaje de WhatsApp y la espera con el nombre", () => {
     expect(messages("es").msg("Franziska", "viernes, 6 de noviembre")).toBe(
-      "Hola Franziska, ¿podés cubrir la clase del viernes, 6 de noviembre? Confirmame, por favor.",
+      "Hola Franziska, ¿puedes cubrir la clase del viernes, 6 de noviembre? Confírmame, por favor.",
     );
     expect(messages("en").waiting("Franziska")).toBe("Waiting for Franziska to confirm");
   });

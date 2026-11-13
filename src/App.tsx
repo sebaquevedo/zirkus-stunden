@@ -221,6 +221,13 @@ export default function App() {
         <section className="recent-block">
           <Recent days={days} anchor={anchor} lang={data.lang} t={t} teacherName={teacherName} />
         </section>
+
+        <p className="credit">
+          Desarrollado con <span aria-hidden="true">♥</span> amor por{" "}
+          <a href="https://devconcept.cl" target="_blank" rel="noreferrer noopener">
+            DevConcept.cl
+          </a>
+        </p>
       </main>
 
       <div className="dock">

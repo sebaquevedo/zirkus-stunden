@@ -550,6 +550,28 @@ html[data-theme="dark"] .day.out {
   font-size: 12px;
 }
 
+/* ---------- firma ---------- */
+.credit {
+  margin: 18px 4px 6px;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.credit a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.credit a:hover {
+  color: var(--accent);
+}
+
+@media (min-width: 720px) {
+  .credit { margin-top: 22px; text-align: left; }
+}
+
 /* ---------- historial ---------- */
 .recent-title {
   margin: 18px 4px 6px;
