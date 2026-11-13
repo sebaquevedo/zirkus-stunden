@@ -87,6 +87,7 @@ export interface Messages {
   chatHint: (teacher: string) => string;
   preparedHint: (message: string) => string;
   close: string;
+  credit: string;
 }
 
 export type { Lang };

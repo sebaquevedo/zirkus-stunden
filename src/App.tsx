@@ -172,12 +172,14 @@ export default function App() {
             rateText={rateText}
             onOpenSettings={() => open({ kind: "settings" })}
           />
-          <ViewSwitch t={t} view={data.view} onView={changeView} />
         </div>
         <div className="period-action">
           <button className="primary" type="button" aria-haspopup="dialog" onClick={logToday}>
             {t.logToday}
           </button>
+        </div>
+        <div className="period-views">
+          <ViewSwitch t={t} view={data.view} onView={changeView} />
         </div>
       </header>
 
@@ -223,7 +225,7 @@ export default function App() {
         </section>
 
         <p className="credit">
-          Desarrollado con <span aria-hidden="true">♥</span> amor por{" "}
+          {t.credit}{" "}
           <a href="https://devconcept.cl" target="_blank" rel="noreferrer noopener">
             DevConcept.cl
           </a>

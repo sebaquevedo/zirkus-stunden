@@ -86,5 +86,6 @@ export const de: Messages = {
   waChat: (teacher) => "Per WhatsApp schreiben mit " + teacher,
   chatHint: (teacher) => "Würde den Chat mit " + teacher + " ohne Nachricht öffnen.",
   preparedHint: (message) => 'Würde WhatsApp mit: "' + message + '" öffnen',
+  credit: "Mit ♥ Liebe entwickelt von",
   close: "Schließen",
 };

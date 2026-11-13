@@ -86,5 +86,6 @@ export const es: Messages = {
   waChat: (teacher) => "Hablar por WhatsApp con " + teacher,
   chatHint: (teacher) => "Abriría el chat con " + teacher + ", sin mensaje.",
   preparedHint: (message) => 'Abriría WhatsApp con: "' + message + '"',
+  credit: "Desarrollado con ♥ amor por",
   close: "Cerrar",
 };
