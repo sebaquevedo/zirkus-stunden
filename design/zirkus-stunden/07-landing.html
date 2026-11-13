@@ -34,6 +34,15 @@
   .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
   .btn.ghost:hover { border-color: var(--ink-soft); }
   nav .btn { min-height: 38px; padding: 0 14px; font-size: 13px; }
+  .langs { display: flex; align-items: center; gap: 4px; margin-left: 4px; }
+  .langs button {
+    display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; background: transparent;
+    border-radius: 999px; padding: 5px 8px; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer;
+  }
+  .langs button:hover { color: var(--ink); border-color: var(--line); }
+  .langs button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+  .langs .flag { width: 18px; height: 12.5px; border-radius: 2px; display: block; box-shadow: 0 0 0 1px rgba(28,26,23,.18); }
+  @media (max-width: 1080px) { .langs span { display: none; } }
 
   /* ---------- hero ---------- */
   header.hero { padding: 72px 0 28px; }
@@ -130,20 +139,34 @@
   <div class="wrap">
     <div class="logo"><i aria-hidden="true">Z</i> Zirkus-Stunden</div>
     <ul>
-      <li><a href="#como">Cómo funciona</a></li>
-      <li><a href="#problema">El problema</a></li>
-      <li><a href="#para-quien">Para quién</a></li>
+      <li><a href="#como" data-i18n="navHow">Cómo funciona</a></li>
+      <li><a href="#problema" data-i18n="navProblem">El problema</a></li>
+      <li><a href="#para-quien" data-i18n="navWho">Para quién</a></li>
     </ul>
-    <a class="btn" href="#entrar">Entrar</a>
+    <div class="langs" role="group" aria-label="Idioma / Sprache / Language">
+      <button type="button" data-lang="es" aria-pressed="true" aria-label="Español">
+        <svg class="flag" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><rect y="7" width="20" height="7" fill="#d52b1e"/><rect width="7" height="7" fill="#0039a6"/><path d="M3.5 1.6l.6 1.85h1.95L4.47 4.8l.6 1.85L3.5 5.5 1.93 6.65l.6-1.85L.95 3.45H2.9z" fill="#fff"/></svg>
+        <span>ES</span>
+      </button>
+      <button type="button" data-lang="de" aria-pressed="false" aria-label="Deutsch">
+        <svg class="flag" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#000"/><rect y="4.67" width="20" height="4.66" fill="#dd0000"/><rect y="9.33" width="20" height="4.67" fill="#ffce00"/></svg>
+        <span>DE</span>
+      </button>
+      <button type="button" data-lang="en" aria-pressed="false" aria-label="English">
+        <svg class="flag" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#012169"/><path d="M0 0l20 14M20 0L0 14" stroke="#fff" stroke-width="2.9"/><path d="M0 0l20 14M20 0L0 14" stroke="#c8102e" stroke-width="1.1"/><path d="M10 0v14M0 7h20" stroke="#fff" stroke-width="4.6"/><path d="M10 0v14M0 7h20" stroke="#c8102e" stroke-width="2.6"/></svg>
+        <span>EN</span>
+      </button>
+    </div>
+    <a class="btn" href="#entrar" data-i18n="navEnter">Entrar</a>
   </div>
 </nav>
 
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow"><span>Para Vereine y escuelas</span> sin planillas</div>
-      <h1>Las horas de circo, <em>en dos toques</em>.</h1>
-      <p class="sub">
+      <div class="eyebrow" data-i18n-html="heroEyebrow"><span>Para Vereine y escuelas</span> sin planillas</div>
+      <h1 data-i18n-html="heroTitle">Las horas de circo, <em>en dos toques</em>.</h1>
+      <p class="sub" data-i18n="heroSub">
         Marcá los días dictados desde el aula, pedí un reemplazo por WhatsApp cuando no podés ir y llegá al
         día 10 con la hoja del Verein lista. El entregable es el mismo Excel de siempre: sólo cambia cómo lo
         llenás.
@@ -156,11 +179,11 @@
             <path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1Z"/>
             <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.3 17.6 9.5 24 9.5Z"/>
           </svg>
-          Entrar con Google
+          <span data-i18n="ctaGoogle">Entrar con Google</span>
         </a>
-        <a class="btn ghost" href="#como">Ver cómo funciona</a>
+        <a class="btn ghost" href="#como" data-i18n="ctaHow">Ver cómo funciona</a>
       </div>
-      <p class="micro">También con Apple, Facebook, email o enlace mágico · Español · Deutsch · English</p>
+      <p class="micro" data-i18n="micro">También con Apple, Facebook, email o enlace mágico · Español · Deutsch · English</p>
     </div>
 
     <div class="mock" aria-hidden="true">
@@ -168,10 +191,10 @@
         <div class="pill"><i></i> SportJugend e.V.</div>
         <div class="ico">⚙</div><div class="ico">⇄</div><div class="ico">◐</div>
       </div>
-      <div class="head"><b>Noviembre de 2026</b><small>4 clases · antes del 10 de dic.</small></div>
+      <div class="head"><b>Noviembre de 2026</b><small data-i18n="mockHead">4 clases · antes del 10 de dic.</small></div>
       <div class="stats">
-        <div><small>Horas</small><b>7,5 h</b></div>
-        <div class="money"><small>A recibir</small><b>112,50 €</b></div>
+        <div><small data-i18n="mockHours">Horas</small><b>7,5 h</b></div>
+        <div class="money"><small data-i18n="mockReceive">A recibir</small><b>112,50 €</b></div>
         <div class="rate">15,00 € / h</div>
       </div>
       <div class="grid">
@@ -183,8 +206,8 @@
         <i>30</i><i class="out">1</i><i class="out">2</i><i class="out">3</i><i class="out">4</i><i class="out on">3</i><i class="out">6</i>
       </div>
       <div class="foot">
-        <div><span>24. mar</span><span><b>Reemplazo confirmado: Jonas</b></span></div>
-        <div><span>13. vie</span><span><b>3 h</b></span></div>
+        <div><span>24. mar</span><span><b data-i18n="mockFoot1">Reemplazo confirmado: Jonas</b></span></div>
+        <div><span>13. vie</span><span><b data-i18n="mockFoot2">3 h</b></span></div>
       </div>
     </div>
   </div>
@@ -192,16 +215,16 @@
 
 <section id="problema">
   <div class="wrap">
-    <span class="kicker">El problema</span>
-    <h2>Una grilla de 31 × 12 y una fecha que no se puede pasar.</h2>
-    <p class="lede">
+    <span class="kicker" data-i18n="probKicker">El problema</span>
+    <h2 data-i18n="probTitle">Una grilla de 31 × 12 y una fecha que no se puede pasar.</h2>
+    <p class="lede" data-i18n="probLede">
       La hoja del Verein es un Excel con un día por fila y un mes por columna. Se llena a mano, se manda por
       mail antes del día 10 y, si te olvidás de una clase, el número del mes ya no cierra.
     </p>
 
     <div class="two">
       <div>
-        <div class="sheet" aria-label="Hoja Abrechnung ÜL-Geld, octubre">
+        <div class="sheet" aria-label="Abrechnung ÜL-Geld">
           <div class="r hrow"><span>Tag</span><span>Sep</span><span>Okt</span><span>Nov</span><span>Dez</span><span>Bemerkung</span></div>
           <div class="r"><span class="num">2</span><span></span><span class="hit">3</span><span></span><span></span><span class="bem"></span></div>
           <div class="r"><span class="num">16</span><span></span><span class="hit">3</span><span></span><span></span><span class="bem">Vertretung Franziska</span></div>
@@ -209,26 +232,26 @@
           <div class="r"><span class="num">30</span><span></span><span class="hit">3</span><span></span><span></span><span class="bem"></span></div>
           <div class="r tot"><span></span><span></span><span>10,5</span><span></span><span></span><span>157,50 €</span></div>
         </div>
-        <p class="micro">Así se ve la hoja real: mismos días, misma columna, misma nota.</p>
+        <p class="micro" data-i18n="sheetCaption">Así se ve la hoja real: mismos días, misma columna, misma nota.</p>
       </div>
 
       <div style="display:grid;gap:14px">
         <div class="pair">
-          <span class="tag">Lo que se pierde hoy</span>
-          <h3>Datos que viven en un archivo suelto</h3>
+          <span class="tag" data-i18n="lostTag">Lo que se pierde hoy</span>
+          <h3 data-i18n="lostTitle">Datos que viven en un archivo suelto</h3>
           <ul>
-            <li>¿Quién dictó el 16: vos o la reemplazante?</li>
-            <li>Una clase sin cargar y el total del mes no cierra.</li>
-            <li>El recordatorio del día 10, en la cabeza.</li>
+            <li data-i18n="lost1">¿Quién dictó el 16: vos o la reemplazante?</li>
+            <li data-i18n="lost2">Una clase sin cargar y el total del mes no cierra.</li>
+            <li data-i18n="lost3">El recordatorio del día 10, en la cabeza.</li>
           </ul>
         </div>
         <div class="pair">
-          <span class="tag">Lo que cambia</span>
-          <h3>La app llena la misma hoja</h3>
+          <span class="tag" data-i18n="newTag">Lo que cambia</span>
+          <h3 data-i18n="newTitle">La app llena la misma hoja</h3>
           <ul>
-            <li>Dos toques por clase, con nota y reemplazo.</li>
-            <li>El mes y el monto se calculan solos.</li>
-            <li>El día 10 aparece como vencimiento, no como sorpresa.</li>
+            <li data-i18n="new1">Dos toques por clase, con nota y reemplazo.</li>
+            <li data-i18n="new2">El mes y el monto se calculan solos.</li>
+            <li data-i18n="new3">El día 10 aparece como vencimiento, no como sorpresa.</li>
           </ul>
         </div>
       </div>
@@ -238,23 +261,23 @@
 
 <section id="como">
   <div class="wrap">
-    <span class="kicker">Cómo funciona</span>
-    <h2>Tres pasos, ningún Excel abierto.</h2>
+    <span class="kicker" data-i18n="howKicker">Cómo funciona</span>
+    <h2 data-i18n="howTitle">Tres pasos, ningún Excel abierto.</h2>
     <div class="cards">
       <div class="card">
         <div class="num">1</div>
-        <h3>Marcá el día</h3>
-        <p>Abrís la app, tocás el día y elegís 1, 1,5, 2 o 3 horas. El mes y lo que vas a recibir se actualizan al instante.</p>
+        <h3 data-i18n="step1T">Marcá el día</h3>
+        <p data-i18n="step1D">Abrís la app, tocás el día y elegís 1, 1,5, 2 o 3 horas. El mes y lo que vas a recibir se actualizan al instante.</p>
       </div>
       <div class="card">
         <div class="num">2</div>
-        <h3>Pedí reemplazo</h3>
-        <p>Si no podés ir, elegís a un profesor disponible y la app prepara el mensaje de WhatsApp. Cuando acepta, el día cambia de color.</p>
+        <h3 data-i18n="step2T">Pedí reemplazo</h3>
+        <p data-i18n="step2D">Si no podés ir, elegís a un profesor disponible y la app prepara el mensaje de WhatsApp. Cuando acepta, el día cambia de color.</p>
       </div>
       <div class="card">
         <div class="num">3</div>
-        <h3>Enviá el mes</h3>
-        <p>Antes del día 10 revisás el resumen, con la nota de cada clase, y la hoja queda lista en el mismo formato de siempre.</p>
+        <h3 data-i18n="step3T">Enviá el mes</h3>
+        <p data-i18n="step3D">Antes del día 10 revisás el resumen, con la nota de cada clase, y la hoja queda lista en el mismo formato de siempre.</p>
       </div>
     </div>
   </div>
@@ -262,29 +285,29 @@
 
 <section id="para-quien">
   <div class="wrap">
-    <span class="kicker">Para quién</span>
-    <h2>Pensada para quien dicta y para quien cubre.</h2>
+    <span class="kicker" data-i18n="whoKicker">Para quién</span>
+    <h2 data-i18n="whoTitle">Pensada para quien dicta y para quien cubre.</h2>
     <div class="cards">
       <div class="card">
         <div class="icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
         </div>
-        <h3>Profesores y talleristas</h3>
-        <p>Registran sus clases desde el teléfono, sin planillas ni memoria. Cada uno ve sólo lo suyo.</p>
+        <h3 data-i18n="who1T">Profesores y talleristas</h3>
+        <p data-i18n="who1D">Registran sus clases desde el teléfono, sin planillas ni memoria. Cada uno ve sólo lo suyo.</p>
       </div>
       <div class="card">
         <div class="icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 2.5 20 6l-3.5 3.5"/><path d="M3.5 11.5V10a4 4 0 0 1 4-4H20"/><path d="M7.5 21.5 4 18l3.5-3.5"/><path d="M20.5 12.5V14a4 4 0 0 1-4 4H4"/></svg>
         </div>
-        <h3>Profesores de reemplazo</h3>
-        <p>Reciben el pedido, ven día, horario y escuela, y aceptan desde la app. Sin grupos de WhatsApp eternos.</p>
+        <h3 data-i18n="who2T">Profesores de reemplazo</h3>
+        <p data-i18n="who2D">Reciben el pedido, ven día, horario y escuela, y aceptan desde la app. Sin grupos de WhatsApp eternos.</p>
       </div>
       <div class="card">
         <div class="icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6.5A2.5 2.5 0 0 1 6.5 4H19v15H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M8 8h7M8 11.5h5"/></svg>
         </div>
-        <h3>Vereine y escuelas</h3>
-        <p>Reciben la misma hoja de siempre, antes del día 10, con los reemplazos identificados.</p>
+        <h3 data-i18n="who3T">Vereine y escuelas</h3>
+        <p data-i18n="who3D">Reciben la misma hoja de siempre, antes del día 10, con los reemplazos identificados.</p>
       </div>
     </div>
   </div>
@@ -293,18 +316,154 @@
 <div class="wrap" id="entrar">
   <div class="final">
     <div>
-      <h2>Probala con tus clases de octubre.</h2>
-      <p>Cargá cuatro días y mirá el resumen del mes. Si no te sirve, no cambiaste nada de tu forma de facturar.</p>
+      <h2 data-i18n="finalTitle">Probala con tus clases de octubre.</h2>
+      <p data-i18n="finalSub">Cargá cuatro días y mirá el resumen del mes. Si no te sirve, no cambiaste nada de tu forma de facturar.</p>
     </div>
-    <a class="btn" href="#">Entrar o crear cuenta</a>
+    <a class="btn" href="#" data-i18n="finalCta">Entrar o crear cuenta</a>
   </div>
 </div>
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Zirkus-Stunden · SportJugend e.V., Dresden</span>
-    <span>Privacidad · Términos · Ayuda · sport-jugend-dresden@gmx.de</span>
+    <span data-i18n="footRights">© 2026 Zirkus-Stunden · SportJugend e.V., Dresden</span>
+    <span data-i18n="footLinks">Privacidad · Términos · Ayuda · sport-jugend-dresden@gmx.de</span>
   </div>
 </footer>
+
+<script>
+  const T = {
+    es: {
+      navHow: "Cómo funciona", navProblem: "El problema", navWho: "Para quién", navEnter: "Entrar",
+      heroEyebrow: "<span>Para Vereine y escuelas</span> sin planillas",
+      heroTitle: "Las horas de circo, <em>en dos toques</em>.",
+      heroSub: "Marcá los días dictados desde el aula, pedí un reemplazo por WhatsApp cuando no podés ir y llegá al día 10 con la hoja del Verein lista. El entregable es el mismo Excel de siempre: sólo cambia cómo lo llenás.",
+      ctaGoogle: "Entrar con Google", ctaHow: "Ver cómo funciona",
+      micro: "También con Apple, Facebook, email o enlace mágico · Español · Deutsch · English",
+      mockHead: "4 clases · antes del 10 de dic.", mockHours: "Horas", mockReceive: "A recibir",
+      mockFoot1: "Reemplazo confirmado: Jonas", mockFoot2: "3 h",
+      probKicker: "El problema",
+      probTitle: "Una grilla de 31 × 12 y una fecha que no se puede pasar.",
+      probLede: "La hoja del Verein es un Excel con un día por fila y un mes por columna. Se llena a mano, se manda por mail antes del día 10 y, si te olvidás de una clase, el número del mes ya no cierra.",
+      sheetCaption: "Así se ve la hoja real: mismos días, misma columna, misma nota.",
+      lostTag: "Lo que se pierde hoy", lostTitle: "Datos que viven en un archivo suelto",
+      lost1: "¿Quién dictó el 16: vos o la reemplazante?",
+      lost2: "Una clase sin cargar y el total del mes no cierra.",
+      lost3: "El recordatorio del día 10, en la cabeza.",
+      newTag: "Lo que cambia", newTitle: "La app llena la misma hoja",
+      new1: "Dos toques por clase, con nota y reemplazo.",
+      new2: "El mes y el monto se calculan solos.",
+      new3: "El día 10 aparece como vencimiento, no como sorpresa.",
+      howKicker: "Cómo funciona", howTitle: "Tres pasos, ningún Excel abierto.",
+      step1T: "Marcá el día", step1D: "Abrís la app, tocás el día y elegís 1, 1,5, 2 o 3 horas. El mes y lo que vas a recibir se actualizan al instante.",
+      step2T: "Pedí reemplazo", step2D: "Si no podés ir, elegís a un profesor disponible y la app prepara el mensaje de WhatsApp. Cuando acepta, el día cambia de color.",
+      step3T: "Enviá el mes", step3D: "Antes del día 10 revisás el resumen, con la nota de cada clase, y la hoja queda lista en el mismo formato de siempre.",
+      whoKicker: "Para quién", whoTitle: "Pensada para quien dicta y para quien cubre.",
+      who1T: "Profesores y talleristas", who1D: "Registran sus clases desde el teléfono, sin planillas ni memoria. Cada uno ve sólo lo suyo.",
+      who2T: "Profesores de reemplazo", who2D: "Reciben el pedido, ven día, horario y escuela, y aceptan desde la app. Sin grupos de WhatsApp eternos.",
+      who3T: "Vereine y escuelas", who3D: "Reciben la misma hoja de siempre, antes del día 10, con los reemplazos identificados.",
+      finalTitle: "Probala con tus clases de octubre.",
+      finalSub: "Cargá cuatro días y mirá el resumen del mes. Si no te sirve, no cambiaste nada de tu forma de facturar.",
+      finalCta: "Entrar o crear cuenta",
+      footRights: "© 2026 Zirkus-Stunden · SportJugend e.V., Dresden",
+      footLinks: "Privacidad · Términos · Ayuda · sport-jugend-dresden@gmx.de"
+    },
+    de: {
+      navHow: "So funktioniert's", navProblem: "Das Problem", navWho: "Für wen", navEnter: "Anmelden",
+      heroEyebrow: "<span>Für Vereine und Schulen</span> ohne Tabellen",
+      heroTitle: "Die Zirkusstunden, <em>in zwei Tipps</em>.",
+      heroSub: "Trag die Stunden direkt im Klassenzimmer ein, frag bei Ausfall per WhatsApp eine Vertretung an und komm am 10. mit einer fertigen Abrechnung. Das Ergebnis bleibt dieselbe Excel-Datei – nur das Ausfüllen ändert sich.",
+      ctaGoogle: "Weiter mit Google", ctaHow: "So funktioniert's",
+      micro: "Auch mit Apple, Facebook, E-Mail oder Magic Link · Español · Deutsch · English",
+      mockHead: "4 Klassen · bis zum 10. Dez.", mockHours: "Stunden", mockReceive: "Zu erhalten",
+      mockFoot1: "Vertretung bestätigt: Jonas", mockFoot2: "3 Std.",
+      probKicker: "Das Problem",
+      probTitle: "Ein Raster mit 31 × 12 und ein Datum, das nicht verrutschen darf.",
+      probLede: "Die Abrechnung des Vereins ist eine Excel mit einem Tag pro Zeile und einem Monat pro Spalte. Sie wird von Hand gefüllt, vor dem 10. per Mail geschickt – und wenn eine Stunde fehlt, stimmt die Monatssumme nicht mehr.",
+      sheetCaption: "So sieht die echte Tabelle aus: gleiche Tage, gleiche Spalte, gleiche Notiz.",
+      lostTag: "Was heute verloren geht", lostTitle: "Daten in einer losen Datei",
+      lost1: "Wer hat am 16. unterrichtet: du oder die Vertretung?",
+      lost2: "Eine nicht eingetragene Stunde und die Summe stimmt nicht.",
+      lost3: "Die Erinnerung an den 10. nur im Kopf.",
+      newTag: "Was sich ändert", newTitle: "Die App füllt dieselbe Tabelle",
+      new1: "Zwei Tipps pro Stunde, mit Notiz und Vertretung.",
+      new2: "Monat und Betrag rechnen sich selbst.",
+      new3: "Der 10. ist eine Frist, keine Überraschung.",
+      howKicker: "So funktioniert's", howTitle: "Drei Schritte, kein Excel offen.",
+      step1T: "Tag antippen", step1D: "App öffnen, Tag antippen, 1, 1,5, 2 oder 3 Stunden wählen. Monat und Betrag aktualisieren sich sofort.",
+      step2T: "Vertretung anfragen", step2D: "Wenn du nicht kannst, wählst du eine verfügbare Lehrkraft und die App schreibt die WhatsApp-Nachricht. Sobald sie zusagt, wechselt der Tag die Farbe.",
+      step3T: "Monat senden", step3D: "Vor dem 10. prüfst du die Übersicht, mit Notiz pro Stunde, und die Abrechnung ist im gewohnten Format fertig.",
+      whoKicker: "Für wen", whoTitle: "Für die, die unterrichten – und die, die einspringen.",
+      who1T: "Lehrkräfte und Trainer:innen", who1D: "Tragen ihre Stunden vom Handy ein, ohne Tabellen und ohne Gedächtnis. Jede:r sieht nur die eigenen.",
+      who2T: "Vertretungslehrkräfte", who2D: "Bekommen die Anfrage, sehen Tag, Zeit und Schule und sagen in der App zu. Ohne endlose WhatsApp-Gruppen.",
+      who3T: "Vereine und Schulen", who3D: "Bekommen dieselbe Tabelle wie immer, vor dem 10., mit gekennzeichneten Vertretungen.",
+      finalTitle: "Probier es mit deinen Oktoberstunden.",
+      finalSub: "Trag vier Tage ein und sieh dir die Monatsübersicht an. Wenn es nicht passt, hast du an deiner Abrechnung nichts geändert.",
+      finalCta: "Anmelden oder Konto erstellen",
+      footRights: "© 2026 Zirkus-Stunden · SportJugend e.V., Dresden",
+      footLinks: "Datenschutz · AGB · Hilfe · sport-jugend-dresden@gmx.de"
+    },
+    en: {
+      navHow: "How it works", navProblem: "The problem", navWho: "Who it's for", navEnter: "Sign in",
+      heroEyebrow: "<span>For clubs and schools</span> without spreadsheets",
+      heroTitle: "Circus hours, <em>in two taps</em>.",
+      heroSub: "Log the days you taught from the classroom, ask for a cover on WhatsApp when you can't make it, and reach the 10th with the club's sheet already filled in. The deliverable stays the same Excel file — only the way you fill it changes.",
+      ctaGoogle: "Continue with Google", ctaHow: "See how it works",
+      micro: "Also with Apple, Facebook, email or a magic link · Español · Deutsch · English",
+      mockHead: "4 classes · before 10 Dec.", mockHours: "Hours", mockReceive: "To receive",
+      mockFoot1: "Cover confirmed: Jonas", mockFoot2: "3 h",
+      probKicker: "The problem",
+      probTitle: "A 31 × 12 grid and a deadline you can't miss.",
+      probLede: "The club's sheet is a spreadsheet with one day per row and one month per column. It is filled in by hand, mailed before the 10th, and if one class is missing the monthly total no longer adds up.",
+      sheetCaption: "This is the real sheet: same days, same column, same note.",
+      lostTag: "What gets lost today", lostTitle: "Data living in a loose file",
+      lost1: "Who taught on the 16th: you or the substitute?",
+      lost2: "One missing class and the monthly total is off.",
+      lost3: "The 10th reminder, only in your head.",
+      newTag: "What changes", newTitle: "The app fills the same sheet",
+      new1: "Two taps per class, with note and cover.",
+      new2: "Month and amount add up by themselves.",
+      new3: "The 10th is a deadline, not a surprise.",
+      howKicker: "How it works", howTitle: "Three steps, no spreadsheet open.",
+      step1T: "Tap the day", step1D: "Open the app, tap the day and pick 1, 1.5, 2 or 3 hours. The month and what you'll receive update instantly.",
+      step2T: "Request a cover", step2D: "If you can't go, pick an available teacher and the app prepares the WhatsApp message. Once they accept, the day changes colour.",
+      step3T: "Send the month", step3D: "Before the 10th you review the summary, with each class's note, and the sheet is ready in the usual format.",
+      whoKicker: "Who it's for", whoTitle: "For the ones who teach and the ones who cover.",
+      who1T: "Teachers and workshop leaders", who1D: "Log their hours from the phone, with no spreadsheets and no memory involved. Everyone sees only their own.",
+      who2T: "Substitute teachers", who2D: "Get the request, see day, time and school, and accept in the app. No endless WhatsApp groups.",
+      who3T: "Clubs and schools", who3D: "Get the same sheet as always, before the 10th, with covers clearly marked.",
+      finalTitle: "Try it with your October classes.",
+      finalSub: "Log four days and look at the monthly summary. If it doesn't fit, you changed nothing about how you invoice.",
+      finalCta: "Sign in or create an account",
+      footRights: "© 2026 Zirkus-Stunden · SportJugend e.V., Dresden",
+      footLinks: "Privacy · Terms · Help · sport-jugend-dresden@gmx.de"
+    }
+  };
+
+  const STORAGE = "zirkus-landing-lang";
+  const buttons = Array.from(document.querySelectorAll("[data-lang]"));
+
+  function apply(lang) {
+    const dict = T[lang] || T.es;
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+      const value = dict[node.dataset.i18n];
+      if (typeof value === "string") node.textContent = value;
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach((node) => {
+      const value = dict[node.dataset.i18nHtml];
+      if (typeof value === "string") node.innerHTML = value;
+    });
+    document.documentElement.lang = lang;
+    buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.lang === lang)));
+    try { localStorage.setItem(STORAGE, lang); } catch (error) { /* modo privado */ }
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => apply(button.dataset.lang));
+  });
+
+  let saved = null;
+  try { saved = localStorage.getItem(STORAGE); } catch (error) { saved = null; }
+  apply(saved && T[saved] ? saved : (navigator.language || "es").slice(0, 2) === "de" ? "de" : (navigator.language || "es").slice(0, 2) === "en" ? "en" : "es");
+</script>
 </body>
 </html>
