@@ -1,0 +1,51 @@
+# Auth y landing — Google, Apple, Facebook, email y magic link
+
+Acceso real con cuentas (quién es dueño de cada dato) y una página pública que presente la app. El
+proveedor elegido es **Supabase Auth** (Google/Apple/Facebook + email y magic link) sobre **Supabase
+Postgres** con RLS; la app ya tiene los datos detrás de `DataStore`, así que el cambio de "local" a
+"Supabase" no toca la UI. Sin claves todavía: se implementa el `AuthProvider` real y un adaptador
+local para desarrollar, y se activa cambiando una línea.
+
+Guía operativa de configuración: `docs/auth-supabase-setup.md`.
+
+## Specs
+
+**S1** — Métodos de acceso: Google, Apple, Facebook, email con contraseña y magic link.
+> "google apple facebook email y magic link"
+
+**S2** — Landing pública completa.
+> "Landing pública completa (recomendado)": hero, qué resuelve, cómo funciona, para quién, CTA.
+
+**S3** — Login y logout visibles en la app.
+> "le creamos el login y diseñamos el login/logout? tanto las vistas de login como el landing page? mas el login de google y de redes sociales?"
+
+**S4** — Configuración guiada de los proveedores.
+> "no tengo pero me daras el paso a paso para hacerlo en supabase google auth y todos los demas proveedores"
+
+**S5** — Apple y Facebook aparecen en la UI aunque sus claves lleguen después: botón visible y, si el
+proveedor no está configurado, deshabilitado con la leyenda "Próximamente" (nunca un error crudo).
+
+## Tasks
+
+| ID | Specs | Tarea | Commit |
+| --- | --- | --- | --- |
+| T1 | S1 S3 | `AuthProvider` + adaptador local con sesión simulada y banderas de rol | `feat(auth): provider interface and local session` |
+| T2 | S1 | Adaptador Supabase (PKCE, OAuth, password, magic link, logout) | `feat(auth): supabase adapter` |
+| T3 | S2 | *Landing* público: hero, qué resuelve, cómo funciona, para quién, CTA | `feat(landing): public page` |
+| T4 | S3 | Rutas `/login`, `/signup`, `/auth/callback` y guardas de sesión | `feat(auth): login, signup and callback routes` |
+| T5 | S3 | Menú de cuenta en la barra con **Salir** | `feat(auth): account menu with sign out` |
+| T6 | S1 S5 | Botones de proveedores con estado "Próximamente" y mensajes de error claros | `feat(auth): provider buttons and errors` |
+| T7 | S4 | `docs/auth-supabase-setup.md` con el paso a paso de cada proveedor y RLS | `docs(auth): supabase setup guide` |
+| T8 | S1 | Tests del provider, guardas y textos; verificación en navegador | `test(auth): provider and route guards` |
+
+## Log
+
+**L1** — Pedido del usuario:
+> "ok, le creamos el login y diseñamos el login/logout? tanto las vistas de login como el landing page? mas el login de google y de redes sociales?"
+
+**L2** — Decisiones: proveedores **Google + Apple + Facebook + email con contraseña + magic link**;
+landing **completa**; sin claves de Supabase todavía → adaptador local + guía paso a paso.
+
+**L3** — Contexto de plataforma ya verificado: Supabase Free = 500 MB, 50k MAU, 2 proyectos, pausa a los
+7 días de inactividad; Google OAuth es el camino más corto; Apple requiere cuenta paga y Facebook,
+revisión de permisos.
