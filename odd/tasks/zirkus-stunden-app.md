@@ -42,3 +42,13 @@ Stack nuevo, sin código previo: SPA/PWA en Vite + React + TypeScript, datos loc
 **L3** — Verificación de plataforma: Supabase Free = 500 MB DB, 50k MAU, 2 proyectos, pausa tras 7 días de inactividad; Cloudflare Pages = hosting estático gratis e ilimitado. Neon Free = 1 GB sin pausa pero sin auth.
 
 **L4** — Implementación (commits en `feat/zirkus-stunden-app`): `09b7984` dominio con tests, `cfee843` i18n, `6a3c5a9` store local con datos reales de la hoja, `cdb08fb` tokens + primitivas + vistas, `efb0e4b` hojas (día/reemplazos/ajustes/pickers) y wiring. Verificado en el navegador (390×844, claro/oscuro, es/de): registrar horas actualiza totales y día, solicitud de reemplazo con preview de WhatsApp, aceptación desde la vista del profesor, estados en calendario e historial, ajustes con el resumen del mes y del año real, persistencia tras recargar. `npm test` = 41 tests verdes, `tsc --noEmit` limpio, `vite build` OK. Deploy pendiente (Cloudflare Pages) y fase 2 de cuentas (Supabase Auth + Postgres) fuera de este slice.
+
+**L5** — Responsivo (pedido: "tienes que presentar un diseño para todas los tamaños de dispositivos o volver responsivo el diseño que ya tenemos" + "la version mobile, la dejas como originalmente estaba"). Reglas por ancho, sin tocar móvil:
+
+- **0–719 px** (móvil): idéntico al artboard 01. Una columna, `.period` con título + cifras + selector, un único scroller con el historial adentro, acción fija abajo, diálogos como hoja inferior. Medido a 390×844 y comparado con el artboard: app 390×844, período 166, cifras 56, selector 358, calendario 366, acción 73, celda 49×52, primario 366×50 — **mismas cifras**.
+- **720–1099 px**: barra compacta (pill de 300), `.period` y `.scroll` en dos columnas centradas `640 + 340` con gap 24; cifras en tarjeta y selector en la columna derecha, historial en panel fijo (`position: sticky`), acción alineada a esa columna; celdas `min-height: 68px` sin `aspect-ratio`; diálogos **centrados** (520 px) en lugar de hoja inferior.
+- **1100+ px**: mismas piezas con `720 + 380`, título 24, cifras 30/22 y celdas `min-height: 72px`.
+
+Arreglo de base necesario: `body` era `flex` y `#root` se encogía al contenido (la app medía 351 px en un viewport de 390). Ahora `body` es bloque y `#app` centra con `margin-inline:auto`, así el 100% resuelve contra el viewport.
+
+Verificado con ego-browser: 390 (paridad con el artboard), 360, 834, 1024 y 1280; sin overflow horizontal en ninguno; diálogo centrado a 1280 (520 px, x=380); 41 tests verdes, `tsc` limpio, build OK. Nuevo artboard `05-responsivo.html` con los tres tamaños (container queries + frames a escala) y las reglas por ancho.

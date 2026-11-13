@@ -29,6 +29,13 @@
       "tradeoff": "La app es el Excel: se ve la grilla real (Tag × Jan–Dez, Bem., Ges.) y cada celda con su dirección A1, así nunca hay que rearmar nada ni exportar otro archivo. A cambio, la pantalla es densa y las notas largas solo se leen en el globo de la celda.",
       "width": 390,
       "height": 844
+    },
+    {
+      "file": "05-responsivo.html",
+      "title": "Tres tamaños",
+      "tradeoff": "Muestra el mismo diseño a 390, 834 y 1280 con sus reglas por ancho; el móvil queda idéntico al artboard 01 y todo lo nuevo vive desde 720 px. A cambio, en el tablero conviven tres dispositivos a escala y no se ve la interacción real.",
+      "width": 1440,
+      "height": 1080
     }
   ],
   "feature": "odd/tasks/zirkus-stunden-app.md"
