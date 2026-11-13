@@ -173,11 +173,11 @@ export default function App() {
             onOpenSettings={() => open({ kind: "settings" })}
           />
           <ViewSwitch t={t} view={data.view} onView={changeView} />
-          <div className="rail-action">
-            <button className="primary" type="button" aria-haspopup="dialog" onClick={logToday}>
-              {t.logToday}
-            </button>
-          </div>
+        </div>
+        <div className="period-action">
+          <button className="primary" type="button" aria-haspopup="dialog" onClick={logToday}>
+            {t.logToday}
+          </button>
         </div>
       </header>
 
