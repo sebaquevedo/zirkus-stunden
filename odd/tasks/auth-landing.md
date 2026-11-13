@@ -49,3 +49,7 @@ landing **completa**; sin claves de Supabase todavía → adaptador local + guí
 **L3** — Contexto de plataforma ya verificado: Supabase Free = 500 MB, 50k MAU, 2 proyectos, pausa a los
 7 días de inactividad; Google OAuth es el camino más corto; Apple requiere cuenta paga y Facebook,
 revisión de permisos.
+
+**L4** — Diseño: artboards `06-acceso.html` (split marca + formulario: Google, Apple, Facebook con
+"Próximamente", email+contraseña y bloque de enlace mágico) y `07-landing.html` (nav, hero con mock de la
+app, problema con la hoja real, tres pasos, para quién, CTA y pie). Ambos en el manifiesto del diseño.

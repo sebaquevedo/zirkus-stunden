@@ -36,6 +36,20 @@
       "tradeoff": "Muestra el mismo diseño a 390, 834 y 1280 con sus reglas por ancho; el móvil queda idéntico al artboard 01 y todo lo nuevo vive desde 720 px. A cambio, en el tablero conviven tres dispositivos a escala y no se ve la interacción real.",
       "width": 1440,
       "height": 1080
+    },
+    {
+      "file": "06-acceso.html",
+      "title": "Acceso",
+      "tradeoff": "Parte la pantalla en marca + formulario: el argumento se lee antes de pedir credenciales. A cambio, en móvil todo se apila y la marca queda arriba, fuera de vista al escribir.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "07-landing.html",
+      "title": "Landing",
+      "tradeoff": "Presenta la app a quien no la conoce (problema, tres pasos, para quién) y termina en el acceso; es una página larga, pensada para scroll.",
+      "width": 1440,
+      "height": 2736
     }
   ],
   "feature": "odd/tasks/zirkus-stunden-app.md"

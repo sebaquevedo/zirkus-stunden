@@ -13,6 +13,9 @@
 /* En móvil la columna lateral del período se disuelve: mismo flujo que antes. */
 .period-side { display: contents; }
 
+/* La acción vive abajo en móvil; en escritorio se sube al costado del calendario. */
+.rail-action { display: none; }
+
 /* ---------- barra superior ---------- */
 .orgbar {
   display: flex;
@@ -1513,8 +1516,10 @@ html[data-theme="dark"] .repl-actions .drop {
     grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 460px);
     column-gap: clamp(20px, 2vw, 40px);
     align-items: start;
-    padding: 4px 24px 12px;
+    padding: 2px 24px 8px;
   }
+
+  .rail-action { display: block; margin-top: 2px; }
 
   .period-head { grid-column: 1; justify-content: flex-start; gap: 10px; }
   .period-title { flex: 0 1 auto; text-align: left; }
@@ -1562,18 +1567,12 @@ html[data-theme="dark"] .repl-actions .drop {
     background: var(--surface);
   }
 
-  .dock {
-    margin-top: auto;
-    grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 460px);
-    column-gap: clamp(20px, 2vw, 40px);
-    padding: 12px 24px 20px;
-  }
-
-  .dock .primary { grid-column: 2; }
+  /* En escritorio la acción ya está en la columna lateral: el dock desaparece. */
+  .dock { display: none; }
 
   .day {
     aspect-ratio: auto;
-    min-height: 68px;
+    min-height: 62px;
     align-items: flex-start;
     justify-content: space-between;
     padding: 9px 11px;
@@ -1615,8 +1614,27 @@ html[data-theme="dark"] .repl-actions .drop {
   .period-title h1 { font-size: 26px; }
   .stat.hours b { font-size: 32px; }
   .stat b { font-size: 23px; }
-  .day { min-height: 76px; }
+  .day { min-height: 70px; }
   .day .n { font-size: 16px; }
+}
+
+/* Laptops bajas (≤ 760 px de alto): celdas más compactas para que todo entre sin scroll. */
+@media (min-width: 720px) and (max-height: 760px) {
+  .orgbar { padding: 10px 24px 6px; }
+  .period { padding: 0 24px 6px; }
+  .period-side { gap: 8px; }
+  .period-title h1 { font-size: 20px; }
+  .period-title .sub { font-size: 11px; }
+  .period-side .stats { padding: 9px 12px; }
+  .stat.hours b { font-size: 24px; }
+  .stat b { font-size: 18px; }
+  .views .view { min-height: 30px; }
+  .rail-action .primary { min-height: 42px; }
+  .day { min-height: 52px; padding: 6px 9px; }
+  .day .n { font-size: 13.5px; }
+  .day .h { font-size: 10px; }
+  .dow { padding-bottom: 4px; }
+  .recent li { padding: 6px 4px; }
 }
 
 /* Pantallas muy anchas: más aire y celdas más altas, sin dejar de usar el ancho. */
@@ -1627,7 +1645,7 @@ html[data-theme="dark"] .repl-actions .drop {
   .dock { padding: 14px 32px 24px; }
   .period-title h1 { font-size: 30px; }
   .period-title .sub { font-size: 13px; }
-  .day { min-height: 88px; }
+  .day { min-height: 80px; }
   .day .n { font-size: 17px; }
   .day .h { font-size: 12px; }
   .dow { font-size: 10.5px; }
