@@ -10,10 +10,9 @@ import {
   withdrawCover,
   withHours,
 } from "./domain/entries";
-import { formatEur } from "./domain/money";
+import { formatEur, formatHours } from "./domain/money";
 import type { Lang, ViewKind } from "./domain/types";
 import { LOCALES, messages } from "./i18n";
-import { formatHours } from "./domain/money";
 import {
   activeOrg,
   addOrg,
@@ -33,7 +32,7 @@ import { DaySheet } from "./features/DaySheet";
 import { DayView, MonthView, WeekView } from "./features/Calendar";
 import { OrgBar } from "./features/OrgBar";
 import { OrgPicker, LanguagePicker } from "./features/Pickers";
-import { PeriodHeader } from "./features/PeriodHeader";
+import { PeriodHead, Totals, ViewSwitch } from "./features/PeriodHeader";
 import { Recent } from "./features/Recent";
 import { SettingsSheet } from "./features/SettingsSheet";
 import { periodSub, periodTitle } from "./features/periodText";
@@ -132,7 +131,9 @@ export default function App() {
     let id = base || "org";
     let suffix = 2;
     while (data.orgs.some((item) => item.id === id)) id = `${base}-${suffix++}`;
-    setData((current) => setActiveOrg(addOrg(current, { id, name, place, contact: "", owner: "", phone: "", rate: 0, deadlineDay: 10 }), id));
+    setData((current) =>
+      setActiveOrg(addOrg(current, { id, name, place, contact: "", owner: "", phone: "", rate: 0, deadlineDay: 10 }), id),
+    );
     close();
   };
 
@@ -155,19 +156,25 @@ export default function App() {
         onToggleTheme={() => setData((current) => setThemeData(current, current.theme === "dark" ? "light" : "dark"))}
       />
 
-      <PeriodHeader
-        t={t}
-        view={data.view}
-        title={periodTitle(data.view, anchor, data.lang)}
-        sub={periodSub(data.view, anchor, totals, org, data.lang)}
-        hoursText={`${formatHours(totals.hours, LOCALES[data.lang])} h`}
-        moneyText={money}
-        rateText={rateText}
-        onPrev={() => shift(-1)}
-        onNext={() => shift(1)}
-        onView={changeView}
-        onOpenSettings={() => open({ kind: "settings" })}
-      />
+      <header className="period">
+        <PeriodHead
+          t={t}
+          title={periodTitle(data.view, anchor, data.lang)}
+          sub={periodSub(data.view, anchor, totals, org, data.lang)}
+          onPrev={() => shift(-1)}
+          onNext={() => shift(1)}
+        />
+        <div className="period-side">
+          <Totals
+            t={t}
+            hoursText={`${formatHours(totals.hours, LOCALES[data.lang])} h`}
+            moneyText={money}
+            rateText={rateText}
+            onOpenSettings={() => open({ kind: "settings" })}
+          />
+          <ViewSwitch t={t} view={data.view} onView={changeView} />
+        </div>
+      </header>
 
       <main className="scroll">
         {data.view === "month" ? (
@@ -206,7 +213,9 @@ export default function App() {
           />
         )}
 
-        <Recent days={days} anchor={anchor} lang={data.lang} t={t} teacherName={teacherName} />
+        <section className="recent-block">
+          <Recent days={days} anchor={anchor} lang={data.lang} t={t} teacherName={teacherName} />
+        </section>
       </main>
 
       <div className="dock">

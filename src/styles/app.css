@@ -1,13 +1,17 @@
-/* ---------- estructura ---------- */
+/* ---------- estructura (móvil: idéntica al artboard) ---------- */
 .app {
   width: min(100%, 430px);
   min-height: 100dvh;
+  margin-inline: auto;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   position: relative;
   overflow: hidden;
   background: var(--bg);
 }
+
+/* En móvil la columna lateral del período se disuelve: mismo flujo que antes. */
+.period-side { display: contents; }
 
 /* ---------- barra superior ---------- */
 .orgbar {
@@ -628,7 +632,7 @@ html[data-theme="dark"] .day.out {
   border-color: var(--wa-line);
 }
 
-/* ---------- dock ---------- */
+/* ---------- acción principal ---------- */
 .dock {
   display: grid;
   padding: 8px 12px 14px;
@@ -637,6 +641,7 @@ html[data-theme="dark"] .day.out {
 }
 
 .primary {
+  width: 100%;
   min-height: 50px;
   border-radius: 14px;
   border: 1px solid var(--ink);
@@ -1483,4 +1488,126 @@ html[data-theme="dark"] .repl-actions .drop {
   .nav:active {
     transform: none;
   }
+}
+
+/* ---------- tablet y escritorio ----------
+   Punto de corte: 720px. Por debajo, la app es la versión móvil del artboard
+   (una columna, hoja inferior, acción fija abajo) sin ningún cambio.
+   720px+: cabecera en dos columnas con las cifras al costado, calendario y
+   historial lado a lado, y diálogos centrados en lugar de hojas inferiores.
+   1100px+: mismas piezas, columnas y celdas más grandes. */
+@media (min-width: 720px) {
+  .app {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    width: min(100%, 1120px);
+    height: 100dvh;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .orgbar { padding: 16px 20px 10px; }
+  .orgsel { flex: 0 1 300px; }
+
+  .period {
+    display: grid;
+    grid-template-columns: minmax(0, 640px) 340px;
+    justify-content: center;
+    column-gap: 24px;
+    align-items: start;
+    padding: 4px 20px 12px;
+  }
+
+  .period-head { grid-column: 1; justify-content: flex-start; gap: 10px; }
+  .period-title { flex: 0 1 auto; text-align: left; }
+
+  .period-side {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .period-side .stats {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+
+  .period-side .views { margin: 0; }
+
+  .period-title h1 { font-size: 22px; }
+  .period-title .sub { white-space: normal; }
+
+  .scroll {
+    display: grid;
+    grid-template-columns: minmax(0, 640px) 340px;
+    justify-content: center;
+    column-gap: 24px;
+    align-content: start;
+    padding: 0 20px 16px;
+  }
+
+  .scroll > section:not(.recent-block) { grid-column: 1; }
+
+  .recent-block {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+    top: 0;
+    padding: 4px 14px 10px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+
+  .dock {
+    grid-template-columns: minmax(0, 640px) 340px;
+    justify-content: center;
+    column-gap: 24px;
+    padding: 10px 20px 16px;
+  }
+
+  .dock .primary { grid-column: 2; }
+
+  .day { aspect-ratio: auto; min-height: 68px; }
+  .day .n { font-size: 15px; }
+  .dow { font-size: 10px; }
+
+  .day-card { max-width: 560px; }
+
+  /* Diálogos centrados en vez de hojas inferiores */
+  .scrim,
+  .picker { position: fixed; }
+
+  .picker { align-items: center; justify-items: center; }
+
+  .sheet,
+  .picker .picker-sheet {
+    width: min(520px, calc(100vw - 48px));
+    max-height: min(760px, 88dvh);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+
+  .sheet {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 24px 60px rgba(20, 16, 10, 0.28);
+  }
+}
+
+@media (min-width: 1100px) {
+  .app { width: min(100%, 1240px); }
+  .period,
+  .scroll,
+  .dock { grid-template-columns: minmax(0, 720px) 380px; }
+  .period-title h1 { font-size: 24px; }
+  .stat.hours b { font-size: 30px; }
+  .stat b { font-size: 22px; }
+  .day { min-height: 72px; }
 }
