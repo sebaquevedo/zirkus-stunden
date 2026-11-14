@@ -50,6 +50,13 @@
       "tradeoff": "Presenta la app a quien no la conoce (problema, tres pasos, para quién) y termina en el acceso; es una página larga, pensada para scroll.",
       "width": 1440,
       "height": 2736
+    },
+    {
+      "file": "08-cuenta.html",
+      "title": "Cuenta del usuario (avatar)",
+      "tradeoff": "Identidad visible y salida siempre a un toque; a cambio ocupa un icono más en la barra y el menú duplica el acceso a Ajustes.",
+      "width": 1440,
+      "height": 1080
     }
   ],
   "feature": "odd/tasks/zirkus-stunden-app.md"

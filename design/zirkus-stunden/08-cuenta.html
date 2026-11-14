@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zirkus-Stunden · Cuenta del usuario (avatar del proveedor)</title>
+<style>
+  :root {
+    --bg: #f7f4ee; --surface: #fffdf9; --ink: #1c1a17; --ink-soft: #5d564c;
+    --line: #e2dbcf; --accent: #b45309; --accent-soft: #fde9c8; --accent-line: #f0cf9a;
+    --ok: #1f6b45; --wa: #128c4e; --wa-bg: #e8f7ee; --wa-line: #b7e4c7;
+    --day-req: #2563eb; --day-req-bg: #e8f0fe; --day-req-line: #b9d3f0;
+    --shadow: 0 1px 2px rgba(28,26,23,.06), 0 8px 24px rgba(28,26,23,.06);
+    --page: #ded7ca; --danger: #a3271f; --danger-line: #f0c9c4;
+  }
+  html[data-theme="dark"] {
+    --bg: #0f1312; --surface: #191f1d; --ink: #eef3f0; --ink-soft: #93a29b;
+    --line: #2b332f; --accent: #f5b544; --accent-soft: #2a2416; --accent-line: rgba(245,181,68,.38);
+    --wa: #5ee39a; --wa-bg: #10251a; --wa-line: #1f5c3c;
+    --day-req: #7cc4ff; --day-req-bg: #111c2c; --day-req-line: #2a4468;
+    --shadow: 0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.32);
+    --page: #050706; --danger: #ffb4ab; --danger-line: rgba(255,180,171,.32);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--page); color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 26px 24px 44px;
+  }
+  :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  .board { max-width: 1160px; margin: 0 auto; }
+  .board-head h1 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
+  .board-head p { margin: 6px 0 18px; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); max-width: 78ch; }
+
+  h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin: 34px 0 12px; }
+
+  /* ---------- barras de ejemplo ---------- */
+  .strip { display: flex; flex-direction: column; gap: 14px; }
+  .bar {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .bar-label { font-size: 11px; color: var(--ink-soft); min-width: 210px; line-height: 1.4; }
+  .bar-label b { display: block; color: var(--ink); font-size: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 6px; flex: 1; }
+  .orgsel {
+    flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; padding: 8px 12px; min-height: 36px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow);
+  }
+  .orgsel .dotmark { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .orgsel .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .orgsel .chev { margin-left: auto; font-size: 9px; color: var(--ink-soft); }
+  .ico {
+    flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; padding: 0;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+    position: relative;
+  }
+  .ico svg { display: block; }
+
+  /* ---------- avatar ---------- */
+  .avatar-btn { padding: 0; overflow: hidden; }
+  .avatar { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .avatar-initials {
+    width: 100%; height: 100%; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 13px; font-weight: 800; letter-spacing: .02em;
+  }
+  .avatar-generic { width: 100%; height: 100%; display: grid; place-items: center; color: var(--ink-soft); }
+
+  /* ---------- menú de cuenta ---------- */
+  .menu-demo { display: flex; gap: 26px; flex-wrap: wrap; align-items: flex-start; }
+  .menu-wrap { position: relative; width: 360px; }
+  .bar-static { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .bar-static .orgsel { flex: 1; }
+  .menu {
+    position: absolute; right: 0; top: 44px; width: 300px; z-index: 3;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: 0 18px 46px rgba(28,26,23,.22); padding: 16px;
+  }
+  .menu-head { display: flex; gap: 12px; align-items: center; }
+  .menu-avatar { width: 48px; height: 48px; border-radius: 50%; overflow: hidden; flex: 0 0 auto; }
+  .menu-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .menu-avatar .avatar-initials { font-size: 17px; }
+  .menu-id { min-width: 0; }
+  .menu-id b { display: block; font-size: 14px; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-id small { display: block; font-size: 11.5px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-id .prov { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 10px; font-weight: 700; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+  .menu-links { margin: 14px 0 0; display: grid; gap: 2px; }
+  .menu-links a { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 9px 10px; border-radius: 10px; text-decoration: none; color: var(--ink); }
+  .menu-links a:hover { background: var(--bg); }
+  .menu-links a span { color: var(--ink-soft); font-size: 11px; }
+  .menu-out {
+    margin-top: 12px; width: 100%; min-height: 42px; border-radius: 12px;
+    border: 1px solid var(--danger-line); background: transparent; color: var(--danger);
+    font: inherit; font-size: 12.5px; font-weight: 700;
+  }
+
+  /* ---------- ajustes ---------- */
+  .cfg-demo { width: 460px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
+  .cfg-account {
+    margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line);
+    display: flex; gap: 12px; align-items: center;
+  }
+  .cfg-avatar { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: 0 0 auto; }
+  .cfg-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cfg-id { min-width: 0; flex: 1; }
+  .cfg-id .k { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); }
+  .cfg-id b { display: block; font-size: 13.5px; }
+  .cfg-id small { display: block; font-size: 11.5px; color: var(--ink-soft); }
+  .cfg-signout {
+    flex: 0 0 auto; min-height: 38px; padding: 0 14px; border-radius: 11px;
+    border: 1px solid var(--danger-line); background: transparent; color: var(--danger);
+    font: inherit; font-size: 12px; font-weight: 700;
+  }
+
+  /* ---------- reglas ---------- */
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .rule { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 14px; box-shadow: var(--shadow); }
+  .rule b { display: block; font-size: 12.5px; margin-bottom: 6px; }
+  .rule p { margin: 0; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+  .rule code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; background: var(--accent-soft); border-radius: 5px; padding: 1px 5px; color: var(--accent); }
+
+  .credit { margin: 30px 0 0; font-size: 11px; color: var(--ink-soft); text-align: center; }
+  .credit a { color: inherit; font-weight: 700; text-decoration: none; }
+
+  .themes { display: flex; gap: 16px; flex-wrap: wrap; }
+  .themes section { flex: 1 1 420px; }
+</style>
+</head>
+<body>
+<div class="board" data-theme="dark">
+  <div class="board-head">
+    <h1>Cuenta del usuario — avatar y datos del proveedor</h1>
+    <p>
+      El avatar entra en la barra superior entre el selector de reemplazos y el tema, y se reutiliza en el
+      menú de cuenta y en Ajustes. Orden de la imagen: <code style="font-family:ui-monospace,Consolas,monospace">avatar_url</code>
+      → <code style="font-family:ui-monospace,Consolas,monospace">picture</code> (Google) del perfil de Supabase;
+      si no hay foto, iniciales del nombre; si no hay nombre, icono genérico. Nunca se pide permiso extra:
+      el perfil básico ya viene con el login.
+    </p>
+  </div>
+
+  <h2>1 · Barra superior — tres estados del avatar</h2>
+  <div class="strip">
+    <div class="bar">
+      <span class="bar-label"><b>Con foto del proveedor</b>Google entrega avatar_url; imagen recortada en círculo.</span>
+      <div class="bar-row">
+        <div class="orgsel"><span class="dotmark"></span><span class="name">SportJugend e.V.</span><span class="chev">▾</span></div>
+        <div class="ico">⚙</div>
+        <div class="ico">🇨🇱</div>
+        <div class="ico">⇄<span class="badge" style="position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border-radius:999px;background:var(--accent);color:#fff;font-size:9.5px;font-weight:700;box-shadow:0 0 0 2px var(--bg)">1</span></div>
+        <button class="ico avatar-btn" aria-label="Cuenta de Sebastián Quevedo">
+          <img class="avatar" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23b45309'/%3E%3Cstop offset='1' stop-color='%23f5b544'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='72' height='72' fill='url(%23g)'/%3E%3Ccircle cx='36' cy='27' r='11' fill='%23fffdf9'/%3E%3Cpath d='M15 62c3-14 12-19 21-19s18 5 21 19v4H15z' fill='%23fffdf9'/%3E%3C/svg%3E" alt="" />
+        </button>
+        <div class="ico">◐</div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <span class="bar-label"><b>Sin foto, con nombre</b>Iniciales sobre acento suave (máx. 2 letras).</span>
+      <div class="bar-row">
+        <div class="orgsel"><span class="dotmark"></span><span class="name">SportJugend e.V.</span><span class="chev">▾</span></div>
+        <div class="ico">⚙</div><div class="ico">🇨🇱</div><div class="ico">⇄</div>
+        <button class="ico avatar-btn" aria-label="Cuenta de Sebastián Quevedo">
+          <span class="avatar-initials">SQ</span>
+        </button>
+        <div class="ico">◐</div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <span class="bar-label"><b>Sin foto ni nombre</b>Icono genérico de persona; tooltip con el email.</span>
+      <div class="bar-row">
+        <div class="orgsel"><span class="dotmark"></span><span class="name">SportJugend e.V.</span><span class="chev">▾</span></div>
+        <div class="ico">⚙</div><div class="ico">🇨🇱</div><div class="ico">⇄</div>
+        <button class="ico avatar-btn" aria-label="Cuenta">
+          <span class="avatar-generic">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c1.4-4.4 4.3-6.3 7.2-6.3s5.8 1.9 7.2 6.3"/></svg>
+          </span>
+        </button>
+        <div class="ico">◐</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>2 · Menú de cuenta (toque sobre el avatar)</h2>
+  <div class="menu-demo">
+    <div class="menu-wrap">
+      <div class="bar-static">
+        <div class="orgsel"><span class="dotmark"></span><span class="name">SportJugend e.V.</span><span class="chev">▾</span></div>
+        <button class="ico avatar-btn" aria-expanded="true" aria-label="Cuenta de Sebastián Quevedo">
+          <img class="avatar" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23b45309'/%3E%3Cstop offset='1' stop-color='%23f5b544'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='72' height='72' fill='url(%23g)'/%3E%3Ccircle cx='36' cy='27' r='11' fill='%23fffdf9'/%3E%3Cpath d='M15 62c3-14 12-19 21-19s18 5 21 19v4H15z' fill='%23fffdf9'/%3E%3C/svg%3E" alt="" />
+        </button>
+        <div class="ico">◐</div>
+      </div>
+      <div class="menu" role="menu" aria-label="Cuenta">
+        <div class="menu-head">
+          <div class="menu-avatar">
+            <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23b45309'/%3E%3Cstop offset='1' stop-color='%23f5b544'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='72' height='72' fill='url(%23g)'/%3E%3Ccircle cx='36' cy='27' r='11' fill='%23fffdf9'/%3E%3Cpath d='M15 62c3-14 12-19 21-19s18 5 21 19v4H15z' fill='%23fffdf9'/%3E%3C/svg%3E" alt="" />
+          </div>
+          <div class="menu-id">
+            <b>Sebastián Quevedo</b>
+            <small>sebastian@devconcept.cl</small>
+            <span class="prov">
+              <svg viewBox="0 0 48 48" width="11" height="11" aria-hidden="true"><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.5 7.3l7.6 5.9c4.5-4.2 6.5-10.3 6.5-17.5Z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.6-5.9l-7.6-5.9c-2 1.4-4.7 2.4-8 2.4-6.4 0-11.7-3.8-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48Z"/><path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1Z"/><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.3 17.6 9.5 24 9.5Z"/></svg>
+              Google
+            </span>
+          </div>
+        </div>
+        <nav class="menu-links">
+          <a href="#">Ajustes de la asociación <span>⚙</span></a>
+          <a href="#">Impressum</a>
+          <a href="#">Datenschutzerklärung</a>
+        </nav>
+        <button class="menu-out" type="button">Cerrar sesión</button>
+      </div>
+    </div>
+
+    <div class="cfg-demo">
+      <p class="panel-label" style="margin:0;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft)">Configuración de la asociación</p>
+      <div class="cfg-account">
+        <div class="cfg-avatar">
+          <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23b45309'/%3E%3Cstop offset='1' stop-color='%23f5b544'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='72' height='72' fill='url(%23g)'/%3E%3Ccircle cx='36' cy='27' r='11' fill='%23fffdf9'/%3E%3Cpath d='M15 62c3-14 12-19 21-19s18 5 21 19v4H15z' fill='%23fffdf9'/%3E%3C/svg%3E" alt="" />
+        </div>
+        <div class="cfg-id">
+          <span class="k">Cuenta</span>
+          <b>Sebastián Quevedo</b>
+          <small>sebastian@devconcept.cl</small>
+        </div>
+        <button class="cfg-signout" type="button">Cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <h2>3 · Reglas</h2>
+  <div class="rules">
+    <div class="rule">
+      <b>Fuente de los datos</b>
+      <p>Del perfil de Supabase tras el login: <code>user_metadata.full_name</code> (o <code>name</code>), <code>user_metadata.avatar_url</code> o <code>picture</code> según el proveedor, y <code>email</code>. El proveedor activo se lee de <code>app_metadata.provider</code>.</p>
+    </div>
+    <div class="rule">
+      <b>Orden de la imagen</b>
+      <p><code>avatar_url</code> → <code>picture</code> → iniciales → icono. La imagen se carga con <code>referrerpolicy="no-referrer"</code> y, si falla, cae a iniciales automáticamente (sin reintento infinito).</p>
+    </div>
+    <div class="rule">
+      <b>Iniciales</b>
+      <p>Primera letra del nombre + primera del apellido, máx. 2, en mayúsculas, sobre <code>--accent-soft</code> con texto <code>--accent</code>. Para "Sebastián Quevedo": <strong>SQ</strong>.</p>
+    </div>
+    <div class="rule">
+      <b>Accesibilidad</b>
+      <p>El botón lleva <code>aria-label</code> con el nombre o el email, <code>aria-haspopup="menu"</code> y <code>aria-expanded</code>. El email nunca se recorta silenciosamente: en el menú tiene su propia línea con ellipsis.</p>
+    </div>
+    <div class="rule">
+      <b>Comportamiento</b>
+      <p>En móvil el menú abre como hoja inferior (patrón de las hojas existentes); en ≥720 como popover anclado al avatar, cerrando con Escape o clic fuera. Mismo posicionamiento que las hojas ya implementadas.</p>
+    </div>
+    <div class="rule">
+      <b>Sustituye al bloque de Ajustes</b>
+      <p>El bloque "Cuenta" dentro de Ajustes se reemplaza por este menú: una sola puerta para identidad y salida. "Cerrar sesión" se mantiene exactamente donde ya está en Ajustes si el usuario espera encontrarlo ahí.</p>
+    </div>
+  </div>
+
+  <p class="credit">Desarrollado con <span aria-hidden="true">♥</span> amor por <a href="https://devconcept.cl">DevConcept.cl</a></p>
+</div>
+</body>
+</html>
