@@ -4,6 +4,10 @@ export interface AuthUser {
   id: string;
   email: string;
   name?: string;
+  /** Foto del proveedor (avatar_url / picture). Opcional: puede no venir. */
+  avatarUrl?: string;
+  /** Proveedor con el que se inició sesión (google, email…), para el chip del menú. */
+  provider?: string;
   role: AuthRole;
 }
 

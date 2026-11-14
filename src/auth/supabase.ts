@@ -23,11 +23,15 @@ function toSession(session: Session | null): AuthSession | null {
   if (!session?.user) return null;
   const meta = session.user.user_metadata ?? {};
   const name = (meta.full_name as string | undefined) ?? (meta.name as string | undefined);
+  const avatarUrl =
+    (meta.avatar_url as string | undefined) ?? (meta.picture as string | undefined) ?? undefined;
   return {
     user: {
       id: session.user.id,
       email: session.user.email ?? "",
       name,
+      avatarUrl,
+      provider: session.user.app_metadata?.provider,
       role: "owner",
     },
   };

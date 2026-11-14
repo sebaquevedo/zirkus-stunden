@@ -39,6 +39,7 @@ function userFrom(email: string, provider?: string): AuthSession {
       id: `local-${provider ?? "password"}-${email.toLowerCase()}`,
       email,
       name: handle.charAt(0).toUpperCase() + handle.slice(1),
+      provider: provider ?? "email",
       role: "owner",
     },
   };

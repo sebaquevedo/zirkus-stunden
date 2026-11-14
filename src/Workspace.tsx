@@ -59,6 +59,7 @@ export function Workspace({ user, onSignOut }: WorkspaceProps) {
   const [data, setData] = useState<AppData>(() => store.load());
   const [anchor, setAnchor] = useState<Iso>(() => dayKey());
   const [overlay, setOverlay] = useState<Overlay>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const openerRef = useRef<HTMLElement | null>(null);
 
   const t = messages(data.lang);
@@ -154,6 +155,10 @@ export function Workspace({ user, onSignOut }: WorkspaceProps) {
         org={org}
         lang={data.lang}
         theme={data.theme}
+        user={user}
+        onSignOut={onSignOut}
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((open) => !open)}
         pendingCovers={pendingCoverCount(days)}
         orgsOpen={overlay?.kind === "orgs"}
         onOpenOrgs={() => open({ kind: "orgs" })}

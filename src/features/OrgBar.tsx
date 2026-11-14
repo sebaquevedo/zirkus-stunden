@@ -1,13 +1,17 @@
 import type { Lang, Org, Theme } from "../domain/types";
 import type { Messages } from "../i18n/types";
 import { LANG_NAMES } from "../i18n";
+import { AccountMenu } from "./account/AccountMenu";
 import { FlagIcon, GearIcon, HalfDiscIcon, SwapIcon } from "../ui/icons";
+import type { AuthUser } from "../auth/types";
 
 interface OrgBarProps {
   t: Messages;
   org: Org;
   lang: Lang;
   theme: Theme;
+  user: AuthUser;
+  onSignOut: () => void;
   pendingCovers: number;
   orgsOpen: boolean;
   onOpenOrgs: () => void;
@@ -15,6 +19,8 @@ interface OrgBarProps {
   onOpenLang: () => void;
   onOpenCovers: () => void;
   onToggleTheme: () => void;
+  menuOpen: boolean;
+  onToggleMenu: () => void;
 }
 
 export function OrgBar({
@@ -22,6 +28,10 @@ export function OrgBar({
   org,
   lang,
   theme,
+  user,
+  onSignOut,
+  menuOpen,
+  onToggleMenu,
   pendingCovers,
   orgsOpen,
   onOpenOrgs,
@@ -75,6 +85,16 @@ export function OrgBar({
           </span>
         ) : null}
       </button>
+      <AccountMenu
+        user={user}
+        open={menuOpen}
+        onToggle={onToggleMenu}
+        onOpenSettings={() => {
+          onToggleMenu();
+          onOpenSettings();
+        }}
+        onSignOut={onSignOut}
+      />
       <button
         className="ico"
         id="theme-btn"
