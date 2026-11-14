@@ -18,17 +18,32 @@ Guía para dejar el acceso funcionando. La app ya está preparada detrás de un 
 
 **Dónde están las claves**: Project Settings → API
 
+Supabase renombró las claves: la **publishable** (`sb_publishable_…`) reemplaza a la vieja `anon`, y la
+**secret** (`sb_secret_…`) a `service_role`. Los proyectos viejos siguen mostrando `anon`.
+
 - `Project URL` → `VITE_SUPABASE_URL`
-- `anon public` → `VITE_SUPABASE_ANON_KEY` (es pública, va en el bundle; **nunca** uses la `service_role`, esa no sale del servidor)
+- `publishable key` (o `anon`) → `VITE_SUPABASE_PUBLISHABLE_KEY` — es pública, viaja en el bundle.
+  **Nunca** la `secret` / `service_role`: esa no sale del servidor.
 
 En el repo, copiá `.env.example` a `.env.local`:
 
 ```
 VITE_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+VITE_AUTH_REDIRECT=http://127.0.0.1:5173/auth/callback
+VITE_AUTH_PROVIDERS=google
 ```
 
 `.env.local` ya está en `.gitignore`.
+
+**La connection string NO va al front.** `postgresql://postgres:…@db.<ref>.supabase.co:5432/postgres` sólo
+sirve para correr migraciones por `psql` o la CLI. Ojo: la conexión **directa es IPv6**; si tu red no tiene
+IPv6, usá la **Session pooler** (mismo puerto 5432) que aparece justo debajo en el panel.
+
+**Migraciones, dos caminos** (elegí uno):
+1. **SQL Editor** (cero configuración): pegar `supabase/migrations/0001_init.sql` completo → Run.
+2. **CLI**: `supabase login` → `supabase init` → `supabase link --project-ref <ref>` →
+   `supabase db push`. Requiere la contraseña de la base y conexión IPv4/pooler.
 
 ---
 
