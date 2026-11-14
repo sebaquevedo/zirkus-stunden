@@ -26,7 +26,8 @@ import {
   updateOrg,
 } from "./store/model";
 import type { AppData } from "./store/model";
-import { createLocalStore } from "./store/storage";
+import { createLocalStore, writeLanguage } from "./store/storage";
+import type { AuthUser } from "./auth/types";
 import { CoversSheet } from "./features/CoversSheet";
 import { DaySheet } from "./features/DaySheet";
 import { DayView, MonthView, WeekView } from "./features/Calendar";
@@ -48,8 +49,13 @@ type Overlay =
 const prefersDark = (): boolean =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
 
-export default function App() {
-  const store = useMemo(() => createLocalStore({ dark: prefersDark() }), []);
+interface WorkspaceProps {
+  user: AuthUser;
+  onSignOut: () => void;
+}
+
+export function Workspace({ user, onSignOut }: WorkspaceProps) {
+  const store = useMemo(() => createLocalStore({ dark: prefersDark(), scope: user.id }), [user.id]);
   const [data, setData] = useState<AppData>(() => store.load());
   const [anchor, setAnchor] = useState<Iso>(() => dayKey());
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -68,6 +74,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = data.theme;
     document.documentElement.lang = data.lang;
+    writeLanguage(data.lang);
   }, [data.theme, data.lang]);
 
   const close = () => {
@@ -284,6 +291,8 @@ export default function App() {
             setData((current) => updateOrg(current, current.activeOrgId, patch));
             close();
           }}
+          user={user}
+          onSignOut={onSignOut}
           onClose={close}
         />
       ) : null}

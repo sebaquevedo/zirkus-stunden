@@ -9,6 +9,8 @@ import { Picker } from "../ui/Sheet";
 
 interface SettingsSheetProps {
   org: Org;
+  user: { email: string; name?: string };
+  onSignOut: () => void;
   anchor: Iso;
   monthHours: number;
   yearHours: number;
@@ -23,7 +25,18 @@ const parseRate = (value: string): number => {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 };
 
-export function SettingsSheet({ org, anchor, monthHours, yearHours, lang, t, onSave, onClose }: SettingsSheetProps) {
+export function SettingsSheet({
+  org,
+  user,
+  onSignOut,
+  anchor,
+  monthHours,
+  yearHours,
+  lang,
+  t,
+  onSave,
+  onClose,
+}: SettingsSheetProps) {
   const [place, setPlace] = useState(org.place);
   const [contact, setContact] = useState(org.contact);
   const [phone, setPhone] = useState(org.phone);
@@ -116,6 +129,15 @@ export function SettingsSheet({ org, anchor, monthHours, yearHours, lang, t, onS
           }
         >
           {t.save}
+        </button>
+      </div>
+
+      <div className="cfg-account">
+        <span className="cfg-account-label">{t.settingsAccount}</span>
+        <b>{user.name ?? user.email}</b>
+        <small>{user.email}</small>
+        <button type="button" className="cfg-signout" onClick={onSignOut}>
+          {t.auth.signOut}
         </button>
       </div>
     </Picker>

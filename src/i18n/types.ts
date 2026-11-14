@@ -1,7 +1,46 @@
 import type { Lang } from "../domain/types";
 
+export interface AuthMessages {
+  brandTitle: string;
+  brandLede: string;
+  brandPoint1: string;
+  brandPoint2: string;
+  brandPoint3: string;
+  signInTitle: string;
+  signInLede: string;
+  signUpTitle: string;
+  signUpLede: string;
+  email: string;
+  password: string;
+  signIn: string;
+  signUp: string;
+  noAccount: string;
+  createAccount: string;
+  haveAccount: string;
+  forgot: string;
+  keepSession: string;
+  orEmail: string;
+  magicTitle: string;
+  magicBody: string;
+  magicSend: string;
+  magicSent: string;
+  usePassword: string;
+  confirmEmail: string;
+  continueWith: (provider: string) => string;
+  soon: string;
+  signOut: string;
+  signedInAs: string;
+  resetSent: string;
+  legal: string;
+  callbackTitle: string;
+  callbackBody: string;
+  errors: Record<string, string>;
+}
+
 export interface Messages {
   settings: (org: string) => string;
+  auth: AuthMessages;
+  settingsAccount: string;
   language: string;
   themeDark: string;
   themeLight: string;
