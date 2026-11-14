@@ -17,6 +17,12 @@ describe("guardas de ruta", () => {
     expect(routeFor("/app", true)).toEqual({ page: "app" });
   });
 
+  it("las páginas legales son públicas", () => {
+    expect(routeFor("/impressum", false)).toEqual({ page: "impressum" });
+    expect(routeFor("/datenschutz", true)).toEqual({ page: "datenschutz" });
+    expect(routeFor("/Impressum/", false)).toEqual({ page: "impressum" });
+  });
+
   it("deja pasar el callback de OAuth siempre", () => {
     expect(routeFor("/auth/callback", false)).toEqual({ page: "callback" });
     expect(routeFor("/auth/callback", true)).toEqual({ page: "callback" });

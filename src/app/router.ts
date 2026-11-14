@@ -1,4 +1,4 @@
-export type Page = "login" | "signup" | "callback" | "app";
+export type Page = "login" | "signup" | "callback" | "app" | "impressum" | "datenschutz";
 
 export interface Route {
   page: Page;
@@ -19,6 +19,9 @@ function normalize(path: string): string {
 export function routeFor(path: string, signedIn: boolean): Route {
   const clean = normalize(path);
   if (clean === "/auth/callback") return { page: "callback" };
+  // Páginas legales: públicas siempre, con o sin sesión (§ 5 DDG / Art. 13 DSGVO).
+  if (clean === "/impressum") return { page: "impressum" };
+  if (clean === "/datenschutz") return { page: "datenschutz" };
   if (clean === "/login") return signedIn ? { page: "app", redirect: "/app" } : { page: "login" };
   if (clean === "/signup") return signedIn ? { page: "app", redirect: "/app" } : { page: "signup" };
   if (clean === "/app") return signedIn ? { page: "app" } : { page: "login", redirect: "/login" };

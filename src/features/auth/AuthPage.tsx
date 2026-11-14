@@ -190,7 +190,9 @@ export function AuthPage({
             {error ?? notice ?? ""}
           </p>
 
-          <p className="auth-legal">{a.legal}</p>
+          <p className="auth-legal">
+            {a.legal} <a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a>
+          </p>
           <p className="credit">
             {t.credit}{" "}
             <a href="https://devconcept.cl" target="_blank" rel="noreferrer noopener">

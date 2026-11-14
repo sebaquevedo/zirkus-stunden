@@ -6,6 +6,7 @@ import { authErrorText, useAuth } from "./auth/useAuth";
 import type { Lang } from "./domain/types";
 import { AuthPage } from "./features/auth/AuthPage";
 import { CallbackPage } from "./features/auth/CallbackPage";
+import { LegalPage } from "./features/legal/LegalPage";
 import { messages } from "./i18n";
 import { readLanguage } from "./store/storage";
 import { Workspace } from "./Workspace";
@@ -60,6 +61,10 @@ export default function App() {
         </div>
       </div>
     );
+  }
+
+  if (route.page === "impressum" || route.page === "datenschutz") {
+    return <LegalPage kind={route.page} />;
   }
 
   if (route.page === "callback") {
