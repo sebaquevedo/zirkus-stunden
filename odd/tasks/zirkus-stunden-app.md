@@ -80,3 +80,5 @@ Relevado del original `Abrechnung ÜL-Geld 2026.xlsx`: A4 vertical, hoja `Tabell
 
 Alcance: sin variables de Supabase la app entra directa al espacio de trabajo con un usuario local estable (los datos siguen en el `localStorage` del dispositivo) y los servidores `dev`/`preview` escuchan en la red local para abrirla desde el teléfono. La capa Supabase queda en el repo, inactiva sin entorno.
 
+
+**L13** — T11 cerrada en `96e0e4d` (`feat(app): open directly without auth and serve on the local network`): sin `VITE_AUTH_MODE=supabase` la app arranca en modo dispositivo (auth local, ruta directa a `/app`, sin botón de cuenta ni «Cerrar sesión»), `vite.config.ts` escucha en toda la red (`host: true`) y `docs/modo-dispositivo.md` explica abrirla en el teléfono. Verificado con ego-browser contra `http://192.168.2.215:5173`: `path=/app`, sin formulario de acceso, `SportJugend e.V.` en la barra, ajustes sin bloque de cuenta, claves `zirkus-stunden/data` + `zirkus-stunden/lang` y datos intactos tras recargar. 49 tests verdes, `tsc` limpio, build OK.
