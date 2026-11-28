@@ -1,23 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Zirkus-Stunden">
-<title>Zirkus-Stunden</title>
-<rect width="1024" height="1024" fill="#f7f4ee"/>
-<rect x="247" y="248" width="530" height="550" rx="58" fill="none" stroke="#241f1c" stroke-width="24"/>
-<path d="M259 300a40 40 0 0 1 40-40h426a40 40 0 0 1 40 40v60H259z" fill="#b45309"/>
-<rect x="259" y="360" width="506" height="20" fill="#241f1c"/>
-<rect x="342" y="186" width="54" height="130" rx="27" fill="#241f1c"/>
-<rect x="628" y="186" width="54" height="130" rx="27" fill="#241f1c"/>
-<path d="M512 451 406 552h212z" fill="#b45309"/>
-<path d="M381 552Q465 484 505 427q7-10 14 0 40 57 124 125h-25L512 451 406 552z" fill="#241f1c"/>
-<path d="M392 564h54l-16 148h-66z" fill="#b45309"/>
-<path d="M578 564h54l28 148h-66z" fill="#b45309"/>
-<path d="M385 564 356.5 712" stroke="#241f1c" stroke-width="15"/>
-<path d="M639 564 667.5 712" stroke="#241f1c" stroke-width="15"/>
-<path d="M453 564 437.5 712" stroke="#241f1c" stroke-width="15"/>
-<path d="M571 564 586.5 712" stroke="#241f1c" stroke-width="15"/>
-<path d="M348 712h328v7q0 9-9 9H357q-9 0-9-9z" fill="#241f1c"/>
-<path d="M469 552 512 462 555 552z" fill="#f7f4ee"/>
-<path d="M450 552 512 433 574 552h-19L512 462 469 552z" fill="#241f1c"/>
-<path d="M511.5 564A306 306 0 0 1 446.5 716" fill="none" stroke="#241f1c" stroke-width="15" stroke-linecap="round"/>
-<path d="M512.5 564A306 306 0 0 0 577.5 716" fill="none" stroke="#241f1c" stroke-width="15" stroke-linecap="round"/>
-<rect x="379" y="550" width="266" height="14" rx="7" fill="#241f1c"/>
+  <title>Zirkus-Stunden</title>
+  <!-- Palette: cream #f7f4ee, ink #241f1c, amber #b45309. Geometry measured from icono-elegido.png. -->
+  <rect width="1024" height="1024" fill="#f7f4ee"/>
+
+  <!-- Zoom de la marca (2026-11-28): la geometría de abajo sigue medida en su sistema original, donde la
+       tinta ocupa 235..789 x 186..810 (centro 512, 498). El grupo la escala 1,36 alrededor de ese centro y
+       la vuelve a centrar en el lienzo, así el icono deja de flotar: la tinta pasa a 135..889 x 87..937
+       (margen 13 % a los lados y 8,5 % arriba y abajo) en vez del 23 % / 18 % de antes. -->
+  <g transform="translate(512 512) scale(1.36) translate(-512 -498)">
+    <!-- Calendar page: outer 235..789 x 236..810, 24 border, r 70 -->
+    <rect x="247" y="248" width="530" height="550" rx="58" fill="none" stroke="#241f1c" stroke-width="24"/>
+    <!-- Amber header band: 259..765 x 260..360, inner corners r 40 -->
+    <path d="M259 300a40 40 0 0 1 40-40h426a40 40 0 0 1 40 40v60H259z" fill="#b45309"/>
+    <!-- Band separator: 360..380 -->
+    <rect x="259" y="360" width="506" height="20" fill="#241f1c"/>
+    <!-- Binder rings: 54 x 130 stadiums, tops at 186, centres at 369 and 655 -->
+    <rect x="342" y="186" width="54" height="130" rx="27" fill="#241f1c"/>
+    <rect x="628" y="186" width="54" height="130" rx="27" fill="#241f1c"/>
+
+    <!-- Tent: amber roof field behind the frames, apex 451 -->
+    <path d="M512 451 406 552h212z" fill="#b45309"/>
+    <!-- Tent: roof frame, tip 421.5, eave 556, inner edge from the apex at 451 -->
+    <path d="M381 552Q465 484 505 427q7-10 14 0 40 57 124 125h-25L512 451 406 552z" fill="#241f1c"/>
+
+    <!-- Tent body: amber side panels between the walls and the door posts -->
+    <path d="M392 564h54l-16 148h-66z" fill="#b45309"/>
+    <path d="M578 564h54l28 148h-66z" fill="#b45309"/>
+
+    <!-- Tent body: walls, door posts, base bar -->
+    <path d="M385 564 356.5 712" stroke="#241f1c" stroke-width="15"/>
+    <path d="M639 564 667.5 712" stroke="#241f1c" stroke-width="15"/>
+    <path d="M453 564 437.5 712" stroke="#241f1c" stroke-width="15"/>
+    <path d="M571 564 586.5 712" stroke="#241f1c" stroke-width="15"/>
+    <path d="M348 712h328v7q0 9-9 9H357q-9 0-9-9z" fill="#241f1c"/>
+
+    <!-- Tent door: cream opening with two parted flaps -->
+    <path d="M469 552 512 462 555 552z" fill="#f7f4ee"/>
+    <path d="M450 552 512 433 574 552h-19L512 462 469 552z" fill="#241f1c"/>
+    <path d="M511.5 564A306 306 0 0 1 446.5 716" fill="none" stroke="#241f1c" stroke-width="15" stroke-linecap="round"/>
+    <path d="M512.5 564A306 306 0 0 0 577.5 716" fill="none" stroke="#241f1c" stroke-width="15" stroke-linecap="round"/>
+
+    <!-- Eave bar over the roof and body joint -->
+    <rect x="379" y="550" width="266" height="14" rx="7" fill="#241f1c"/>
+  </g>
 </svg>
