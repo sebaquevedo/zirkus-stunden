@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zirkus-Stunden · Icono de la app</title>
+<style>
+  /* ============================================================
+     Tokens: copiados de src/styles/tokens.css (fuente de verdad).
+     No hay ningún color nuevo. Los cinco valores «fijos» de abajo
+     son tokens del tema claro y del oscuro, congelados a propósito:
+     el PNG del icono no cambia con el tema de la app, así que el
+     dibujo tiene que verse igual dentro de una placa clara o oscura.
+     ============================================================ */
+  :root {
+    --bg: #f7f4ee; --surface: #fffdf9; --ink: #1c1a17; --ink-soft: #5d564c;
+    --line: #e2dbcf; --accent: #b45309; --accent-soft: #fde9c8; --accent-line: #f0cf9a;
+    --ok: #1f6b45; --wa: #128c4e; --wa-bg: #e8f7ee; --wa-line: #b7e4c7;
+    --day-req: #2563eb; --day-req-bg: #e8f0fe; --day-req-line: #b9d3f0;
+    --shadow: 0 1px 2px rgba(28,26,23,.06), 0 8px 24px rgba(28,26,23,.06);
+    --page: #ded7ca;
+    --focus: #1d4ed8;            /* :focus-visible de tokens.css */
+    /* Tema oscuro (solo para las placas de prueba, no para el arte). */
+    --paper-dark: #0f1312;       /* --bg oscuro */
+    --line-dark: #2b332f;        /* --line oscuro */
+    --soft-dark: #93a29b;        /* --ink-soft oscuro */
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--page); color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 28px 24px 44px;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ============================================================
+     Tablero
+     ============================================================ */
+  .board { max-width: 1440px; margin: 0 auto; }
+  .board-head h1 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
+  .board-head > p {
+    margin: 6px 0 14px; font-size: 12.5px; line-height: 1.55;
+    color: var(--ink-soft); max-width: 96ch;
+  }
+  .board-head code, .sec-note code, .rule code, .impl-card code, .tradeoff code,
+  .proof code, .data code {
+    font-family: ui-monospace, Consolas, "Liberation Mono", monospace;
+    font-size: 11px; background: var(--accent-soft); border-radius: 5px; padding: 1px 5px; color: var(--accent);
+  }
+  .board-head strong, .sec-note strong, .notes strong, .rule strong { color: var(--ink); font-weight: 600; }
+  .board-head strong { font-weight: 600; }
+
+  .legend { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .legend li {
+    font-size: 11px; font-weight: 600; color: var(--ink-soft);
+    border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 10px;
+  }
+  .legend b { color: var(--ink); }
+
+  h2 {
+    font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft);
+    margin: 38px 0 6px;
+  }
+  .sec-note { margin: 0 0 16px; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); max-width: 96ch; }
+  .how { margin: 14px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-soft); max-width: 100ch; }
+
+  /* ---------- cabecera de una dirección ---------- */
+  .dir { border-top: 1px solid var(--line); margin-top: 34px; padding-top: 26px; }
+  .dir-head { display: flex; gap: 12px; align-items: flex-start; }
+  .dir-letter {
+    flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; /* mismo radio que .logo del acceso: 12/40 */
+    background: var(--ink); color: var(--surface);
+    display: grid; place-items: center; font-size: 14px; font-weight: 800; line-height: 1;
+  }
+  .dir-head h2 {
+    margin: 0; font-size: 17px; letter-spacing: -.01em; text-transform: none; color: var(--ink);
+  }
+  .dir-head p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); max-width: 94ch; }
+  .dir-meta {
+    margin: 8px 0 0; font-size: 11px; color: var(--ink-soft);
+    font-variant-numeric: tabular-nums; letter-spacing: .01em;
+  }
+  .dir-meta b { color: var(--ink); font-weight: 700; }
+
+  .dir-row { display: flex; align-items: flex-start; gap: 26px; flex-wrap: wrap; margin-top: 20px; }
+
+  /* ---------- piezas comunes de una prueba ---------- */
+  .proof { margin: 0; }
+  .proof > figcaption { margin-top: 10px; max-width: 46ch; font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); }
+  .proof > figcaption b {
+    display: block; margin-bottom: 4px;
+    font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+  }
+  .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .notes li { padding-left: 13px; position: relative; }
+  .notes li::before { content: "—"; position: absolute; left: 0; color: var(--accent); }
+  .notes strong { color: var(--ink); font-weight: 600; }
+
+  .tradeoff {
+    flex: 1 1 320px; min-width: 300px; margin: 0;
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .tradeoff figcaption { font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); }
+  .tradeoff figcaption b {
+    display: block; margin-bottom: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+  }
+
+  /* ---------- 1 · tamaños reales ---------- */
+  .sizes-fig { flex: 0 0 auto; display: flex; gap: 16px; flex-wrap: wrap; }
+  .sizes-fig > figcaption { flex: 1 0 100%; }
+  .plate {
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 20px; border-radius: 18px; box-shadow: var(--shadow);
+  }
+  .plate.light { background: var(--bg); }
+  .plate.dark { background: var(--paper-dark); }
+  .plate .tag {
+    font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .plate.dark .tag, .plate.dark .px { color: var(--soft-dark); }
+  .sizes { display: flex; align-items: flex-end; gap: 20px; }
+  .size { display: grid; gap: 8px; justify-items: center; }
+  .px {
+    font-size: 10px; font-weight: 700; letter-spacing: .06em;
+    color: var(--ink-soft); font-variant-numeric: tabular-nums;
+  }
+  svg.icon { display: block; }
+
+  /* ---------- 2 · máscara ---------- */
+  .mask-fig { flex: 0 0 512px; }
+  .mask { position: relative; width: 512px; height: 512px; border-radius: 0; box-shadow: var(--shadow); }
+  .mask .crop { position: absolute; inset: 0; }
+
+  /* ---------- 3 · pantalla de inicio ---------- */
+  .home-fig { flex: 0 0 390px; }
+  .wall { width: 390px; border-radius: 20px; padding: 20px 24px 22px; box-shadow: var(--shadow); }
+  .wall + .wall { margin-top: 12px; }
+  .wall.light { background: var(--bg); }
+  .wall.dark { background: var(--paper-dark); }
+  .wall .tag {
+    display: block; margin-bottom: 16px;
+    font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+  }
+  .wall.dark .tag { color: var(--soft-dark); }
+  .wall-grid { display: grid; grid-template-columns: repeat(4, 60px); justify-content: space-between; row-gap: 27px; }
+  .ph { width: 60px; height: 60px; border-radius: 13.5px; display: grid; place-items: center; }
+  .ph svg { display: block; }
+
+  /* ---------- 4 · construcción ---------- */
+  .build-fig { flex: 1 1 256px; min-width: 256px; }
+  .build { position: relative; width: 256px; height: 256px; }
+  .build .icon, .build .over { position: absolute; inset: 0; }
+
+  /* ---------- 5 · variantes de A ---------- */
+  .variants-fig { flex: 1 0 100%; }
+  .variants { display: grid; gap: 14px; }
+  .variant {
+    display: flex; gap: 22px; align-items: center; flex-wrap: wrap;
+    border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .variant-copy { flex: 1 1 240px; min-width: 220px; }
+  .variant-copy b { display: block; font-size: 12.5px; }
+  .variant-copy p { margin: 4px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); }
+  .variant-icons { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .variant-icons .plate { padding: 14px 16px; gap: 10px; }
+  .variant-icons .sizes { gap: 16px; }
+
+  /* ---------- 6 · comparación ---------- */
+  .cmp-fig { margin: 16px 0 0; }
+  .cmp { display: grid; align-items: center; justify-items: center; column-gap: 14px; }
+  .cmp-k { font-size: 11px; font-weight: 700; color: var(--ink-soft); justify-self: end; }
+  .cmp-h { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; color: var(--ink-soft); }
+  .data {
+    width: 100%; border-collapse: collapse; margin-top: 18px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    font-size: 11.5px;
+  }
+  .data caption { caption-side: top; text-align: left; font-size: 11px; color: var(--ink-soft); padding-bottom: 8px; }
+  .data th, .data td { padding: 8px 10px; text-align: left; border-top: 1px solid var(--line); }
+  .data thead th {
+    border-top: 0; font-size: 9.5px; font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .data th[scope="row"] { font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .data td { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+  .data td b { color: var(--ink); }
+  .data tbody tr:nth-child(even) { background: rgba(226,219,207,.28); }
+
+  .rules, .impl { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 18px; }
+  .impl { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+  .rule, .impl-card {
+    border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+    padding: 14px; box-shadow: var(--shadow);
+  }
+  .rule b, .impl-card b { display: block; font-size: 12.5px; margin-bottom: 6px; }
+  .rule p { margin: 0; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+  .impl-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .impl-card li { font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); padding-left: 12px; position: relative; }
+  .impl-card li::before { content: "·"; position: absolute; left: 2px; color: var(--accent); font-weight: 700; }
+  .impl-card li strong { color: var(--ink); font-weight: 600; }
+  .impl-card li code { overflow-wrap: anywhere; }
+  .impl-card pre {
+    margin: 4px 0 6px; padding: 10px 12px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--line); overflow-x: auto;
+    font-family: ui-monospace, Consolas, "Liberation Mono", monospace;
+    font-size: 10.5px; line-height: 1.55; color: var(--ink);
+  }
+  .impl-card pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  @media (max-width: 1000px) {
+    .sizes-fig, .mask-fig, .home-fig, .build-fig, .variant-icons { flex: 1 1 100%; }
+    .mask, .wall, .build { max-width: 100%; }
+    .mask { height: auto; aspect-ratio: 1 / 1; }
+    .mask .icon, .mask .crop { width: 100%; height: 100%; }
+    .wall-grid { justify-content: start; column-gap: 18px; }
+    .sizes { flex-wrap: wrap; }
+    .data { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<main class="board">
+
+  <header class="board-head">
+    <h1>Icono de la app — tres direcciones, una elección</h1>
+    <p>
+      Esta app registra las horas de circo que una profesora dicta en Dresden y arma la hoja mensual del club
+      antes del día 10. El icono tiene que decir eso en la pantalla de inicio: sobrevivir a <strong>32 px</strong>,
+      no confundirse con una app de calendario y no ser la carpa de siempre. Van tres direcciones completas con
+      las mismas pruebas, para elegir una. Ningún PNG está generado todavía: primero se elige.
+    </p>
+    <ul class="legend">
+      <li><b>Lienzo</b> 512 × 512</li>
+      <li><b>Tamaños reales</b> 180 · 120 · 60 · 32</li>
+      <li><b>Máscara</b> círculo de r 204,8 (40 %)</li>
+      <li><b>Paleta</b> solo tokens de <code>tokens.css</code></li>
+      <li><b>Sin</b> degradados, texto ni carpa</li>
+    </ul>
+    <p class="how">
+      Las cuatro pruebas son iguales en A, B y C: <strong>(1)</strong> el mismo dibujo a 180, 120, 60 y 32 px
+      sobre una placa crema y sobre una casi negra; <strong>(2)</strong> el arte de 512 px con el círculo de
+      seguridad que Android puede recortar; <strong>(3)</strong> dos tiras de pantalla de inicio con cinco iconos
+      neutros al lado, a 60 px reales; <strong>(4)</strong> el compromiso de la dirección: qué promete, a qué
+      renuncia y dónde se rompe.
+    </p>
+  </header>
+
+  <!-- ============================================================
+       DIRECCIÓN A
+       ============================================================ -->
+  <section class="dir" aria-labelledby="dir-a">
+    <div class="dir-head">
+      <span class="dir-letter" aria-hidden="true">A</span>
+      <div>
+        <h2 id="dir-a">Dirección A — Monograma «Z»</h2>
+        <p>
+          La marca que la app ya usa —cuadrado de acento suave, Z oscura— llevada a icono. La Z se redibuja como
+          geometría: trazos de 66 px, remates rectos y dos contraformas triangulares de 148 × 104. No es texto:
+          es un trazado, así que se ve igual en cualquier teléfono y no depende de fuentes instaladas.
+        </p>
+        <p class="dir-meta">
+          Loseta <b>--accent-soft #fde9c8</b> · marca <b>--ink #1c1a17</b> · contraste <b>14,61:1</b> ·
+          dibujo a <b>177 px</b> del centro
+        </p>
+      </div>
+    </div>
+
+    <div class="dir-row">
+      <figure class="proof sizes-fig" data-sizes="a">
+        <figcaption>
+          <b>Tamaños reales</b>
+          <ul class="notes">
+            <li>A 32 px la Z mide <strong>16,5 × 14,8 px</strong> y el trazo <strong>4,1 px</strong>: se reconoce
+              por las dos contraformas, no por el detalle.</li>
+            <li>Sobre crema el borde de la loseta casi no existe (<strong>1,08:1</strong>): el icono se apoya solo
+              en la Z. Sobre casi negro la loseta aparece entera (15,74:1).</li>
+            <li>Las esquinas van a radio 115 px (22,5 %) solo en el arte <code>any</code>; el de
+              <code>maskable</code> va a sangre.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="tradeoff">
+        <span class="dir-letter" aria-hidden="true">A</span>
+        <figcaption>
+          <b>Compromiso de la dirección A</b>
+          <ul class="notes">
+            <li><strong>Promete</strong> continuidad total: es la misma loseta clara y la misma Z que ya están en
+              el acceso y en la barra. Cero vocabulario nuevo.</li>
+            <li><strong>Renuncia</strong> a ser un icono de producto: no dice horas, ni circo, ni club; y sobre
+              fondos crema el borde de la loseta desaparece (1,08:1).</li>
+            <li><strong>Se rompe</strong> cuando el icono aparece sin el nombre al lado —pantalla de inicio,
+              notificación, ajustes del sistema—: una letra sola compite con cualquier app que use una letra, y
+              si el club cambia de nombre la Z queda huérfana.</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="dir-row">
+      <figure class="proof mask-fig" data-mask="a">
+        <figcaption>
+          <b>Prueba de máscara (maskable)</b>
+          <ul class="notes">
+            <li>Círculo de <strong>r 204,8 px</strong> = 40 % de 512: es la zona que Android garantiza; lo de
+              afuera se ve atenuado porque puede recortarse.</li>
+            <li>El dibujo llega como máximo a <strong>177 px</strong> del centro: entran <strong>27,8 px</strong>
+              de aire dentro del círculo.</li>
+            <li>Márgenes: <strong>124 px a los lados</strong>, <strong>138 px arriba y abajo</strong>. Fondo a
+              sangre (radio 0), así que se recorta la loseta y nunca la Z.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="proof home-fig" data-home="a">
+        <figcaption>
+          <b>Pantalla de inicio</b>
+          <ul class="notes">
+            <li>Iconos a <strong>60 px</strong>, el tamaño real en un iPhone de 390 pt; los cinco vecinos son
+              neutros a propósito.</li>
+            <li>Sobre wallpaper claro la loseta se funde con el fondo y el icono pesa menos que los vecinos;
+              sobre oscuro salta de inmediato.</li>
+            <li>La marca ocupa el <strong>52 %</strong> del ancho del lienzo (264 de 512): menos masa que B (59 %)
+              y C (73 %).</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="proof build-fig" data-build="a">
+        <figcaption>
+          <b>Construcción</b>
+          <ul class="notes">
+            <li>Caja del dibujo <strong>264 × 236</strong>, centrada en 256,256; el trazo mide 66 px.</li>
+            <li>Las dos contraformas son triángulos de 148 × 104: a 32 px quedan de 9,3 × 6,5 px, que es lo que
+              sostiene la lectura.</li>
+            <li>Remates rectos: ningún remate redondeado que se vuelva gris al reducir.</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+
+    <figure class="proof variants-fig" data-variants="a">
+      <figcaption>
+        <b>Dos variantes de A, para decidir dentro de la misma dirección</b>
+        <ul class="notes">
+          <li>Misma caja (264 × 236) y mismo contraste: cambian solo el corte de los trazos y el relleno.</li>
+          <li>A 120 px se ve la diferencia; a 32 px, no. Si la variante no aporta a 32, es decoración.</li>
+        </ul>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       DIRECCIÓN B
+       ============================================================ -->
+  <section class="dir" aria-labelledby="dir-b">
+    <div class="dir-head">
+      <span class="dir-letter" aria-hidden="true">B</span>
+      <div>
+        <h2 id="dir-b">Dirección B — Marca de horas</h2>
+        <p>
+          El tema real de la app: horas de una clase. Tres trazos apoyados en la base de la loseta, con alturas
+          1 · 1,5 · 2 (<strong>104, 156 y 208 px</strong>) —las cantidades que ella usa a diario— sin grilla, sin
+          número y sin hoja. La loseta se invierte a tinta para que los trazos sean la única luz del icono.
+        </p>
+        <p class="dir-meta">
+          Loseta <b>--ink #1c1a17</b> · marca <b>--accent-soft #fde9c8</b> · contraste <b>14,61:1</b> ·
+          dibujo a <b>184 px</b> del centro
+        </p>
+      </div>
+    </div>
+
+    <div class="dir-row">
+      <figure class="proof sizes-fig" data-sizes="b">
+        <figcaption>
+          <b>Tamaños reales</b>
+          <ul class="notes">
+            <li>A 32 px cada trazo mide <strong>4,3 px</strong> de ancho y los huecos <strong>3,1 px</strong>: es
+              el punto más frágil de las tres direcciones.</li>
+            <li>Sobre casi negro el borde de la loseta se pierde (<strong>1,08:1</strong>): el icono queda como
+              tres trazos flotando. Sobre crema la loseta es la que manda (15,82:1).</li>
+            <li>Dos tonos y nada más: el acento naranja del tema claro sobre tinta da 3,46:1 —pasa el mínimo de
+              3:1 de un gráfico, pero en un trazo de 4 px se ve débil—. Aquí no se usa.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="tradeoff">
+        <span class="dir-letter" aria-hidden="true">B</span>
+        <figcaption>
+          <b>Compromiso de la dirección B</b>
+          <ul class="notes">
+            <li><strong>Promete</strong> decir lo único que la app hace —contar horas— sin calendario, sin número
+              y sin hoja; las tres alturas son los presets reales (1, 1,5 y 2 h).</li>
+            <li><strong>Renuncia</strong> al acento naranja y a la loseta clara: dentro de la app el acento es el
+              color de las horas y en el icono desaparece por contraste. También renuncia a la Z, o sea al
+              nombre.</li>
+            <li><strong>Se rompe</strong> en wallpaper casi negro (1,08:1 de borde), y a 32 px en pantallas de
+              gama baja los huecos de 3,1 px se pueden cerrar hasta dejar una sola mancha; sin la loseta, tres
+              barras ascendentes también se pueden leer como una señal o un ecualizador antes que como horas.</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="dir-row">
+      <figure class="proof mask-fig" data-mask="b">
+        <figcaption>
+          <b>Prueba de máscara (maskable)</b>
+          <ul class="notes">
+            <li>Círculo de r 204,8 px; el dibujo llega a <strong>184 px</strong> del centro: <strong>20,6 px</strong>
+              de aire.</li>
+            <li>Márgenes: <strong>104 px a los lados</strong>, <strong>152 px arriba y abajo</strong>; la caja del
+              dibujo está centrada en 256,256.</li>
+            <li>El velo de la prueba va claro a propósito: sobre tinta, un velo oscuro no se vería.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="proof home-fig" data-home="b">
+        <figcaption>
+          <b>Pantalla de inicio</b>
+          <ul class="notes">
+            <li>A 60 px los huecos miden <strong>5,9 px</strong>: el icono aguanta el vecindario.</li>
+            <li>Sobre wallpaper oscuro pierde la loseta y con ella el contorno: quedan tres trazos que todavía se
+              leen.</li>
+            <li>La marca ocupa el <strong>59 %</strong> del ancho del lienzo (304 de 512).</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="proof build-fig" data-build="b">
+        <figcaption>
+          <b>Construcción</b>
+          <ul class="notes">
+            <li>Tres barras de <strong>68 px</strong> de ancho, remate semicircular de radio 34 arriba y base
+              recta en y 360.</li>
+            <li>Alturas <strong>104 / 156 / 208</strong> (1 · 1,5 · 2) en los ejes x 104, 222 y 340.</li>
+            <li>Caja <strong>304 × 208</strong>, centrada en 256,256: los tres trazos comparten la línea de base,
+              como marcas sobre una regla.</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       DIRECCIÓN C
+       ============================================================ -->
+  <section class="dir" aria-labelledby="dir-c">
+    <div class="dir-head">
+      <span class="dir-letter" aria-hidden="true">C</span>
+      <div>
+        <h2 id="dir-c">Dirección C — Motivo de circo</h2>
+        <p>
+          El único motivo de circo que sobrevive sin ilustración: la pista, vista en perspectiva. Una elipse de
+          trazo grueso sobre el acento lleno, sin rayas, sin banderines y sin carpa. Es el icono más «marca» de
+          los tres y el que menos dice del trabajo diario.
+        </p>
+        <p class="dir-meta">
+          Loseta <b>--accent #b45309</b> · marca <b>--bg #f7f4ee</b> · contraste <b>4,57:1</b> ·
+          dibujo a <b>188 px</b> del centro
+        </p>
+      </div>
+    </div>
+
+    <div class="dir-row">
+      <figure class="proof sizes-fig" data-sizes="c">
+        <figcaption>
+          <b>Tamaños reales</b>
+          <ul class="notes">
+            <li>A 32 px la elipse mide <strong>23,5 × 17 px</strong>, con trazo de 5 px y hueco de 13,5 px: la
+              forma más grande de las tres a tamaño chico.</li>
+            <li>Es el único borde de loseta que aguanta en los dos fondos: <strong>4,57:1</strong> sobre crema y
+              <strong>3,73:1</strong> sobre casi negro.</li>
+            <li>Sobre crema el naranja pesa más que la Z o los trazos: en una pantalla de inicio se ve primero.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="tradeoff">
+        <span class="dir-letter" aria-hidden="true">C</span>
+        <figcaption>
+          <b>Compromiso de la dirección C</b>
+          <ul class="notes">
+            <li><strong>Promete</strong> que se reconozca «circo» sin dibujar una carpa, y que el borde del icono
+              aguante en cualquier wallpaper: el acento a peso completo.</li>
+            <li><strong>Renuncia</strong> a decir «horas» y «Zirkus-Stunden»: sin el nombre al lado, la elipse
+              puede ser un aro, una pista o un logo de deportes. Y contradice la loseta clara del logo de
+              adentro.</li>
+            <li><strong>Se rompe</strong> cuando aparece solo —notificación, ajustes del sistema, tienda—: no hay
+              contexto que lo explique; y como tiene dos colores, si el acento cambia de tono cambia el icono
+              entero.</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="dir-row">
+      <figure class="proof mask-fig" data-mask="c">
+        <figcaption>
+          <b>Prueba de máscara (maskable)</b>
+          <ul class="notes">
+            <li>Círculo de r 204,8 px; el borde exterior de la elipse llega a <strong>188 px</strong>:
+              <strong>16,8 px</strong> de aire, el más justo de las tres.</li>
+            <li>Márgenes: <strong>68 px a los lados</strong>, <strong>120 px arriba y abajo</strong>.</li>
+            <li>La loseta va a sangre, así que el naranja llega al borde y el recorte de Android no se nota.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="proof home-fig" data-home="c">
+        <figcaption>
+          <b>Pantalla de inicio</b>
+          <ul class="notes">
+            <li>A 60 px el trazo mide <strong>9,4 px</strong> y el hueco <strong>25,3 px</strong>: es el que mejor
+              se lee de los tres a tamaño de pantalla.</li>
+            <li>Sobre wallpaper oscuro el naranja se separa con 3,73:1 y el icono conserva el contorno.</li>
+            <li>La marca ocupa el <strong>73 %</strong> del ancho del lienzo (376 de 512): el que más masa tiene.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="proof build-fig" data-build="c">
+        <figcaption>
+          <b>Construcción</b>
+          <ul class="notes">
+            <li>Elipse de <strong>148 × 96</strong> de radio, centrada en 256,256, con trazo de 80 px.</li>
+            <li>El borde exterior queda en <strong>188 × 136</strong>: por eso el margen lateral es el más chico
+              de las tres.</li>
+            <li>Un solo trazo cerrado: no hay detalles que se pierdan al reducir, solo una forma.</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       COMPARACIÓN
+       ============================================================ -->
+  <section aria-labelledby="cmp">
+    <h2 id="cmp">4 · Las tres a 32 px — comparación</h2>
+    <p class="sec-note">
+      El mismo dibujo, tres veces, al tamaño en que se decide todo. Arriba a 60 px (pantalla de inicio) y abajo a
+      32 px (ajustes, notificaciones, listas), sobre los dos fondos.
+    </p>
+    <figure class="proof cmp-fig" data-strip>
+      <figcaption>
+        <b>Los tres, uno al lado del otro</b>
+        <ul class="notes">
+          <li>A 32 px la diferencia ya no es de estilo: es cuánta forma queda. A deja dos huecos de 9,3 px; B deja
+            tres trazos separados por 3,1 px; C deja un anillo de 5 px de grosor.</li>
+          <li>B y C cambian de fondo respecto de A: el peso visual en la pantalla de inicio depende más del valor
+            de la loseta que del dibujo.</li>
+        </ul>
+      </figcaption>
+    </figure>
+
+    <table class="data">
+      <caption>Contraste WCAG 2.1 y márgenes medidos sobre los valores de <code>tokens.css</code>. «Borde» es la
+        loseta contra el fondo del tablero: crema <code>--bg</code> #f7f4ee o casi negro <code>--bg</code>
+        #0f1312.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Dirección</th>
+          <th scope="col">Loseta</th>
+          <th scope="col">Marca</th>
+          <th scope="col">Marca / loseta</th>
+          <th scope="col">Borde vs crema</th>
+          <th scope="col">Borde vs casi negro</th>
+          <th scope="col">Radio máx.</th>
+          <th scope="col">Margen mín.</th>
+          <th scope="col">Masa (ancho)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">A · Monograma</th>
+          <td><code>--accent-soft</code> #fde9c8</td>
+          <td><code>--ink</code> #1c1a17</td>
+          <td><b>14,61:1</b></td>
+          <td>1,08:1</td>
+          <td><b>15,74:1</b></td>
+          <td>177 px</td>
+          <td>124 px</td>
+          <td>52 %</td>
+        </tr>
+        <tr>
+          <th scope="row">B · Horas</th>
+          <td><code>--ink</code> #1c1a17</td>
+          <td><code>--accent-soft</code> #fde9c8</td>
+          <td><b>14,61:1</b></td>
+          <td><b>15,82:1</b></td>
+          <td>1,08:1</td>
+          <td>184 px</td>
+          <td>104 px</td>
+          <td>59 %</td>
+        </tr>
+        <tr>
+          <th scope="row">C · Circo</th>
+          <td><code>--accent</code> #b45309</td>
+          <td><code>--bg</code> #f7f4ee</td>
+          <td><b>4,57:1</b></td>
+          <td><b>4,57:1</b></td>
+          <td><b>3,73:1</b></td>
+          <td>188 px</td>
+          <td>68 px</td>
+          <td>73 %</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="rules">
+      <div class="rule">
+        <b>Elige A si…</b>
+        <p>la continuidad con la marca pesa más que explicar el producto, y te sirve que el icono sea el mismo
+          cuadrado con la Z que ya aparece dentro de la app.</p>
+      </div>
+      <div class="rule">
+        <b>Elige B si…</b>
+        <p>el icono tiene que contar el trabajo en la pantalla de inicio, entre apps de colores, y aceptas perder
+          el acento naranja y el nombre.</p>
+      </div>
+      <div class="rule">
+        <b>Elige C si…</b>
+        <p>el icono debe reconocerse desde lejos como circo y sostener el borde en cualquier wallpaper, y aceptas
+          que no diga «horas».</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       NOTAS DE PRODUCCIÓN
+       ============================================================ -->
+  <section aria-labelledby="prod">
+    <h2 id="prod">5 · Notas de producción</h2>
+    <p class="sec-note">
+      La geometría que necesita quien lo implemente, sin rasterizar nada todavía. Las tres direcciones comparten
+      lienzo, radio de esquina y juego de archivos; solo cambian fondo, marca y dibujo. Los colores son los de
+      <code>src/styles/tokens.css</code>.
+    </p>
+
+    <div class="impl">
+      <div class="impl-card">
+        <b>Los cuatro archivos (comunes)</b>
+        <ul>
+          <li><code>public/icon-192.png</code> — 192 × 192 · arte <code>any</code> (radio 115, esquinas
+            transparentes) · <code>purpose: "any"</code>.</li>
+          <li><code>public/icon-512.png</code> — 512 × 512 · arte <code>any</code> · <code>purpose: "any"</code>.</li>
+          <li><code>public/icon-512-maskable.png</code> — 512 × 512 · arte <code>sangre</code> (radio 0, fondo
+            hasta el borde) · <code>purpose: "maskable"</code>.</li>
+          <li><code>public/apple-touch-icon.png</code> — 180 × 180 · arte <code>sangre</code> y opaco: iOS pone
+            las esquinas.</li>
+          <li>Vite copia <code>public/</code> a la raíz de <code>dist/</code>. Ninguno existe todavía: se exportan
+            de la dirección ganadora, los cuatro desde el mismo dibujo, sin retoques por tamaño.</li>
+        </ul>
+      </div>
+
+      <div class="impl-card">
+        <b>En el manifest</b>
+        <pre><code>"icons": [
+  { "src": "/icon-192.png", "sizes": "192x192",
+    "type": "image/png", "purpose": "any" },
+  { "src": "/icon-512.png", "sizes": "512x512",
+    "type": "image/png", "purpose": "any" },
+  { "src": "/icon-512-maskable.png", "sizes": "512x512",
+    "type": "image/png", "purpose": "maskable" }
+]</code></pre>
+        <ul>
+          <li><code>theme_color</code> y <code>background_color</code> del manifest: <code>#f7f4ee</code>
+            (<code>--bg</code> claro), el mismo color con que arranca la app.</li>
+        </ul>
+      </div>
+
+      <div class="impl-card">
+        <b>En <code>index.html</code> y el color del sistema</b>
+        <pre><code>&lt;meta name="theme-color" content="#f7f4ee"
+      media="(prefers-color-scheme: light)"&gt;
+&lt;meta name="theme-color" content="#0f1312"
+      media="(prefers-color-scheme: dark)"&gt;
+&lt;link rel="apple-touch-icon" href="/apple-touch-icon.png"&gt;</code></pre>
+        <ul>
+          <li>Par <code>theme_color</code>: claro <strong>#f7f4ee</strong> (hoy en <code>index.html</code>,
+            línea 6) y oscuro <strong>#0f1312</strong> (<code>--bg</code> del tema oscuro en
+            <code>tokens.css</code>). Hoy el oscuro no está declarado: se escribe con el segundo
+            <code>meta</code> y <code>media</code>.</li>
+          <li>El toggle interno (<code>data-theme</code>) no cambia el <code>theme-color</code> del sistema: eso
+            pide actualizar el meta desde el store y queda fuera de esta tarea.</li>
+        </ul>
+      </div>
+
+      <div class="impl-card">
+        <b>A · Monograma «Z» — geometría</b>
+        <ul>
+          <li>Lienzo <strong>512 × 512</strong>. Fondo <code>--accent-soft</code> #fde9c8 · marca <code>--ink</code> #1c1a17 · 14,61:1.</li>
+          <li>Un <code>path</code>: <code>M124 138H388V204L240 308H388V374H124V308L272 204H124Z</code>.</li>
+          <li>Caja 264 × 236 centrada en 256,256 · trazos 66 · contraformas 148 × 104.</li>
+          <li>Margen seguro: <strong>124 px</strong> a los lados, <strong>138 px</strong> arriba y abajo ·
+            radio máx. del dibujo <strong>177 px</strong> (círculo 204,8).</li>
+          <li>Radio de esquina: <strong>115 px</strong> (22,5 %) en <code>any</code> · <strong>0</strong> en
+            <code>maskable</code> y <code>apple-touch-icon</code>.</li>
+          <li>Archivos: <code>icon-192.png</code> y <code>icon-512.png</code> (<code>any</code>) ·
+            <code>icon-512-maskable.png</code> (<code>maskable</code>) · <code>apple-touch-icon.png</code> 180
+            (<code>sangre</code>).</li>
+        </ul>
+      </div>
+
+      <div class="impl-card">
+        <b>B · Marca de horas — geometría</b>
+        <ul>
+          <li>Lienzo <strong>512 × 512</strong>. Fondo <code>--ink</code> #1c1a17 · marca <code>--accent-soft</code> #fde9c8 · 14,61:1.</li>
+          <li>Tres <code>path</code>: 68 px de ancho, remate semicircular de radio 34 arriba, base recta en
+            y 360; alturas 104 / 156 / 208 en x 104, 222 y 340.</li>
+          <li>Caja 304 × 208 centrada en 256,256.</li>
+          <li>Margen seguro: <strong>104 px</strong> a los lados, <strong>152 px</strong> arriba y abajo ·
+            radio máx. <strong>184 px</strong>.</li>
+          <li>Radio de esquina: <strong>115 px</strong> en <code>any</code> · <strong>0</strong> en
+            <code>maskable</code> y <code>apple-touch-icon</code>.</li>
+          <li>Archivos: <code>icon-192.png</code> y <code>icon-512.png</code> (<code>any</code>) ·
+            <code>icon-512-maskable.png</code> (<code>maskable</code>) · <code>apple-touch-icon.png</code> 180
+            (<code>sangre</code>).</li>
+        </ul>
+      </div>
+
+      <div class="impl-card">
+        <b>C · Motivo de circo — geometría</b>
+        <ul>
+          <li>Lienzo <strong>512 × 512</strong>. Fondo <code>--accent</code> #b45309 · marca <code>--bg</code> #f7f4ee · 4,57:1.</li>
+          <li>Una elipse: <code>cx 256 cy 256 rx 148 ry 96</code>, trazo 80, sin relleno.</li>
+          <li>Borde exterior 188 × 136 · margen seguro <strong>68 px</strong> a los lados y
+            <strong>120 px</strong> arriba y abajo · radio máx. <strong>188 px</strong>.</li>
+          <li>Radio de esquina: <strong>115 px</strong> en <code>any</code> · <strong>0</strong> en
+            <code>maskable</code> y <code>apple-touch-icon</code>.</li>
+          <li>Archivos: <code>icon-192.png</code> y <code>icon-512.png</code> (<code>any</code>) ·
+            <code>icon-512-maskable.png</code> (<code>maskable</code>) · <code>apple-touch-icon.png</code> 180
+            (<code>sangre</code>).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  /* ============================================================
+     Un solo generador de iconos. Todo lo que se ve en el tablero
+     —180, 120, 60, 32, el arte de 512 y su prueba de máscara— sale
+     del mismo dibujo, así que no hay versiones «para web» ni
+     capturas escaladas.
+     ============================================================ */
+
+  /* Z: caja 264 × 236, trazos de 66, contraformas de 148 × 104. */
+  const Z_PATH = "M124 138H388V204L240 308H388V374H124V308L272 204H124Z";
+
+  /* Z de tres trazos: la misma caja, con dos cortes horizontales de 14 px. */
+  const Z_TICKS = [
+    "M124 138H388V196H124Z",
+    "M287 210H388L257 302H156Z",
+    "M124 316H388V374H124Z",
+  ];
+
+  /* Barra: 68 de ancho, remate semicircular arriba, base recta en `bottom`. */
+  function barPath(x, top, bottom) {
+    const r = 34;
+    const mid = top + r;
+    return "M" + x + " " + bottom + "V" + mid +
+      "A" + r + " " + r + " 0 0 1 " + (x + 68) + " " + mid + "V" + bottom + "Z";
+  }
+
+  const ICONS = {
+    a:  { tile: "--accent-soft", mark: "--ink",         body: '<path d="' + Z_PATH + '" fill="currentColor"/>' },
+    ab: { tile: "--accent-soft", mark: "--ink",         body: Z_TICKS.map(d => '<path d="' + d + '" fill="currentColor"/>').join("") },
+    ac: { tile: "--ink",         mark: "--accent-soft", body: '<path d="' + Z_PATH + '" fill="currentColor"/>' },
+    b:  { tile: "--ink",         mark: "--accent-soft",
+          body: [barPath(104, 256, 360), barPath(222, 204, 360), barPath(340, 152, 360)]
+            .map(d => '<path d="' + d + '" fill="currentColor"/>').join("") },
+    c:  { tile: "--accent",      mark: "--bg",
+          body: '<ellipse cx="256" cy="256" rx="148" ry="96" fill="none" stroke="currentColor" stroke-width="80"/>' },
+  };
+
+  /* Caja del dibujo de cada dirección, para la prueba de construcción. */
+  const BOX = {
+    a: [124, 138, 264, 236],
+    ab: [124, 138, 264, 236],
+    ac: [124, 138, 264, 236],
+    b: [104, 152, 304, 208],
+    c: [68, 120, 376, 272],
+  };
+
+  function iconHTML(kind, size, options) {
+    const spec = ICONS[kind];
+    const bleed = options && options.bleed;
+    const rx = bleed ? 0 : 115;
+    return '<svg class="icon" viewBox="0 0 512 512" width="' + size + '" height="' + size +
+      '" aria-hidden="true" focusable="false" style="color:var(' + spec.mark + ')">' +
+      '<rect width="512" height="512" rx="' + rx + '" style="fill:var(' + spec.tile + ')"/>' +
+      spec.body +
+      "</svg>";
+  }
+
+  function sizeCell(kind, size) {
+    return '<div class="size">' + iconHTML(kind, size) + '<span class="px">' + size + " px</span></div>";
+  }
+
+  /* ---------- 1 · tamaños reales, sobre crema y sobre casi negro ---------- */
+  const SIZES = [180, 120, 60, 32];
+
+  function sizesHTML(kind) {
+    const plates = [
+      { cls: "light", tag: "Sobre crema" },
+      { cls: "dark", tag: "Sobre casi negro" },
+    ];
+    return plates.map(function (plate) {
+      return '<div class="plate ' + plate.cls + '">' +
+        '<span class="tag">' + plate.tag + "</span>" +
+        '<div class="sizes">' + SIZES.map(function (s) { return sizeCell(kind, s); }).join("") + "</div>" +
+        "</div>";
+    }).join("");
+  }
+
+  /* ---------- 2 · prueba de máscara ----------
+     Círculo de seguridad de las maskable: r = 40 % de 512 = 204,8 px.
+     Lo de afuera se atenúa porque Android puede recortarlo; el velo
+     cambia de color según la loseta para que se vea en las tres. */
+  const SAFE_R = 512 * 0.4;
+
+  function maskHTML(kind) {
+    const veil = kind === "b" ? "rgba(247,244,238,.66)" : "rgba(28,26,23,.55)";
+    const id = "crop-" + kind;
+    const overlay =
+      '<svg class="crop" viewBox="0 0 512 512" width="512" height="512" aria-hidden="true" focusable="false">' +
+        '<mask id="' + id + '">' +
+          '<rect width="512" height="512" fill="#fff"/>' +
+          '<circle cx="256" cy="256" r="' + SAFE_R + '" fill="#000"/>' +
+        "</mask>" +
+        '<rect width="512" height="512" fill="' + veil + '" mask="url(#' + id + ')"/>' +
+        '<circle cx="256" cy="256" r="' + SAFE_R + '" fill="none" stroke-width="2" stroke-dasharray="10 7" ' +
+          'style="stroke:var(--focus)"/>' +
+      "</svg>";
+    return '<div class="mask">' + iconHTML(kind, 512, { bleed: true }) + overlay + "</div>";
+  }
+
+  /* ---------- 3 · pantalla de inicio, 60 px reales ----------
+     Cinco iconos neutros: gris de tokens, sin marcas, para comparar
+     solo el peso visual. */
+  const PLACEHOLDERS = [
+    '<circle cx="12" cy="12" r="6.4" fill="currentColor"/>',
+    '<rect x="5.4" y="5.4" width="13.2" height="13.2" rx="3.4" fill="none" stroke="currentColor" stroke-width="2"/>',
+    '<path d="M5 17.5h3.4V8H5zM10.3 17.5h3.4v-5h-3.4zM15.6 17.5H19V10h-3.4z" fill="currentColor"/>',
+    '<path d="M6.4 17.6 17.6 6.4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+    '<path d="M12 5.6v12.8M5.6 12h12.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  ];
+
+  function placeholderHTML(index, theme) {
+    const tile = theme === "dark" ? "var(--line-dark)" : "var(--line)";
+    const ink = theme === "dark" ? "var(--soft-dark)" : "var(--ink-soft)";
+    return '<span class="ph" style="background:' + tile + ";color:" + ink + '" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" aria-hidden="true" focusable="false">' +
+      PLACEHOLDERS[index % PLACEHOLDERS.length] + "</svg></span>";
+  }
+
+  function wallHTML(kind, theme) {
+    const label = theme === "dark" ? "Wallpaper oscuro" : "Wallpaper claro";
+    const cells = [iconHTML(kind, 60)];
+    for (let i = 0; i < 5; i += 1) cells.push(placeholderHTML(i, theme));
+    return '<div class="wall ' + theme + '">' +
+      '<span class="tag">' + label + "</span>" +
+      '<div class="wall-grid">' + cells.join("") + "</div>" +
+      "</div>";
+  }
+
+  /* ---------- 4 · construcción: caja del dibujo y centro ---------- */
+  function buildHTML(kind) {
+    const box = BOX[kind];
+    return '<div class="build">' + iconHTML(kind, 256) +
+      '<svg class="over" viewBox="0 0 512 512" width="256" height="256" aria-hidden="true" focusable="false">' +
+        '<rect x="' + box[0] + '" y="' + box[1] + '" width="' + box[2] + '" height="' + box[3] + '" ' +
+          'fill="none" stroke-width="2.5" stroke-dasharray="10 8" style="stroke:var(--focus)"/>' +
+        '<path d="M256 236v40M236 256h40" stroke-width="2" fill="none" style="stroke:var(--focus)"/>' +
+      "</svg>" +
+      "</div>";
+  }
+
+  /* ---------- 5 · variantes de A ---------- */
+  const VARIANTS = [
+    {
+      kind: "ab",
+      name: "A·b · Z de tres trazos",
+      note: "La misma caja dibujada como tres trazos con dos cortes horizontales de 14 px. A 120 px se ven las " +
+        "tres marcas —el gesto de contar horas—; a 32 px los cortes se cierran solos y queda una Z sólida, así " +
+        "que no hay riesgo de mancha gris.",
+    },
+    {
+      kind: "ac",
+      name: "A·c · Z en contrafondo",
+      note: "Aquí la Z no se dibuja encima: es el hueco iluminado de un bloque de tinta (contrafondo). " +
+        "Gana peso sobre wallpapers claros y pierde el parecido con el logo de la app, que es claro con la Z " +
+        "oscura; a 32 px se lee igual de bien porque el contraste es el mismo (14,61:1).",
+    },
+  ];
+
+  function variantsHTML() {
+    return VARIANTS.map(function (variant) {
+      const plates = ["light", "dark"].map(function (theme) {
+        const sizes = [120, 60, 32];
+        return '<div class="plate ' + theme + '">' +
+          '<span class="tag">' + (theme === "dark" ? "Casi negro" : "Crema") + "</span>" +
+          '<div class="sizes">' + sizes.map(function (s) { return sizeCell(variant.kind, s); }).join("") + "</div>" +
+          "</div>";
+      }).join("");
+      return '<div class="variant">' +
+        '<div class="variant-copy"><b>' + variant.name + "</b><p>" + variant.note + "</p></div>" +
+        '<div class="variant-icons">' + plates + "</div>" +
+        "</div>";
+    }).join("");
+  }
+
+  /* ---------- 6 · comparación a 60 y 32 px ---------- */
+  function stripHTML() {
+    const kinds = [["a", "A"], ["b", "B"], ["c", "C"]];
+    const plates = ["light", "dark"].map(function (theme) {
+      const cols = 'grid-template-columns: 28px repeat(3, 60px);';
+      const head = '<div class="cmp" style="' + cols + '">' +
+        '<span class="cmp-k"></span>' +
+        kinds.map(function (k) { return '<span class="cmp-h">' + k[1] + "</span>"; }).join("") +
+        "</div>";
+      const row60 = '<div class="cmp" style="' + cols + '">' +
+        '<span class="cmp-k">60</span>' +
+        kinds.map(function (k) { return iconHTML(k[0], 60); }).join("") +
+        "</div>";
+      const row32 = '<div class="cmp" style="' + cols + '">' +
+        '<span class="cmp-k">32</span>' +
+        kinds.map(function (k) { return iconHTML(k[0], 32); }).join("") +
+        "</div>";
+      return '<div class="plate ' + theme + '">' +
+        '<span class="tag">' + (theme === "dark" ? "Sobre casi negro" : "Sobre crema") + "</span>" +
+        head + row60 + row32 +
+        "</div>";
+    }).join("");
+    return '<div class="sizes-fig" style="gap:16px;">' + plates + "</div>";
+  }
+
+  /* ---------- montaje ---------- */
+  document.querySelectorAll("[data-sizes]").forEach(function (host) {
+    host.insertAdjacentHTML("afterbegin", sizesHTML(host.dataset.sizes));
+  });
+
+  document.querySelectorAll("[data-mask]").forEach(function (host) {
+    host.insertAdjacentHTML("afterbegin", maskHTML(host.dataset.mask));
+  });
+
+  document.querySelectorAll("[data-home]").forEach(function (host) {
+    const kind = host.dataset.home;
+    host.insertAdjacentHTML("afterbegin", wallHTML(kind, "light") + wallHTML(kind, "dark"));
+  });
+
+  document.querySelectorAll("[data-build]").forEach(function (host) {
+    host.insertAdjacentHTML("afterbegin", buildHTML(host.dataset.build));
+  });
+
+  document.querySelectorAll("[data-variants]").forEach(function (host) {
+    host.insertAdjacentHTML("afterbegin", '<div class="variants">' + variantsHTML() + "</div>");
+  });
+
+  document.querySelectorAll("[data-strip]").forEach(function (host) {
+    host.insertAdjacentHTML("afterbegin", stripHTML());
+  });
+</script>
+</body>
+</html>

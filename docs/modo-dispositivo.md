@@ -31,6 +31,22 @@ Los servidores escuchan en toda la red local (`host: true` en `vite.config.ts`),
 de la laptop es alcanzable desde el teléfono. Si el teléfono no abre, casi siempre es el firewall
 de Windows bloqueando Node o los dos dispositivos en redes distintas.
 
+## Instalarla en el teléfono
+
+Con la app publicada por HTTPS (ver `docs/deploy-cloudflare.md`), abrí en el teléfono:
+
+```
+https://zirkus-stunden.pages.dev
+```
+
+1. En Chrome (Android): menú **⋮** → **Añadir a pantalla de inicio**.
+   En Safari (iPhone): botón **Compartir** → **Añadir a pantalla de inicio**.
+2. Abrí el icono «Zirkus» desde la pantalla de inicio: entra directo, sin barra del navegador.
+
+La primera visita necesita red: descarga la app y la deja en caché. Después abre sin conexión.
+Los datos siguen en el navegador de ese teléfono (no viajan a ningún servidor); borrar los datos
+del navegador los pierde.
+
 ## Qué cambia sin Supabase
 
 - No hay pantalla de acceso: la app entra al espacio de trabajo.

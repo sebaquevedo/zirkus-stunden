@@ -64,6 +64,20 @@
       "tradeoff": "Las cantidades fijas (1 / 1,5 / 2 / 3 h) siguen a un toque y la cantidad libre es un chip más de la misma fila que abre un campo numérico con confirmación: registrar sigue costando dos toques en lo habitual, y sólo lo raro pide teclado. A cambio, la fila del diálogo gana un control y un estado abierto que ocupa el ancho entero.",
       "width": 1440,
       "height": 1080
+    },
+    {
+      "file": "10-icono.html",
+      "title": "Icono de la app — tres direcciones",
+      "tradeoff": "Tres iconos completos en un tablero —monograma Z (con dos variantes), marca de horas y aro de circo—, cada uno con tamaños reales 180/120/60/32, la prueba de la máscara del 40 %, dos tiras de pantalla de inicio y su compromiso. A cambio, el tablero no rasteriza nada: hay que elegir una dirección antes de tener los PNG.",
+      "width": 1440,
+      "height": 5500
+    },
+    {
+      "file": "11-icono-circo.html",
+      "title": "Icono, vuelta 2 — circo + calendario",
+      "tradeoff": "Tres marcas que muestran circo y calendario a la vez —carpa sobre el día, aro de la semana con un segmento relleno, día con tilde y confeti—, cada una con tamaños reales 180/120/60/32, la máscara del 40 %, la tira de pantalla de inicio, la tabla de contraste medida y qué se borra a 32 px. A cambio, cada dirección gana en carácter y pierde en una lectura: la carpa coquetea con «casa», el tilde coquetea con «aceptar», el aro pierde el «siete» al tamaño chico.",
+      "width": 1440,
+      "height": 5600
     }
   ],
   "feature": "odd/tasks/zirkus-stunden-app.md"

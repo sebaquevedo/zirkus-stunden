@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zirkus-Stunden · Icono, vuelta 2 — circo y calendario</title>
+<style>
+  /* ============================================================
+     Tokens: copiados de src/styles/tokens.css (fuente de verdad de
+     la app) y de design/system.md. No hay ningún color nuevo.
+     El arte de las tres direcciones usa solo cuatro valores:
+       --ink        #1c1a17   (losa de D y E)
+       --accent     #b45309   (toldo de D, día marcado de E, losa de F)
+       --accent-soft #fde9c8  (celda de día y segmentos del aro)
+       --bg         #f7f4ee   (solo en los bordes de las notas)
+     Los dos tonos «--paper-dark» y «--soft-dark» son los tokens del
+     tema oscuro; acá solo sirven para pintar las placas de prueba.
+     El dibujo no cambia con el tema: el PNG es uno solo.
+     ============================================================ */
+  :root {
+    --bg: #f7f4ee; --surface: #fffdf9; --ink: #1c1a17; --ink-soft: #5d564c;
+    --line: #e2dbcf; --accent: #b45309; --accent-soft: #fde9c8; --accent-line: #f0cf9a;
+    --ok: #1f6b45; --wa: #128c4e; --wa-bg: #e8f7ee;
+    --day-req: #2563eb; --page: #ded7ca;
+    --shadow: 0 1px 2px rgba(28,26,23,.06), 0 8px 24px rgba(28,26,23,.06);
+    --focus: #1d4ed8;            /* :focus-visible de tokens.css */
+    --paper-dark: #0f1312;       /* --bg del tema oscuro */
+    --soft-dark: #93a29b;        /* --ink-soft del tema oscuro */
+    --line-dark: #2b332f;        /* --line del tema oscuro */
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--page); color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 28px 24px 52px;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ============================================================
+     Tablero
+     ============================================================ */
+  .board { max-width: 1440px; margin: 0 auto; }
+  .board-head h1 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
+  .board-head > p {
+    margin: 6px 0 14px; font-size: 12.5px; line-height: 1.55;
+    color: var(--ink-soft); max-width: 96ch;
+  }
+  .board-head code, .sec-note code, .rule code, .impl-card code, .tradeoff code,
+  .proof code, .data code, .watch code, .how code {
+    font-family: ui-monospace, Consolas, "Liberation Mono", monospace;
+    font-size: 11px; background: var(--accent-soft); border-radius: 5px; padding: 1px 5px; color: var(--accent);
+  }
+  .board-head strong, .sec-note strong, .notes strong, .rule strong, .watch strong,
+  .how strong, .tradeoff strong { color: var(--ink); font-weight: 600; }
+
+  .legend { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .legend li {
+    font-size: 11px; font-weight: 600; color: var(--ink-soft);
+    border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 10px;
+  }
+  .legend b { color: var(--ink); }
+
+  h2 {
+    font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft);
+    margin: 38px 0 6px;
+  }
+  .sec-note { margin: 0 0 16px; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); max-width: 96ch; }
+  .how { margin: 14px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-soft); max-width: 100ch; }
+
+  /* ---------- cabecera de una dirección ---------- */
+  .dir { border-top: 1px solid var(--line); margin-top: 34px; padding-top: 26px; }
+  .dir-head { display: flex; gap: 12px; align-items: flex-start; }
+  .dir-letter {
+    flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px;
+    background: var(--ink); color: var(--surface);
+    display: grid; place-items: center; font-size: 14px; font-weight: 800; line-height: 1;
+  }
+  .dir-head h2 {
+    margin: 0; font-size: 17px; letter-spacing: -.01em; text-transform: none; color: var(--ink);
+  }
+  .dir-head p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); max-width: 94ch; }
+  .dir-meta {
+    margin: 8px 0 0; font-size: 11px; color: var(--ink-soft);
+    font-variant-numeric: tabular-nums; letter-spacing: .01em;
+  }
+  .dir-meta b { color: var(--ink); font-weight: 700; }
+
+  .dir-row { display: flex; align-items: flex-start; gap: 26px; flex-wrap: wrap; margin-top: 20px; }
+
+  /* ---------- piezas comunes de una prueba ---------- */
+  .proof { margin: 0; }
+  .proof > figcaption { margin-top: 10px; max-width: 46ch; font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); }
+  .proof > figcaption b {
+    display: block; margin-bottom: 4px;
+    font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+  }
+  .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .notes li { padding-left: 13px; position: relative; }
+  .notes li::before { content: "—"; position: absolute; left: 0; color: var(--accent); }
+  .notes strong { color: var(--ink); font-weight: 600; }
+
+  .tradeoff {
+    flex: 1 1 320px; min-width: 300px; margin: 0;
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .tradeoff figcaption { font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); }
+  .tradeoff figcaption b {
+    display: block; margin-bottom: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+  }
+
+  /* ---------- 1 · tamaños reales ---------- */
+  .sizes-fig { flex: 0 0 auto; display: flex; gap: 16px; flex-wrap: wrap; }
+  .sizes-fig > figcaption { flex: 1 0 100%; }
+  .plate {
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 20px; border-radius: 18px; box-shadow: var(--shadow);
+    background: var(--bg);
+  }
+  .plate.is-dark { background: var(--paper-dark); }
+  .plate .tag, .wall .tag {
+    font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .plate.is-dark .tag, .wall.is-dark .tag { color: var(--soft-dark); }
+  .sizes { display: flex; align-items: flex-end; gap: 20px; }
+  .size { display: grid; gap: 8px; justify-items: center; }
+  .px {
+    font-size: 10px; font-weight: 700; letter-spacing: .06em;
+    color: var(--ink-soft); font-variant-numeric: tabular-nums;
+  }
+  .plate.is-dark .px, .wall.is-dark .px { color: var(--soft-dark); }
+  svg.icon { display: block; }
+
+  /* ---------- 2 · máscara ---------- */
+  .mask-fig { flex: 0 0 512px; }
+  .mask { position: relative; width: 512px; height: 512px; box-shadow: var(--shadow); }
+  .mask .crop { position: absolute; inset: 0; }
+
+  /* ---------- 3 · pantalla de inicio ---------- */
+  .home-fig { flex: 0 0 390px; }
+  .wall { width: 390px; border-radius: 20px; padding: 20px 24px 22px; box-shadow: var(--shadow); background: var(--bg); }
+  .wall + .wall { margin-top: 12px; }
+  .wall.is-dark { background: var(--paper-dark); }
+  .wall .tag { display: block; margin-bottom: 16px; }
+  .wall-grid { display: grid; grid-template-columns: repeat(4, 60px); justify-content: space-between; row-gap: 27px; }
+  .ph { width: 60px; height: 60px; border-radius: 13.5px; display: grid; place-items: center; }
+  .ph svg { display: block; }
+
+  /* ---------- 4 · construcción ---------- */
+  .build-fig { flex: 1 1 256px; min-width: 256px; }
+  .build { position: relative; width: 256px; height: 256px; }
+  .build .icon, .build .over { position: absolute; inset: 0; }
+
+  /* ---------- 5 · comparación 60 / 32 ---------- */
+  .cmp-fig { margin: 16px 0 0; }
+  .cmp { display: grid; align-items: center; justify-items: center; column-gap: 14px; }
+  .cmp-k { font-size: 11px; font-weight: 700; color: var(--ink-soft); justify-self: end; font-variant-numeric: tabular-nums; }
+  .cmp-h { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; color: var(--ink-soft); }
+  .data {
+    width: 100%; border-collapse: collapse; margin-top: 18px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    font-size: 11.5px;
+  }
+  .data caption { caption-side: top; text-align: left; font-size: 11px; color: var(--ink-soft); padding-bottom: 8px; }
+  .data th, .data td { padding: 8px 10px; text-align: left; border-top: 1px solid var(--line); }
+  .data thead th {
+    border-top: 0; font-size: 9.5px; font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .data th[scope="row"] { font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .data td { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+  .data td b { color: var(--ink); }
+  .data tbody tr:nth-child(even) { background: rgba(226,219,207,.28); }
+
+  .rules, .impl, .watch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 18px; }
+  .impl { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+  .rule, .impl-card, .watch {
+    border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+    padding: 14px; box-shadow: var(--shadow);
+  }
+  .rule b, .impl-card b, .watch b { display: block; font-size: 12.5px; margin-bottom: 6px; }
+  .rule p { margin: 0; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+  .watch p { margin: 0 0 6px; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+  .watch p:last-child { margin-bottom: 0; }
+  .watch .stays { color: var(--ink); }
+  .impl-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .impl-card li { font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); padding-left: 12px; position: relative; }
+  .impl-card li::before { content: "·"; position: absolute; left: 2px; color: var(--accent); font-weight: 700; }
+  .impl-card li strong { color: var(--ink); font-weight: 600; }
+  .impl-card li code { overflow-wrap: anywhere; }
+  .impl-card pre {
+    margin: 4px 0 6px; padding: 10px 12px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--line); overflow-x: auto;
+    font-family: ui-monospace, Consolas, "Liberation Mono", monospace;
+    font-size: 10.5px; line-height: 1.55; color: var(--ink);
+  }
+  .impl-card pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  @media (max-width: 1000px) {
+    .sizes-fig, .mask-fig, .home-fig, .build-fig { flex: 1 1 100%; }
+    .mask, .wall, .build { max-width: 100%; }
+    .mask { height: auto; aspect-ratio: 1 / 1; }
+    .mask .icon, .mask .crop { width: 100%; height: 100%; }
+    .wall-grid { justify-content: start; column-gap: 18px; }
+    .sizes { flex-wrap: wrap; }
+    .data { display: block; overflow-x: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="board">
+
+  <header class="board-head">
+    <h1>Icono, vuelta 2 — circo y calendario en la misma marca</h1>
+    <p>
+      La primera vuelta (artboard 10) propuso tres marcas sobrias: el monograma «Z», las barras de horas y el aro
+      limpio. El dueño las rechazó: «están muy aburridos, usa algo de circo y calendario». Esta vuelta no repite
+      ninguna de las tres y cambia la regla: cada dirección dibuja <strong>a la vez</strong> un objeto de circo y
+      una parte del calendario —una celda de día o una semana—, con una sola silueta que aguanta a 32 px.
+      Nada está rasterizado: primero se elige, después se exportan los cuatro PNG.
+    </p>
+    <ul class="legend">
+      <li><b>Lienzo</b> 512 × 512</li>
+      <li><b>Tamaños reales</b> 180 · 120 · 60 · 32</li>
+      <li><b>Máscara</b> círculo r 204,8 (40 %)</li>
+      <li><b>Paleta</b> solo tokens de <code>tokens.css</code></li>
+      <li><b>Sin</b> letras, números, degradados ni trazos bajo 6 px</li>
+    </ul>
+    <p class="how">
+      Las cuatro pruebas son iguales en D, E y F: <strong>(1)</strong> el mismo dibujo a 180, 120, 60 y 32 px
+      sobre una placa crema y sobre una casi negra; <strong>(2)</strong> el arte de 512 px con el círculo de
+      seguridad que Android puede recortar y el velo de afuera; <strong>(3)</strong> dos tiras de pantalla de
+      inicio a 390 px con cinco vecinos neutros de 60 px; <strong>(4)</strong> el compromiso de la dirección
+      —qué promete, a qué renuncia y dónde se rompe— y la construcción con la caja del dibujo, el centro y las
+      formas exactas.
+      Regla que vale para las tres: <strong>como máximo dos ideas por marca</strong>, silueta primero, cero
+      tipografía y cero números dentro del icono (no sobreviven a 32 px), y ningún trazo por debajo de
+      <strong>6 px</strong> sobre 512 —que son 0,4 px a 32— porque a ese tamaño ya no existe.
+    </p>
+  </header>
+
+  <!-- ============================================================
+       DIRECCIÓN D — Carpa sobre el día
+       ============================================================ -->
+  <section class="dir" aria-labelledby="dir-d">
+    <div class="dir-head">
+      <span class="dir-letter" aria-hidden="true">D</span>
+      <div>
+        <h2 id="dir-d">Dirección D — Carpa sobre el día</h2>
+        <p>
+          Una carpa de pico agudo —<strong>90,8°</strong> de vértice, 136 px de alto— con cinco franjas que bajan
+          del pico al borde: tres crema y dos ámbar. La carpa se apoya en el borde superior de una celda de día
+          crema de 180 px, que lleva su banda de cabecera en ámbar: el sitio del número, vacío a propósito. El
+          alero de la carpa (276 px) es más ancho que la celda (180 px), así que la silueta es de carpa y no de
+          casa —una casa tiene el techo más angosto que el cuerpo—.
+        </p>
+        <p class="dir-meta">
+          Losa <b>--ink #1c1a17</b> · toldo <b>--accent #b45309</b> y <b>--accent-soft #fde9c8</b> ·
+          celda <b>--accent-soft</b> · franja contra franja <b>4,22:1</b> ·
+          borde sobre crema <b>15,82:1</b> · dibujo a <b>181,8 px</b> del centro
+        </p>
+      </div>
+    </div>
+
+    <div class="dir-row">
+      <figure class="proof sizes-fig" data-sizes="d">
+        <figcaption>
+          <b>Tamaños reales</b>
+          <ul class="notes">
+            <li>A 32 px la celda mide <strong>11,25 px</strong> de lado y la carpa <strong>17,3 × 8,5 px</strong>:
+              eso es lo que se lee. La banda de cabecera queda en <strong>2,75 px</strong>.</li>
+            <li>Cada franja del toldo mide <strong>55,2 px</strong> sobre 512, o sea <strong>3,45 px</strong> a 32:
+              a tamaño chico las cinco se cierran en una mancha cálida y el pico queda sólido.</li>
+            <li>Sobre casi negro la losa de tinta desaparece (<strong>1,08:1</strong>) y el icono pasa a ser la
+              carpa sobre el fondo; sobre crema la losa manda con 15,82:1.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="tradeoff">
+        <span class="dir-letter" aria-hidden="true">D</span>
+        <figcaption>
+          <b>Compromiso de la dirección D</b>
+          <ul class="notes">
+            <li><strong>Promete</strong> circo literal —pico, alero y franjas— con un día concreto colgando
+              debajo. A 60 px la carpa se reconoce antes que cualquier otra parte del icono.</li>
+            <li><strong>Renuncia</strong> a la grilla: no es el mes, es <em>un</em> día; y renuncia al número,
+              porque la banda de cabecera queda vacía. También renuncia a la simetría de espejo del toldo: las
+              franjas son impares para que el pico tenga una franja crema en el eje.</li>
+            <li><strong>Se rompe</strong> a 32 px cuando el sistema operativo lo muestra sin el nombre: las cinco
+              franjas de 3,45 px se funden en un triángulo liso y la banda de cabecera se pega al borde del toldo, así que
+              queda «pico + bloque», que también se puede leer como una casa, un puesto o una carpa de playa.
+              La franja superior del lienzo (<strong>98 px</strong>) queda vacía: es aire de máscara, no
+              composición.</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="dir-row">
+      <figure class="proof mask-fig" data-mask="d">
+        <figcaption>
+          <b>Prueba de máscara (maskable)</b>
+          <ul class="notes">
+            <li>Círculo de <strong>r 204,8 px</strong> = 40 % de 512: es la zona que Android garantiza; lo de
+              afuera va con velo porque puede recortarse.</li>
+            <li>El dibujo llega a <strong>181,8 px</strong> del centro (la esquina inferior de la celda): quedan
+              <strong>23,0 px</strong> de aire dentro del círculo, el margen más holgado de las tres.</li>
+            <li>Márgenes usados: <strong>118 px</strong> a los lados, <strong>98 px</strong> arriba y abajo.
+              Fondo a sangre (radio 0) en la versión <code>maskable</code>; el arte <code>any</code> va con
+              radio 115.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="proof home-fig" data-home="d">
+        <figcaption>
+          <b>Pantalla de inicio</b>
+          <ul class="notes">
+            <li>Iconos a <strong>60 px</strong>, el tamaño real en un teléfono de 390 pt; los cinco vecinos son
+              neutros a propósito, para comparar solo el peso del nuestro.</li>
+            <li>A 60 px la franja mide <strong>6,47 px</strong> y la celda <strong>21,1 px</strong>: la carpa
+              todavía tiene rayas.</li>
+            <li>Sobre wallpaper claro la losa de tinta es el bloque más oscuro de la fila; sobre oscuro se pierde
+              la losa y queda la carpa encendida.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="proof build-fig" data-build="d">
+        <figcaption>
+          <b>Construcción</b>
+          <ul class="notes">
+            <li>Caja del dibujo <strong>276 × 316</strong> en (118, 98), centrada en x 256; el centro del lienzo
+              (256, 256) cae 8 px bajo el centro de la caja, sobre el borde del toldo.</li>
+            <li>Toldo: triángulo de pico (256, 98) y base (118, 234)–(394, 234); cinco franjas de
+              <strong>55,2 px</strong> en la base.</li>
+            <li>Celda: <strong>180 × 180</strong> con radio <strong>44</strong> = 24,4 % del lado, el mismo
+              criterio que la celda del mes en la app (radio 12 sobre celdas de 49 px = 24,5 %).</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       DIRECCIÓN E — El aro de la semana
+       ============================================================ -->
+  <section class="dir" aria-labelledby="dir-e">
+    <div class="dir-head">
+      <span class="dir-letter" aria-hidden="true">E</span>
+      <div>
+        <h2 id="dir-e">Dirección E — El aro de la semana</h2>
+        <p>
+          Un aro grueso —pared de <strong>56 px</strong>— partido en <strong>siete</strong> segmentos iguales con
+          siete huecos de 9°: los días de la semana. El segmento de las doce va en ámbar: es el día que se
+          registró. La pista de circo es el aro; el calendario son las siete porciones. Sin número, sin inicial
+          de día, sin marcar los otros seis con nada.
+        </p>
+        <p class="dir-meta">
+          Losa <b>--ink #1c1a17</b> · seis segmentos <b>--accent-soft #fde9c8</b> <b>14,61:1</b> ·
+          día marcado <b>--accent #b45309</b> <b>3,46:1</b> · entre segmentos <b>4,22:1</b> ·
+          borde sobre crema <b>15,82:1</b> · dibujo a <b>188 px</b> del centro
+        </p>
+      </div>
+    </div>
+
+    <div class="dir-row">
+      <figure class="proof sizes-fig" data-sizes="e">
+        <figcaption>
+          <b>Tamaños reales</b>
+          <ul class="notes">
+            <li>A 32 px el aro queda de <strong>23,5 px</strong> de diámetro con pared de <strong>3,5 px</strong>:
+              el trazo más fino de las tres direcciones y aun así más de nueve veces el mínimo de 6 px sobre
+              512.</li>
+            <li>El día marcado ocupa un arco de <strong>8,7 px</strong> a 32; los seis huecos quedan en
+              <strong>1,57 px</strong> y se cierran: el aro chico se lee como un contorno continuo con un bloque
+              ámbar arriba.</li>
+            <li>Sobre casi negro la losa desaparece (1,08:1) y el aro flota; es el mejor caso de las tres
+              direcciones sobre fondo oscuro, porque el aro no depende de la losa para existir.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="tradeoff">
+        <span class="dir-letter" aria-hidden="true">E</span>
+        <figcaption>
+          <b>Compromiso de la dirección E</b>
+          <ul class="notes">
+            <li><strong>Promete</strong> decir dos cosas con una sola forma cerrada: pista de circo y semana de
+              siete. Es la más abstracta y la que menos detalle pierde al reducir, porque no tiene relleno
+              interior.</li>
+            <li><strong>Renuncia</strong> al circo explícito (no hay carpa ni rayas: hay un aro) y a la celda de
+              día; la lectura de «siete» depende de que el ojo cuente huecos de 1,57 px a 32, cosa que no va a
+              hacer. Quien no sepa que la app registra días no ve una semana: ve un anillo partido.</li>
+            <li><strong>Se rompe</strong> en la franja 40–32 px, donde los siete segmentos se vuelven un
+              contorno, y en cualquier uso a un solo color (tinta sobre papel, por ejemplo): sin el ámbar, el día
+              marcado desaparece y el icono pasa a ser un donut.</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="dir-row">
+      <figure class="proof mask-fig" data-mask="e">
+        <figcaption>
+          <b>Prueba de máscara (maskable)</b>
+          <ul class="notes">
+            <li>Círculo de <strong>r 204,8 px</strong>; el borde exterior del aro llega a <strong>188 px</strong>:
+              <strong>16,8 px</strong> de aire, el margen más justo de las tres.</li>
+            <li>Márgenes usados: <strong>68 px</strong> a los cuatro lados (el aro es simétrico: 512 − 376 = 136,
+              mitad por lado).</li>
+            <li>El aro llega al límite del círculo seguro en los cuatro ejes, así que un recorte circular de
+              Android lo roza sin cortarlo; el fondo va a sangre para que el recorte no se note.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="proof home-fig" data-home="e">
+        <figcaption>
+          <b>Pantalla de inicio</b>
+          <ul class="notes">
+            <li>A 60 px la pared mide <strong>6,6 px</strong> y el día marcado <strong>16,3 px</strong> de arco:
+              el ámbar se ve, los seis cortes apenas.</li>
+            <li>Es el icono con más masa de las tres (<strong>73,4 %</strong> del ancho del lienzo) y el que más
+              se parece a un disco: en una fila de iconos redondeados compite con el propio sistema.</li>
+            <li>Sobre wallpaper oscuro el aro crema es lo más brillante de la fila; sobre claro, el bloque de
+              tinta.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="proof build-fig" data-build="e">
+        <figcaption>
+          <b>Construcción</b>
+          <ul class="notes">
+            <li>Dos círculos concéntricos en (256, 256): exterior <strong>r 188</strong>, interior
+              <strong>r 132</strong>; la pared es la resta.</li>
+            <li>Siete segmentos de <strong>42,43°</strong> con huecos de <strong>9°</strong>; el primero está
+              centrado en las doce menos 21,21° y los demás cada 51,43°.</li>
+            <li>Caja del dibujo <strong>376 × 376</strong> en (68, 68): es la caja más grande de las tres y la que
+              deja menos aire de máscara.</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       DIRECCIÓN F — Día con confeti
+       ============================================================ -->
+  <section class="dir" aria-labelledby="dir-f">
+    <div class="dir-head">
+      <span class="dir-letter" aria-hidden="true">F</span>
+      <div>
+        <h2 id="dir-f">Dirección F — Día con confeti</h2>
+        <p>
+          La acción real del producto —una clase registrada— con energía de circo: una celda de día crema de
+          264 px con un visto de <strong>72 px</strong> de trazo y cuatro papeles de confeti en el aire. El visto y
+          el confeti son el mismo ámbar de la losa, así que la celda parece recortada sobre el ámbar en vez de
+          dibujada encima: dos colores en total.
+        </p>
+        <p class="dir-meta">
+          Losa <b>--accent #b45309</b> · celda <b>--accent-soft #fde9c8</b> <b>4,22:1</b> ·
+          visto y confeti = losa, <b>4,22:1</b> contra la celda · borde sobre crema <b>4,57:1</b> · sobre casi
+          negro <b>3,73:1</b> · dibujo a <b>186,7 px</b> del centro
+        </p>
+      </div>
+    </div>
+
+    <div class="dir-row">
+      <figure class="proof sizes-fig" data-sizes="f">
+        <figcaption>
+          <b>Tamaños reales</b>
+          <ul class="notes">
+            <li>A 32 px la celda mide <strong>16,5 px</strong> y el visto <strong>4,5 px</strong> de trazo: el visto
+              sobrevive entero, es el rasgo más grande de las tres direcciones a ese tamaño.</li>
+            <li>El confeti queda entre <strong>1,5 y 2,75 px</strong>: a 32 son granos; a 60 (2,8–5,2 px) todavía
+              se distinguen cuatro papeles.</li>
+            <li>Es la única dirección que se lee a la vez sobre crema y sobre casi negro sin cambiar de forma:
+              el borde ámbar da 4,57:1 y 3,73:1, los dos únicos casos de las tres que pasan el mínimo en ambos
+              fondos.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="tradeoff">
+        <span class="dir-letter" aria-hidden="true">F</span>
+        <figcaption>
+          <b>Compromiso de la dirección F</b>
+          <ul class="notes">
+            <li><strong>Promete</strong> la acción del producto —clase registrada— con el entusiasmo de una
+              función: es la única de las tres que muestra lo que la app hace, no lo que la app contiene.</li>
+            <li><strong>Renuncia</strong> a la carpa y al aro: el circo queda en el confeti, que es el rasgo más
+              frágil. Y renuncia a la losa oscura, así que el icono pesa más que el resto de la app en la
+              pantalla de inicio.</li>
+            <li><strong>Se rompe</strong> cuando el confeti se borra (32 px, o un sistema que aplique máscara de
+              color): queda un cuadrado crema con un visto ámbar, o sea una app de tareas. También pierde si el
+              visto se lee como «aceptar» antes que como «registrar horas»: es la ambigüedad más caras de las
+              tres.</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="dir-row">
+      <figure class="proof mask-fig" data-mask="f">
+        <figcaption>
+          <b>Prueba de máscara (maskable)</b>
+          <ul class="notes">
+            <li>Círculo de <strong>r 204,8 px</strong>; la esquina de la celda llega a <strong>186,7 px</strong>:
+              <strong>18,1 px</strong> de aire. El confeti vive adentro de la celda, así que nunca es lo primero
+              que se recorta.</li>
+            <li>Márgenes usados: <strong>124 px</strong> a los cuatro lados (512 − 264 = 248, mitad por lado).</li>
+            <li>Como la losa es ámbar, la prueba de máscara usa velo oscuro: el recorte se ve sobre el borde de
+              la losa y no sobre el dibujo.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="proof home-fig" data-home="f">
+        <figcaption>
+          <b>Pantalla de inicio</b>
+          <ul class="notes">
+            <li>A 60 px la celda mide <strong>30,9 px</strong> y el visto <strong>8,4 px</strong> de trazo: es el
+              icono que más se lee a la distancia de un brazo.</li>
+            <li>El ámbar a peso completo lo separa de los cinco vecinos grises en los dos wallpapers —el único
+              que no pierde el borde en ninguno—.</li>
+            <li>La marca ocupa el <strong>51,6 %</strong> del ancho del lienzo: la caja más chica, la mancha más
+              visible, porque el contraste lo hace todo.</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="proof build-fig" data-build="f">
+        <figcaption>
+          <b>Construcción</b>
+          <ul class="notes">
+            <li>Celda <strong>264 × 264</strong> en (124, 124) con radio <strong>64</strong> = 24,2 % del lado,
+              el mismo criterio que la celda de la app (24,5 %).</li>
+            <li>Visto: <strong>M196 262 L242 308 L322 214</strong> con trazo 72 y remates redondos; arranca a
+              36 px del borde izquierdo de la celda y termina a 30 px del derecho.</li>
+            <li>Confeti: dos discos (r 12 y r 10), un cuadrado de 24 px girado 22° y una barra de 44 × 16 girada
+              −25°, todo dentro de la celda y a más de 26 px del visto.</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       COMPARACIÓN
+       ============================================================ -->
+  <section aria-labelledby="cmp">
+    <h2 id="cmp">4 · Las tres a 60 y a 32 px</h2>
+    <p class="sec-note">
+      El mismo dibujo, tres veces, en los dos tamaños donde se decide todo: 60 px es la pantalla de inicio; 32 px
+      son los ajustes, las notificaciones y las listas. Arriba sobre crema, abajo sobre casi negro.
+    </p>
+    <figure class="proof cmp-fig" data-strip>
+      <figcaption>
+        <b>Los tres, uno al lado del otro</b>
+        <ul class="notes">
+          <li>A 32 px la diferencia ya no es de estilo sino de cuánta forma queda: D conserva un pico de
+            <strong>17,3 × 8,5 px</strong>, E un aro de <strong>3,5 px</strong> de pared y F un visto de
+            <strong>4,5 px</strong> de trazo.</li>
+          <li>D y E comparten losa de tinta y por eso sobre fondo oscuro pierden el borde (1,08:1); F es la única
+            que sostiene los dos fondos con 4,57:1 y 3,73:1.</li>
+        </ul>
+      </figcaption>
+    </figure>
+
+    <table class="data">
+      <caption>Contraste WCAG 2.1 calculado sobre los valores de <code>tokens.css</code>, y márgenes medidos
+        sobre el lienzo de 512. «Borde» es la losa contra el fondo del tablero: crema <code>--bg</code> #f7f4ee o
+        casi negro <code>--bg</code> #0f1312. «Aire» es lo que queda entre el dibujo y el círculo de máscara de
+        r 204,8.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Dirección</th>
+          <th scope="col">Losa</th>
+          <th scope="col">Dibujo</th>
+          <th scope="col">Dibujo / losa</th>
+          <th scope="col">Interior</th>
+          <th scope="col">Borde vs crema</th>
+          <th scope="col">Borde vs casi negro</th>
+          <th scope="col">Radio máx.</th>
+          <th scope="col">Margen mín.</th>
+          <th scope="col">Aire</th>
+          <th scope="col">Masa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">D · Carpa</th>
+          <td><code>--ink</code> #1c1a17</td>
+          <td><code>--accent-soft</code> + <code>--accent</code></td>
+          <td><b>14,61:1</b> crema · 3,46:1 ámbar</td>
+          <td>4,22:1</td>
+          <td><b>15,82:1</b></td>
+          <td>1,08:1</td>
+          <td>181,8 px</td>
+          <td>98 px</td>
+          <td>23,0 px</td>
+          <td>53,9 %</td>
+        </tr>
+        <tr>
+          <th scope="row">E · Aro</th>
+          <td><code>--ink</code> #1c1a17</td>
+          <td><code>--accent-soft</code> + <code>--accent</code></td>
+          <td><b>14,61:1</b> crema · 3,46:1 ámbar</td>
+          <td>4,22:1</td>
+          <td><b>15,82:1</b></td>
+          <td>1,08:1</td>
+          <td>188 px</td>
+          <td>68 px</td>
+          <td>16,8 px</td>
+          <td>73,4 %</td>
+        </tr>
+        <tr>
+          <th scope="row">F · Confeti</th>
+          <td><code>--accent</code> #b45309</td>
+          <td><code>--accent-soft</code> (visto = losa)</td>
+          <td><b>4,22:1</b></td>
+          <td>4,22:1</td>
+          <td><b>4,57:1</b></td>
+          <td><b>3,73:1</b></td>
+          <td>186,7 px</td>
+          <td>124 px</td>
+          <td>18,1 px</td>
+          <td>51,6 %</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="rules">
+      <div class="rule">
+        <b>Elige D si…</b>
+        <p>el icono tiene que gritar «circo» en la pantalla de inicio y te sirve que el día aparezca como una
+          celda colgada del alero; aceptas que a 32 px quede pico + bloque y que el tercio de arriba sea aire.</p>
+      </div>
+      <div class="rule">
+        <b>Elige E si…</b>
+        <p>prefieres una marca cerrada, sin relleno interior, que aguante cualquier recorte y cualquier tamaño;
+          aceptas que el circo sea un aro y que la semana solo se cuente de cerca.</p>
+      </div>
+      <div class="rule">
+        <b>Elige F si…</b>
+        <p>el icono tiene que decir lo que la app hace —una clase registrada— y sostener los dos wallpapers con
+          el borde; aceptas que el confeti se pierda a 32 px y que el visto también signifique «aceptar».</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       NOTAS DE PRODUCCIÓN
+       ============================================================ -->
+  <section aria-labelledby="prod">
+    <h2 id="prod">5 · Notas de producción</h2>
+    <p class="sec-note">
+      La geometría que necesita quien lo implemente, sin rasterizar nada todavía. Las tres direcciones comparten
+      lienzo, radio de esquina y juego de archivos; cambian los tokens, el dibujo y los márgenes. Ningún PNG
+      existe en <code>public/</code> hasta que el dueño elija.
+    </p>
+
+    <div class="impl">
+      <div class="impl-card">
+        <b>Los cuatro archivos (comunes a D, E y F)</b>
+        <ul>
+          <li><code>public/icon-192.png</code> — 192 × 192 · arte <code>any</code> (radio 115, esquinas
+            transparentes) · <code>purpose: "any"</code>.</li>
+          <li><code>public/icon-512.png</code> — 512 × 512 · arte <code>any</code> · <code>purpose: "any"</code>.</li>
+          <li><code>public/icon-512-maskable.png</code> — 512 × 512 · arte a sangre (radio 0, fondo hasta el
+            borde) · <code>purpose: "maskable"</code>.</li>
+          <li><code>public/apple-touch-icon.png</code> — 180 × 180 · arte a sangre y opaco: iOS pone las
+            esquinas por su cuenta.</li>
+          <li>Los cuatro salen del mismo dibujo, sin retoques por tamaño. Ninguno se genera en esta vuelta:
+            primero se elige la dirección.</li>
+        </ul>
+      </div>
+
+      <div class="impl-card">
+        <b>En el manifest</b>
+        <pre><code>"icons": [
+  { "src": "/icon-192.png", "sizes": "192x192",
+    "type": "image/png", "purpose": "any" },
+  { "src": "/icon-512.png", "sizes": "512x512",
+    "type": "image/png", "purpose": "any" },
+  { "src": "/icon-512-maskable.png", "sizes": "512x512",
+    "type": "image/png", "purpose": "maskable" }
+]</code></pre>
+        <ul>
+          <li><code>theme_color</code> y <code>background_color</code> del manifest: <code>#f7f4ee</code>
+            (<code>--bg</code> claro), el color con que arranca la app.</li>
+        </ul>
+      </div>
+
+      <div class="impl-card">
+        <b>En <code>index.html</code> y el color del sistema</b>
+        <pre><code>&lt;meta name="theme-color" content="#f7f4ee"
+      media="(prefers-color-scheme: light)"&gt;
+&lt;meta name="theme-color" content="#0f1312"
+      media="(prefers-color-scheme: dark)"&gt;
+&lt;link rel="apple-touch-icon" href="/apple-touch-icon.png"&gt;</code></pre>
+        <ul>
+          <li>Par <code>theme_color</code>: claro <strong>#f7f4ee</strong> y oscuro <strong>#0f1312</strong>
+            (<code>--bg</code> del tema oscuro en <code>tokens.css</code>).</li>
+          <li>El interruptor interno de tema (<code>data-theme</code>) no cambia el color del sistema: eso pide
+            actualizar el meta desde el store y queda fuera de esta tarea.</li>
+        </ul>
+      </div>
+
+      <div class="impl-card">
+        <b>D · Carpa sobre el día — geometría</b>
+        <ul>
+          <li>Lienzo <strong>512 × 512</strong>. Losa <code>--ink</code> #1c1a17 · celda y franjas
+            <code>--accent-soft</code> #fde9c8 · toldo y banda <code>--accent</code> #b45309.</li>
+          <li>Celda: <code>&lt;rect x="166" y="234" width="180" height="180" rx="44"&gt;</code> en
+            <code>--accent-soft</code>.</li>
+          <li>Banda de cabecera: <code>M210 234H302A44 44 0 0 1 346 278H166A44 44 0 0 1 210 234Z</code> en
+            <code>--accent</code>.</li>
+          <li>Toldo ámbar: <code>M256 98L394 234H118Z</code>. Franjas crema:
+            <code>M256 98L173.2 234H118Z</code>, <code>M256 98L283.6 234H228.4Z</code>,
+            <code>M256 98L394 234H338.8Z</code>.</li>
+          <li>Caja 276 × 316 en (118, 98) · márgenes <strong>118 px</strong> a los lados y <strong>98 px</strong>
+            arriba y abajo · radio máx. <strong>181,8 px</strong>.</li>
+          <li>Radio de esquina: <strong>115 px</strong> (22,5 %) en <code>any</code> · <strong>0</strong> en
+            <code>maskable</code> y <code>apple-touch-icon</code>.</li>
+          <li>Archivos: <code>icon-192.png</code>, <code>icon-512.png</code>,
+            <code>icon-512-maskable.png</code> y <code>apple-touch-icon.png</code> (180).</li>
+        </ul>
+      </div>
+
+      <div class="impl-card">
+        <b>E · El aro de la semana — geometría</b>
+        <ul>
+          <li>Lienzo <strong>512 × 512</strong>. Losa <code>--ink</code> #1c1a17 · segmentos
+            <code>--accent-soft</code> · día marcado <code>--accent</code>.</li>
+          <li>Anillo centrado en (256, 256): <strong>r 188</strong> exterior y <strong>r 132</strong> interior ·
+            pared 56 px en las tres direcciones del plano.</li>
+          <li>Siete segmentos de <strong>42,43°</strong> separados por huecos de <strong>9°</strong>
+            (51,43° por casilla); el marcado se centra en −90°.</li>
+          <li>Path del segmento: <code>M{ox0} {oy0}A188 188 0 0 1 {ox1} {oy1}L{ix1} {iy1}A132 132 0 0 0 {ix0} {iy0}Z</code>.</li>
+          <li>Caja 376 × 376 en (68, 68) · margen <strong>68 px</strong> a los cuatro lados · radio máx.
+            <strong>188 px</strong>.</li>
+          <li>Radio de esquina: <strong>115 px</strong> en <code>any</code> · <strong>0</strong> en
+            <code>maskable</code> y <code>apple-touch-icon</code>.</li>
+          <li>Archivos: los mismos cuatro, desde este mismo dibujo.</li>
+        </ul>
+      </div>
+
+      <div class="impl-card">
+        <b>F · Día con confeti — geometría</b>
+        <ul>
+          <li>Lienzo <strong>512 × 512</strong>. Losa <code>--accent</code> #b45309 · celda
+            <code>--accent-soft</code> #fde9c8 · visto y confeti = color de la losa.</li>
+          <li>Celda: <code>&lt;rect x="124" y="124" width="264" height="264" rx="64"&gt;</code> en
+            <code>--accent-soft</code>.</li>
+          <li>Visto: <code>M196 262L242 308L322 214</code>, sin relleno, trazo 72, remates
+            <code>round</code>.</li>
+          <li>Confeti: <code>circle r12 (190,180)</code> · <code>rect 24×24 rx3</code> girado 22° en
+            (258,150) · <code>circle r10 (356,138)</code> · <code>rect 44×16 rx8</code> girado −25° en
+            (352,300).</li>
+          <li>Caja 264 × 264 en (124, 124) · margen <strong>124 px</strong> a los cuatro lados · radio máx.
+            <strong>186,7 px</strong>.</li>
+          <li>Radio de esquina: <strong>115 px</strong> en <code>any</code> · <strong>0</strong> en
+            <code>maskable</code> y <code>apple-touch-icon</code>.</li>
+          <li>Archivos: los mismos cuatro, desde este mismo dibujo.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       QUÉ MIRAR A 32 PX
+       ============================================================ -->
+  <section aria-labelledby="px32">
+    <h2 id="px32">6 · Qué mirar a 32 px</h2>
+    <p class="sec-note">
+      A 32 px cada dirección conserva un solo rasgo y pierde otro. Esto es lo que hay que mirar antes de elegir,
+      en ese tamaño y no en el de 512.
+    </p>
+    <div class="watch-grid">
+      <div class="watch">
+        <b>D · Carpa sobre el día</b>
+        <p class="stays"><strong>Sobrevive</strong> el pico del toldo: 17,3 px de ancho por 8,5 px de alto, apoyado
+          en la celda de 11,25 px. Es la silueta de carpa más reconocible de las tres cuando el icono está solo.</p>
+        <p><strong>Se borra</strong> el rayado del toldo: cinco franjas de 3,45 px se cierran en una mancha cálida,
+          y la banda de cabecera de 2,75 px se pega al borde.</p>
+      </div>
+      <div class="watch">
+        <b>E · El aro de la semana</b>
+        <p class="stays"><strong>Sobrevive</strong> el bloque ámbar de las doce: 8,7 px de arco sobre una pared de
+          3,5 px. El aro se lee como contorno cerrado con un día encendido.</p>
+        <p><strong>Se borra</strong> la división de la semana: los seis huecos de 1,57 px desaparecen y el aro
+          pasa a ser un donut; nadie cuenta siete a ese tamaño.</p>
+      </div>
+      <div class="watch">
+        <b>F · Día con confeti</b>
+        <p class="stays"><strong>Sobrevive</strong> el visto: trazo de 4,5 px y 12,4 px de ancho total, dentro de
+          una celda de 16,5 px. Es el rasgo que más aguanta de las tres.</p>
+        <p><strong>Se borra</strong> el confeti: entre 1,5 y 2,75 px por papel, a 32 px queda como cuatro granos
+          y el circo se pierde: sin confeti, es una celda con un visto.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  /* ============================================================
+     Un solo generador. Todo lo que se ve en el tablero —180, 120,
+     60, 32, el arte de 512, su prueba de máscara, la construcción y
+     la tira comparativa— sale del mismo dibujo, así que no hay
+     versiones «para web» ni capturas escaladas.
+     ============================================================ */
+
+  function f(n) { return Math.round(n * 100) / 100; }
+
+  /* ---------- D · carpa sobre el día ----------
+     Celda 180 × 180 en (166, 234), radio 44 (24,4 % del lado, el
+     mismo criterio que la celda del mes en la app).
+     Toldo: pico (256, 98), base (118, 234)–(394, 234), 5 franjas de
+     55,2 px; las crema son la 1.ª, la 3.ª y la 5.ª. */
+  const D_CELL = { x: 166, y: 234, w: 180, h: 180, rx: 44 };
+  const D_APEX = [256, 98];
+  const D_HEM = 234;
+  const D_SPAN = [118, 394];
+  const D_STRIPES = [[118, 173.2], [228.4, 283.6], [338.8, 394]];
+
+  function dBody() {
+    let s = '<rect x="' + D_CELL.x + '" y="' + D_CELL.y + '" width="' + D_CELL.w +
+      '" height="' + D_CELL.h + '" rx="' + D_CELL.rx + '" style="fill:var(--accent-soft)"/>';
+    s += '<path d="M256 98L394 234H118Z" style="fill:var(--accent)"/>';
+    D_STRIPES.forEach(function (band) {
+      s += '<path d="M256 98L' + band[1] + ' 234H' + band[0] + 'Z" style="fill:var(--accent-soft)"/>';
+    });
+    s += '<path d="M210 234H302A44 44 0 0 1 346 278H166A44 44 0 0 1 210 234Z" style="fill:var(--accent)"/>';
+    return s;
+  }
+
+  /* ---------- E · el aro de la semana ----------
+     Dos círculos concéntricos en (256, 256): r 188 y r 132.
+     Siete segmentos de 42,43° con huecos de 9°; el de las doce
+     (centro en −90°) es el día registrado. */
+  const E_CX = 256, E_CY = 256, E_OUT = 188, E_IN = 132;
+  const E_COUNT = 7, E_GAP = 9;
+
+  function polar(r, deg) {
+    const a = (deg * Math.PI) / 180;
+    return [E_CX + r * Math.cos(a), E_CY + r * Math.sin(a)];
+  }
+
+  function annulusPath(a0, a1) {
+    const o0 = polar(E_OUT, a0), o1 = polar(E_OUT, a1);
+    const i1 = polar(E_IN, a1), i0 = polar(E_IN, a0);
+    const large = a1 - a0 > 180 ? 1 : 0;
+    return 'M' + f(o0[0]) + ' ' + f(o0[1]) +
+      'A' + E_OUT + ' ' + E_OUT + ' 0 ' + large + ' 1 ' + f(o1[0]) + ' ' + f(o1[1]) +
+      'L' + f(i1[0]) + ' ' + f(i1[1]) +
+      'A' + E_IN + ' ' + E_IN + ' 0 ' + large + ' 0 ' + f(i0[0]) + ' ' + f(i0[1]) + 'Z';
+  }
+
+  function eBody() {
+    const step = 360 / E_COUNT;          /* 51,4286° */
+    const half = (step - E_GAP) / 2;     /* 21,2143° */
+    let s = '';
+    for (let i = 0; i < E_COUNT; i += 1) {
+      const center = -90 + i * step;
+      const fill = i === 0 ? 'var(--accent)' : 'var(--accent-soft)';
+      s += '<path d="' + annulusPath(center - half, center + half) + '" style="fill:' + fill + '"/>';
+    }
+    return s;
+  }
+
+  /* ---------- F · día con confeti ----------
+     Celda 264 × 264 en (124, 124), radio 64 (24,2 % del lado).
+     Visto de trazo 72; el confeti es de la familia de la celda y
+     todo queda a más de 30 px del visto. */
+  const F_CELL = { x: 124, y: 124, w: 264, h: 264, rx: 64 };
+  const F_CHECK = 'M196 262L242 308L322 214';
+
+  function fBody() {
+    let s = '<rect x="' + F_CELL.x + '" y="' + F_CELL.y + '" width="' + F_CELL.w +
+      '" height="' + F_CELL.h + '" rx="' + F_CELL.rx + '" style="fill:var(--accent-soft)"/>';
+    s += '<path d="' + F_CHECK + '" fill="none" stroke-linecap="round" stroke-linejoin="round"' +
+      ' stroke-width="72" style="stroke:var(--accent)"/>';
+    s += '<circle cx="190" cy="180" r="12" style="fill:var(--accent)"/>';
+    s += '<rect x="246" y="138" width="24" height="24" rx="3" transform="rotate(22 258 150)" style="fill:var(--accent)"/>';
+    s += '<circle cx="356" cy="138" r="10" style="fill:var(--accent)"/>';
+    s += '<rect x="330" y="292" width="44" height="16" rx="8" transform="rotate(-25 352 300)" style="fill:var(--accent)"/>';
+    return s;
+  }
+
+  const DIRS = {
+    d: { tile: '--ink', body: dBody, box: [118, 98, 276, 316] },
+    e: { tile: '--ink', body: eBody, box: [68, 68, 376, 376] },
+    f: { tile: '--accent', body: fBody, box: [124, 124, 264, 264] },
+  };
+
+  function iconHTML(kind, size, bleed) {
+    const dir = DIRS[kind];
+    const rx = bleed ? 0 : 115;
+    return '<svg class="icon" viewBox="0 0 512 512" width="' + size + '" height="' + size +
+      '" aria-hidden="true" focusable="false">' +
+      '<rect width="512" height="512" rx="' + rx + '" style="fill:var(' + dir.tile + ')"/>' +
+      dir.body() +
+      '</svg>';
+  }
+
+  function sizeCell(kind, size) {
+    return '<div class="size">' + iconHTML(kind, size, false) + '<span class="px">' + size + ' px</span></div>';
+  }
+
+  /* ---------- 1 · tamaños reales, sobre crema y sobre casi negro ---------- */
+  const SIZES = [180, 120, 60, 32];
+
+  function sizesHTML(kind) {
+    const plates = [{ cls: '', tag: 'Sobre crema' }, { cls: ' is-dark', tag: 'Sobre casi negro' }];
+    return plates.map(function (plate) {
+      return '<div class="plate' + plate.cls + '">' +
+        '<span class="tag">' + plate.tag + '</span>' +
+        '<div class="sizes">' + SIZES.map(function (s) { return sizeCell(kind, s); }).join('') + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  /* ---------- 2 · prueba de máscara ----------
+     Círculo de seguridad de las maskable: r = 40 % de 512 = 204,8.
+     Lo de afuera va con velo porque Android puede recortarlo. */
+  const SAFE_R = 512 * 0.4;
+
+  function maskHTML(kind) {
+    const veil = kind === 'f' ? 'rgba(15,19,18,.55)' : 'rgba(247,244,238,.62)';
+    const id = 'crop-' + kind;
+    const overlay =
+      '<svg class="crop" viewBox="0 0 512 512" width="512" height="512" aria-hidden="true" focusable="false">' +
+        '<mask id="' + id + '">' +
+          '<rect width="512" height="512" fill="#fff"/>' +
+          '<circle cx="256" cy="256" r="' + SAFE_R + '" fill="#000"/>' +
+        '</mask>' +
+        '<rect width="512" height="512" fill="' + veil + '" mask="url(#' + id + ')"/>' +
+        '<circle cx="256" cy="256" r="' + SAFE_R + '" fill="none" stroke-width="2" stroke-dasharray="10 7"' +
+          ' style="stroke:var(--focus)"/>' +
+      '</svg>';
+    return '<div class="mask">' + iconHTML(kind, 512, true) + overlay + '</div>';
+  }
+
+  /* ---------- 3 · pantalla de inicio, 60 px reales ----------
+     Cinco vecinos neutros: gris de tokens, sin marcas, para comparar
+     solo el peso visual del nuestro. */
+  const NEIGHBOURS = [
+    '<circle cx="12" cy="12" r="6.4" fill="currentColor"/>',
+    '<rect x="5.4" y="5.4" width="13.2" height="13.2" rx="3.4" fill="none" stroke="currentColor" stroke-width="2"/>',
+    '<path d="M5 17.5h3.4V8H5zM10.3 17.5h3.4v-5h-3.4zM15.6 17.5H19V10h-3.4z" fill="currentColor"/>',
+    '<path d="M6.4 17.6 17.6 6.4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+    '<path d="M12 5.6v12.8M5.6 12h12.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
+  ];
+
+  function neighbourHTML(index, dark) {
+    const tile = dark ? 'var(--line-dark)' : 'var(--line)';
+    const ink = dark ? 'var(--soft-dark)' : 'var(--ink-soft)';
+    return '<span class="ph" style="background:' + tile + ';color:' + ink + '" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" aria-hidden="true" focusable="false">' +
+      NEIGHBOURS[index % NEIGHBOURS.length] + '</svg></span>';
+  }
+
+  function wallHTML(kind, dark) {
+    const cells = [iconHTML(kind, 60, false)];
+    for (let i = 0; i < 5; i += 1) cells.push(neighbourHTML(i, dark));
+    return '<div class="wall' + (dark ? ' is-dark' : '') + '">' +
+      '<span class="tag">' + (dark ? 'Wallpaper oscuro' : 'Wallpaper claro') + '</span>' +
+      '<div class="wall-grid">' + cells.join('') + '</div>' +
+      '</div>';
+  }
+
+  /* ---------- 4 · construcción: caja, centro y formas exactas ---------- */
+  function buildHTML(kind) {
+    const box = DIRS[kind].box;
+    let shapes = '<rect x="' + box[0] + '" y="' + box[1] + '" width="' + box[2] + '" height="' + box[3] +
+      '" fill="none" stroke-width="2.5" stroke-dasharray="10 8" style="stroke:var(--focus)"/>';
+    if (kind === 'd') {
+      shapes += '<rect x="166" y="234" width="180" height="180" rx="44" fill="none" stroke-width="2"' +
+        ' stroke-dasharray="6 6" style="stroke:var(--focus)"/>';
+    } else if (kind === 'e') {
+      shapes += '<circle cx="256" cy="256" r="188" fill="none" stroke-width="2" stroke-dasharray="6 6"' +
+        ' style="stroke:var(--focus)"/>' +
+        '<circle cx="256" cy="256" r="132" fill="none" stroke-width="2" stroke-dasharray="6 6"' +
+        ' style="stroke:var(--focus)"/>';
+    } else {
+      shapes += '<rect x="124" y="124" width="264" height="264" rx="64" fill="none" stroke-width="2"' +
+        ' stroke-dasharray="6 6" style="stroke:var(--focus)"/>';
+    }
+    return '<div class="build">' + iconHTML(kind, 256, false) +
+      '<svg class="over" viewBox="0 0 512 512" width="256" height="256" aria-hidden="true" focusable="false">' +
+        shapes +
+        '<path d="M256 236v40M236 256h40" stroke-width="2" fill="none" style="stroke:var(--focus)"/>' +
+      '</svg>' +
+      '</div>';
+  }
+
+  /* ---------- 5 · comparación a 60 y a 32 px ---------- */
+  function stripHTML() {
+    const kinds = [['d', 'D'], ['e', 'E'], ['f', 'F']];
+    const cols = 'grid-template-columns: 28px repeat(3, 60px);';
+    return ['', ' is-dark'].map(function (mod) {
+      const head = '<div class="cmp" style="' + cols + '"><span class="cmp-k"></span>' +
+        kinds.map(function (k) { return '<span class="cmp-h">' + k[1] + '</span>'; }).join('') + '</div>';
+      const row60 = '<div class="cmp" style="' + cols + '"><span class="cmp-k">60</span>' +
+        kinds.map(function (k) { return iconHTML(k[0], 60, false); }).join('') + '</div>';
+      const row32 = '<div class="cmp" style="' + cols + '"><span class="cmp-k">32</span>' +
+        kinds.map(function (k) { return iconHTML(k[0], 32, false); }).join('') + '</div>';
+      return '<div class="plate' + mod + '">' +
+        '<span class="tag">' + (mod ? 'Sobre casi negro' : 'Sobre crema') + '</span>' +
+        head + row60 + row32 + '</div>';
+    }).join('');
+  }
+
+  /* ---------- montaje ---------- */
+  document.querySelectorAll('[data-sizes]').forEach(function (host) {
+    host.insertAdjacentHTML('afterbegin', sizesHTML(host.dataset.sizes));
+  });
+
+  document.querySelectorAll('[data-mask]').forEach(function (host) {
+    host.insertAdjacentHTML('afterbegin', maskHTML(host.dataset.mask));
+  });
+
+  document.querySelectorAll('[data-home]').forEach(function (host) {
+    const kind = host.dataset.home;
+    host.insertAdjacentHTML('afterbegin', wallHTML(kind, false) + wallHTML(kind, true));
+  });
+
+  document.querySelectorAll('[data-build]').forEach(function (host) {
+    host.insertAdjacentHTML('afterbegin', buildHTML(host.dataset.build));
+  });
+
+  document.querySelectorAll('[data-strip]').forEach(function (host) {
+    host.insertAdjacentHTML('afterbegin', '<div class="sizes-fig" style="gap:16px;">' + stripHTML() + '</div>');
+  });
+</script>
+</body>
+</html>
