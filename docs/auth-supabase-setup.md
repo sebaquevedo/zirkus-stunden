@@ -3,6 +3,10 @@
 Guía para dejar el acceso funcionando. La app ya está preparada detrás de un `AuthProvider`
 (`src/auth/`), así que cuando existan las claves sólo se cambia la implementación activa.
 
+> **Hoy la app arranca en modo dispositivo**: sin cuentas ni login, con los datos en el navegador
+> (ver `docs/modo-dispositivo.md`). Esta guía es para cuando quieras volver a tener cuentas: además
+> de las claves hace falta `VITE_AUTH_MODE=supabase`, porque tenerlas cargadas ya no activa el login.
+
 > Tiempos reales: Google + email + magic link ≈ 30 min. Apple exige cuenta de desarrollador paga
 > (99 USD/año) y Facebook exige revisión de permisos para producción; se pueden activar después sin
 > tocar el código.

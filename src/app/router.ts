@@ -14,14 +14,17 @@ function normalize(path: string): string {
 
 /**
  * Guardas de navegación en un solo lugar y sin efectos: sin sesión todo va a /login, con sesión las
- * pantallas de acceso redirigen a /app, y el callback de OAuth siempre pasa.
+ * pantallas de acceso redirigen a /app, y el callback de OAuth siempre pasa. En modo dispositivo
+ * (`deviceMode`, sin Supabase) no hay sesión ni pantallas de acceso: todo cae en /app salvo las
+ * páginas legales.
  */
-export function routeFor(path: string, signedIn: boolean): Route {
+export function routeFor(path: string, signedIn: boolean, deviceMode = false): Route {
   const clean = normalize(path);
-  if (clean === "/auth/callback") return { page: "callback" };
   // Páginas legales: públicas siempre, con o sin sesión (§ 5 DDG / Art. 13 DSGVO).
   if (clean === "/impressum") return { page: "impressum" };
   if (clean === "/datenschutz") return { page: "datenschutz" };
+  if (deviceMode) return clean === "/app" ? { page: "app" } : { page: "app", redirect: "/app" };
+  if (clean === "/auth/callback") return { page: "callback" };
   if (clean === "/login") return signedIn ? { page: "app", redirect: "/app" } : { page: "login" };
   if (clean === "/signup") return signedIn ? { page: "app", redirect: "/app" } : { page: "signup" };
   if (clean === "/app") return signedIn ? { page: "app" } : { page: "login", redirect: "/login" };

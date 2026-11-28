@@ -50,12 +50,13 @@ const prefersDark = (): boolean =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
 
 interface WorkspaceProps {
-  user: AuthUser;
-  onSignOut: () => void;
+  /** Sin cuenta (modo dispositivo) no hay usuario ni cierre de sesión que mostrar. */
+  user?: AuthUser;
+  onSignOut?: () => void;
 }
 
 export function Workspace({ user, onSignOut }: WorkspaceProps) {
-  const store = useMemo(() => createLocalStore({ dark: prefersDark(), scope: user.id }), [user.id]);
+  const store = useMemo(() => createLocalStore({ dark: prefersDark(), scope: user?.id }), [user?.id]);
   const [data, setData] = useState<AppData>(() => store.load());
   const [anchor, setAnchor] = useState<Iso>(() => dayKey());
   const [overlay, setOverlay] = useState<Overlay>(null);

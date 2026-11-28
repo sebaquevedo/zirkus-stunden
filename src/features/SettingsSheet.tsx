@@ -9,8 +9,9 @@ import { Picker } from "../ui/Sheet";
 
 interface SettingsSheetProps {
   org: Org;
-  user: { email: string; name?: string };
-  onSignOut: () => void;
+  /** Sin cuenta (modo dispositivo) el bloque de cuenta no se muestra. */
+  user?: { email: string; name?: string };
+  onSignOut?: () => void;
   anchor: Iso;
   monthHours: number;
   yearHours: number;
@@ -132,14 +133,18 @@ export function SettingsSheet({
         </button>
       </div>
 
-      <div className="cfg-account">
-        <span className="cfg-account-label">{t.settingsAccount}</span>
-        <b>{user.name ?? user.email}</b>
-        <small>{user.email}</small>
-        <button type="button" className="cfg-signout" onClick={onSignOut}>
-          {t.auth.signOut}
-        </button>
-      </div>
+      {user ? (
+        <div className="cfg-account">
+          <span className="cfg-account-label">{t.settingsAccount}</span>
+          <b>{user.name ?? user.email}</b>
+          <small>{user.email}</small>
+          {onSignOut ? (
+            <button type="button" className="cfg-signout" onClick={onSignOut}>
+              {t.auth.signOut}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </Picker>
   );
 }

@@ -8,7 +8,8 @@ interface AccountMenuProps {
   open: boolean;
   onToggle: () => void;
   onOpenSettings: () => void;
-  onSignOut: () => void;
+  /** Sin cuenta (modo dispositivo) el menú no ofrece cerrar sesión. */
+  onSignOut?: () => void;
 }
 
 const PROVIDER_LABEL: Record<string, string> = {
@@ -85,17 +86,19 @@ export function AccountMenu({ user, open, onToggle, onOpenSettings, onSignOut }:
           </a>
         </nav>
 
-        <button
-          className="menu-out"
-          type="button"
-          role="menuitem"
-          onClick={() => {
-            onSignOut();
-            navigate("/login");
-          }}
-        >
-          Cerrar sesión
-        </button>
+        {onSignOut ? (
+          <button
+            className="menu-out"
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onSignOut();
+              navigate("/login");
+            }}
+          >
+            Cerrar sesión
+          </button>
+        ) : null}
       </div>
     </div>
   );

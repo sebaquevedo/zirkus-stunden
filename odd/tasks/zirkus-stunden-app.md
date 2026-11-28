@@ -16,6 +16,10 @@ Stack nuevo, sin código previo: SPA/PWA en Vite + React + TypeScript, datos loc
 **S4** — Repositorio git dentro del proyecto, con rama de trabajo y commits por unidad.
 > "Inicializar git en SportJugend/"
 
+**S6** — Excel de salida: la app genera el archivo `.xlsx` **idéntico** a `Abrechnung ÜL-Geld 2026.xlsx` (hoja `Tabelle1`: filas = día del mes 1–31, columnas = `Jan. … Dez.` + `Bemerkung`, fila `Ges.` al final, avisos y pie del club), descargable, con las horas registradas en la app por mes; los meses sin datos quedan vacíos. Decidido por el usuario (2026-11-28): salida = «Archivo .xlsx descargable, idéntico al original»; contenido = «Horas registradas en la app, por mes».
+
+**S7** — Uso en el teléfono: la app se abre directo en el teléfono, sin login, sin Supabase y sin conexiones extra; los datos viven en el propio dispositivo.
+
 **S5** — Comportamiento heredado del artboard (todos los comentarios aplicados): mes/semana/día con un selector; flechas de período; horas y tarifa destacadas; "hoy" real; engranaje; idioma es-CL/de/en con banderas; encargado + teléfono con WhatsApp; hoja del día con chips y "No puedo asistir" (profesores disponibles con horario y teléfono, sin distancia, mensaje corto de WhatsApp que pide confirmación); reemplazos con estados **Pendiente**/**Confirmado** (`requested` → `taken`), aceptación solo del profesor, cancelación solo mientras está pendiente; historial con badge de una línea y colores de estado; la asociación no se repite en el historial.
 
 ## Tasks
@@ -31,6 +35,9 @@ Stack nuevo, sin código previo: SPA/PWA en Vite + React + TypeScript, datos loc
 | T7 | S1 S5 | Hoja del día: horas, "No puedo asistir", profesores y preview de WhatsApp | `feat(day-sheet): hours and cover request` |
 | T8 | S1 S5 | Hoja de reemplazos con estados y vista del profesor | `feat(replacements): requests and teacher view` |
 | T9 | S1 S2 S5 | Ajustes, historial, verificación en navegador | `feat(settings): org settings and history` |
+| T10 | S5 | Avatar de cuenta y menú según `08-cuenta.html`: botón en la barra, orden de imagen `avatar_url` → `picture` → iniciales → icono, menú con identidad + Cerrar sesión (hoja en móvil, popover en ≥720) | `feat(account): avatar in the org bar and account menu per artboard 08` |
+| T11 | S7 | Modo dispositivo: sin Supabase la app abre directo (sin login), servidores `dev`/`preview` en la red local para el teléfono | `feat(app): open directly without auth and serve on the local network` |
+| T12 | S6 | Salida `.xlsx`: escritor zip sin dependencias, plantilla de `Tabelle1` copiada del original, horas por día y mes, `Bemerkung` y `Ges.`, descarga desde la app | `feat(output): generate the identical monthly excel sheet` |
 
 ## Log
 
@@ -61,4 +68,15 @@ Verificado con ego-browser: 390 (paridad con el artboard), 360, 834, 1024 y 1280
 
 **L9** — Ajustes de la vista Mes (pedido: "pero en su alto y no en su ancho, los botones de dia semana y mes deben quedar arriba del calendario en versiones mas grandes igual que en mobile, traduce el mensaje de desarrollado con amor por devconcept.cl en los idiomas disponibles solo no traduces el enlace"). (1) Las cajas del día crecen **en alto** (filas `1fr` con piso 64/76/54 px) y el ancho deja de estirarse sin límite: el `app` tope 1440 px centrado, así a 1920 la celda queda 122×97 en vez de 190×101. (2) El selector Día·Semana·Mes pasó a la columna del calendario, **justo encima de la grilla** (`.period-views`, máx 420 px), igual que en móvil; la columna lateral queda con cifras e historial. (3) La firma se traduce con `credit` en `Messages`: «Desarrollado con ♥ amor por» / «Mit ♥ Liebe entwickelt von» / «Developed with ♥ love by», siempre con el enlace `DevConcept.cl` sin traducir (app y landing).
 
-**T10** — Specs S5 · Avatar de cuenta y menú según `08-cuenta.html`: botón en la barra, orden de imagen `avatar_url` → `picture` → iniciales → icono, menú con identidad + Cerrar sesión (hoja en móvil, popover en ≥720). Commit: `feat(account): avatar and account menu`.
+**L10** — T10 cerrada: avatar y menú en `ead8cbe` (`feat(account): avatar in the org bar and account menu per artboard 08`, 5 archivos, 315 líneas), con el plomo de sesión (`avatarUrl`/`provider`) en los dos adaptadores de auth; verificado por DOM a 1280 y 390, 47 tests verdes, `tsc` limpio, `vite build` OK.
+
+**L11** — Excel de salida (pedido literal):
+> "te pasare un archivo que es donde los resultados de esta aplicacion deben aterrizar a final de mes para ser enviados, es el formato original de excel, es el excel que esta en este directorio D:\documentos\trabajo\sportjugend, y deberiamos hacer una hoja identica, aun no llenada por mes."
+
+Relevado del original `Abrechnung ÜL-Geld 2026.xlsx`: A4 vertical, hoja `Tabelle1` con meses `Jan.…Dez.` en B1:M1, `Bemerkung` en N1, días 1–31 en A2:A32, horas por día/mes en B2:M32, `Ges.` en A34 con totales por mes, fila 35 de importe vacía, avisos en A36/A38/A39 y pie del club en A41/A42; filas de 12,75 pt, Verdana 11 en cabeceras, Arial 10 en el resto, borde fino con marco medio. `Tabelle2` y `Tabelle3` del original están completamente vacías (no son la hoja). Decisión del usuario: archivo descargable idéntico + horas registradas por mes, meses sin datos vacíos.
+
+**L12** — Uso en el teléfono (pedido literal):
+> "y simplifiquemos, quiero poder correr la app en mi telefono sin mas conexiones complejas, ni login ni suabase ni nada de eso"
+
+Alcance: sin variables de Supabase la app entra directa al espacio de trabajo con un usuario local estable (los datos siguen en el `localStorage` del dispositivo) y los servidores `dev`/`preview` escuchan en la red local para abrirla desde el teléfono. La capa Supabase queda en el repo, inactiva sin entorno.
+

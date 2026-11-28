@@ -10,8 +10,8 @@ interface OrgBarProps {
   org: Org;
   lang: Lang;
   theme: Theme;
-  user: AuthUser;
-  onSignOut: () => void;
+  user?: AuthUser;
+  onSignOut?: () => void;
   pendingCovers: number;
   orgsOpen: boolean;
   onOpenOrgs: () => void;
@@ -85,16 +85,18 @@ export function OrgBar({
           </span>
         ) : null}
       </button>
-      <AccountMenu
-        user={user}
-        open={menuOpen}
-        onToggle={onToggleMenu}
-        onOpenSettings={() => {
-          onToggleMenu();
-          onOpenSettings();
-        }}
-        onSignOut={onSignOut}
-      />
+      {user ? (
+        <AccountMenu
+          user={user}
+          open={menuOpen}
+          onToggle={onToggleMenu}
+          onOpenSettings={() => {
+            onToggleMenu();
+            onOpenSettings();
+          }}
+          onSignOut={onSignOut}
+        />
+      ) : null}
       <button
         className="ico"
         id="theme-btn"

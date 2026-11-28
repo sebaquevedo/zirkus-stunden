@@ -33,4 +33,18 @@ describe("guardas de ruta", () => {
     expect(routeFor("/app?x=1", true)).toEqual({ page: "app" });
     expect(routeFor("/auth/callback#code=1", false)).toEqual({ page: "callback" });
   });
+
+  it("en modo dispositivo no hay pantallas de acceso: todo va a la app", () => {
+    expect(routeFor("/", false, true)).toEqual({ page: "app", redirect: "/app" });
+    expect(routeFor("/app", false, true)).toEqual({ page: "app" });
+    expect(routeFor("/login", false, true)).toEqual({ page: "app", redirect: "/app" });
+    expect(routeFor("/signup", false, true)).toEqual({ page: "app", redirect: "/app" });
+    expect(routeFor("/auth/callback", false, true)).toEqual({ page: "app", redirect: "/app" });
+    expect(routeFor("/desconocida", false, true)).toEqual({ page: "app", redirect: "/app" });
+  });
+
+  it("en modo dispositivo las páginas legales siguen siendo públicas", () => {
+    expect(routeFor("/impressum", false, true)).toEqual({ page: "impressum" });
+    expect(routeFor("/Datenschutz/", false, true)).toEqual({ page: "datenschutz" });
+  });
 });

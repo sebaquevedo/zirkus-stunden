@@ -15,6 +15,10 @@ export default function App() {
   const auth = useMemo(() => createAuth(), []);
   const { session, ready, signIn, signUp, magic, oauth, forgot, signOut } = useAuth(auth);
 
+  // Modo dispositivo: sin Supabase configurado no hay cuentas ni login; la app abre directo y los
+  // datos viven en este navegador. Con Supabase el flujo de acceso sigue igual.
+  const deviceMode = auth.kind === "local";
+
   const [lang] = useState<Lang>(readLanguage);
   const t = messages(lang);
   const [path, setPath] = useState(() => window.location.pathname);
@@ -28,7 +32,7 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  const route = routeFor(path, Boolean(session));
+  const route = routeFor(path, Boolean(session), deviceMode);
 
   useEffect(() => {
     if (route.redirect) navigate(route.redirect);
@@ -53,7 +57,7 @@ export default function App() {
 
   const resolveSession = useCallback(() => auth.session(), [auth]);
 
-  if (!ready) {
+  if (!ready && !deviceMode) {
     return (
       <div className="auth auth-callback">
         <div className="auth-card">
@@ -67,7 +71,7 @@ export default function App() {
     return <LegalPage kind={route.page} />;
   }
 
-  if (route.page === "callback") {
+  if (!deviceMode && route.page === "callback") {
     return (
       <CallbackPage
         t={t}
@@ -80,7 +84,7 @@ export default function App() {
     );
   }
 
-  if (route.page === "login" || route.page === "signup") {
+  if (!deviceMode && (route.page === "login" || route.page === "signup")) {
     return (
       <AuthPage
         mode={route.page}
@@ -106,6 +110,10 @@ export default function App() {
         }}
       />
     );
+  }
+
+  if (deviceMode) {
+    return <Workspace />;
   }
 
   if (!session) {
