@@ -206,6 +206,19 @@ html[data-theme="dark"] .flag {
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* Mes al que corresponde el dinero, pegado al label «A recibir». */
+.stat.receive .label i {
+  font-style: normal;
+  color: var(--ink);
+}
+
+.stat.receive .label i::before {
+  content: "·";
+  margin: 0 4px 0 3px;
+  color: var(--ink-soft);
 }
 
 .stat.hours .label {

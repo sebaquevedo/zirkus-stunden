@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { totalsFor } from "../domain/entries";
 import { activeOrg, createDefaultData } from "../store/model";
-import { periodSub, periodTitle } from "./periodText";
+import { periodSub, periodTitle, receiveMonth } from "./periodText";
 
 const data = createDefaultData();
 const org = activeOrg(data);
@@ -37,5 +37,23 @@ describe("subtítulo del período", () => {
     expect(periodSub("day", "2026-10-16", totalsFor(days, "day", "2026-10-16"), org, "es")).toBe(
       "30. Grundschule · Jule",
     );
+  });
+});
+
+describe("mes del dinero a recibir", () => {
+  it("en mes y en día es el mes del ancla", () => {
+    expect(receiveMonth("month", "2026-11-12", "es")).toBe("nov");
+    expect(receiveMonth("day", "2026-12-01", "en")).toBe("Dec");
+    expect(receiveMonth("day", "2026-12-01", "de")).toBe("Dez");
+  });
+
+  it("en semana es el mes con más días de la semana", () => {
+    // 9 – 15 de noviembre: toda en noviembre.
+    expect(receiveMonth("week", "2026-11-12", "es")).toBe("nov");
+    // 26 de octubre – 1 de noviembre: seis días de octubre, uno de noviembre.
+    expect(receiveMonth("week", "2026-11-01", "es")).toBe("oct");
+    expect(receiveMonth("week", "2026-10-30", "es")).toBe("oct");
+    // 30 de noviembre – 6 de diciembre: seis de diciembre, uno de noviembre.
+    expect(receiveMonth("week", "2026-12-03", "es")).toBe("dic");
   });
 });

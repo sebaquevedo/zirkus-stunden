@@ -36,7 +36,7 @@ import { OrgPicker, LanguagePicker } from "./features/Pickers";
 import { PeriodHead, Totals, ViewSwitch } from "./features/PeriodHeader";
 import { Recent } from "./features/Recent";
 import { SettingsSheet } from "./features/SettingsSheet";
-import { periodSub, periodTitle } from "./features/periodText";
+import { periodSub, periodTitle, receiveMonth } from "./features/periodText";
 
 type Overlay =
   | null
@@ -182,6 +182,7 @@ export function Workspace({ user, onSignOut }: WorkspaceProps) {
             t={t}
             hoursText={`${formatHours(totals.hours, LOCALES[data.lang])} h`}
             moneyText={money}
+            monthText={receiveMonth(data.view, anchor, data.lang)}
             rateText={rateText}
             onOpenSettings={() => open({ kind: "settings" })}
           />

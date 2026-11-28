@@ -24,6 +24,11 @@ Stack nuevo, sin código previo: SPA/PWA en Vite + React + TypeScript, datos loc
 
 **S9** — App instalable en el teléfono: la app se publica en un origen HTTPS (Cloudflare Pages, decidido por el usuario) con manifest, iconos y service worker, de modo que se instale en la pantalla de inicio y abra sin red, con los datos en el propio dispositivo. Incluye un icono de app diseñado en el canvas (direcciones a elección del usuario) y la guía de deploy.
 
+**S10** — Mes en «A recibir» (pedido literal):
+> "en el a recibir, indicale el mes tambien? dale un label del mes"
+
+La cifra de dinero del período lleva el mes al que corresponde ese monto, junto al label «A recibir»: en las vistas Día y Mes es el mes del día/mes visible, y en la vista Semana es el mes con más días de la semana visible (así una semana que cruza de mes no miente sobre a qué liquidación pertenece).
+
 **S5** — Comportamiento heredado del artboard (todos los comentarios aplicados): mes/semana/día con un selector; flechas de período; horas y tarifa destacadas; "hoy" real; engranaje; idioma es-CL/de/en con banderas; encargado + teléfono con WhatsApp; hoja del día con chips y "No puedo asistir" (profesores disponibles con horario y teléfono, sin distancia, mensaje corto de WhatsApp que pide confirmación); reemplazos con estados **Pendiente**/**Confirmado** (`requested` → `taken`), aceptación solo del profesor, cancelación solo mientras está pendiente; historial con badge de una línea y colores de estado; la asociación no se repite en el historial.
 
 ## Tasks
@@ -45,6 +50,7 @@ Stack nuevo, sin código previo: SPA/PWA en Vite + React + TypeScript, datos loc
 | T14 | S9 | Icono de app (artboard `10-icono.html`) + manifest, iconos, service worker y guía de deploy en Cloudflare Pages | `feat(pwa): installable app icon and offline shell` |
 | T12 | S6 | Salida `.xlsx`: escritor zip sin dependencias, plantilla de `Tabelle1` copiada del original, horas por día y mes, `Bemerkung` y `Ges.`, descarga desde la app | `feat(output): generate the identical monthly excel sheet` |
 | T15 | S9 | Publicación real en Cloudflare Pages: login, proyecto Pages, deploy de `dist/` y verificación en vivo (HTTPS, service worker, `/app`, offline) | `docs(deploy): publish to Cloudflare Pages` |
+| T16 | S10 | Mes junto a «A recibir»: función pura del mes del período, label en `Totals` y estilos | `feat(period): month label on the money to receive` |
 
 ## Log
 
@@ -119,3 +125,5 @@ Rechazadas las tres direcciones del artboard 10 por demasiado sobrias. La vuelta
 
 **L23** — T15 cerrada: publicado en **Cloudflare Pages** (https://zirkus-stunden.pages.dev, proyecto `zirkus-stunden`, rama de producción `main`, deploy `056f1005`). Lo que hizo falta y no estaba en la guía: (1) `npx wrangler` aborta sin `--yes` en esta máquina; (2) `wrangler@4` ya no crea proyectos Pages — su `pages project create` «delega a Workers», instala `wrangler` + `@cloudflare/vite-plugin` como devDependencies y reescribe `package.json`, `vite.config.ts`, `.gitignore` y `wrangler.jsonc` (revertido con `git checkout` y `rm wrangler.jsonc`, sin cambios en el repo); (3) el proyecto se creó con `wrangler@3.112.0 pages project create zirkus-stunden --production-branch main` y se publicó con `wrangler@3.112.0 pages deploy dist --project-name zirkus-stunden --branch main --commit-dirty=true`. Verificado: `GET /` y `/app` → 200 `text/html` con `<title>Zirkus-Stunden</title>` (`_redirects` sirve `index.html` en la ruta profunda), `manifest.webmanifest` → 200 `application/manifest+json`, `sw.js` → 200 `application/javascript`, `icon-512.png` → 200 `image/png`; en el navegador sobre HTTPS: contexto seguro, service worker `activated` con scope raíz, caché `zirkus-stunden-b67baa0e` con 7 entradas, 42 celdas del mes y barra «SportJugend e.V.»; con la red emulada offline (CDP) y recargando `/app`, la app vuelve a cargar desde la caché con las 42 celdas. 85 tests verdes, `tsc` limpio, build OK. La guía quedó reescrita con los comandos que efectivamente funcionan y con la advertencia sobre `wrangler@4`.
 
+
+**L24** — T16 cerrada: `receiveMonth(view, anchor, lang)` en `src/features/periodText.ts` (6 tests en `periodText.test.ts`, RED observado antes de implementar) devuelve el mes corto del ancla en Día y en Mes, y en Semana el mes con más días del rango contando desde el lunes (empate → el mes que cierra, aunque 7 días nunca empatan); `Totals` lo recibe como `monthText` y lo pinta como `<i>` dentro del label de «A recibir», separado por un `·` de `::before` y con `white-space: nowrap`, así el label nunca se parte. Verificado en el navegador sobre `127.0.0.1:5173`: a 390×844 y 1280×800 el label queda en una línea (13 px), `stats` sin desborde (`scrollWidth - clientWidth = 0`) y página sin overflow; en Semana, la semana 26 oct – 1 nov muestra `A recibir · OCT` (seis días de octubre) y 2 nov – 8 nov muestra `A recibir · NOV`; en es/de/en sale `A recibir · nov` (91 px), `Zu erhalten · Nov` (111 px) y `To receive · Nov` (99 px), todas en una línea. 87 tests verdes, `tsc` limpio.

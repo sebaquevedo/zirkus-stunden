@@ -32,19 +32,22 @@ interface TotalsProps {
   t: Messages;
   hoursText: string;
   moneyText: string;
+  monthText: string;
   rateText: string;
   onOpenSettings: () => void;
 }
 
-export function Totals({ t, hoursText, moneyText, rateText, onOpenSettings }: TotalsProps) {
+export function Totals({ t, hoursText, moneyText, monthText, rateText, onOpenSettings }: TotalsProps) {
   return (
     <div className="stats">
       <div className="stat hours">
         <span className="label">{t.hours}</span>
         <b>{hoursText}</b>
       </div>
-      <div className="stat">
-        <span className="label">{t.toReceive}</span>
+      <div className="stat receive">
+        <span className="label">
+          {t.toReceive} <i>{monthText}</i>
+        </span>
         <b>{moneyText}</b>
       </div>
       <button className="rate" type="button" onClick={onOpenSettings}>
