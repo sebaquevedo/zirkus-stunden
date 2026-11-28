@@ -143,5 +143,9 @@ export const en: Messages = {
   outputHint:
     "The club file as it is: days of the month, hours, Bemerkung and the Ges. total. Months without hours stay empty.",
   outputDownload: "Download Excel",
+  outputSend: "Send to the Geschäftsstelle",
+  outputShared: "Excel with the logged hours was shared.",
+  outputMailed: "Excel downloaded and the mail is ready to send.",
+  outputCancelled: "Nothing was shared.",
   outputReady: (name) => "Ready: " + name,
 };

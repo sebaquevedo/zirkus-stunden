@@ -141,7 +141,7 @@ export function SettingsSheet({
         </button>
       </div>
 
-      <OutputSection days={days} year={year} t={t} />
+      <OutputSection days={days} year={year} rate={org.rate} t={t} />
 
       {user ? (
         <div className="cfg-account">

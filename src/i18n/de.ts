@@ -143,5 +143,9 @@ export const de: Messages = {
   outputHint:
     "Die Vereinsdatei wie sie ist: Monatstage, Stunden, Bemerkung und die Summe Ges. Monate ohne Stunden bleiben leer.",
   outputDownload: "Excel herunterladen",
+  outputSend: "An die Geschäftsstelle senden",
+  outputShared: "Excel mit den eingetragenen Stunden geteilt.",
+  outputMailed: "Excel heruntergeladen, die Mail ist vorbereitet.",
+  outputCancelled: "Es wurde nichts weitergegeben.",
   outputReady: (name) => "Fertig: " + name,
 };

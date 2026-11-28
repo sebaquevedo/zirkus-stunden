@@ -136,6 +136,10 @@ export interface Messages {
   outputTitle: string;
   outputHint: string;
   outputDownload: string;
+  outputSend: string;
+  outputShared: string;
+  outputMailed: string;
+  outputCancelled: string;
   outputReady: (name: string) => string;
 }
 

@@ -143,5 +143,9 @@ export const es: Messages = {
   outputHint:
     "El archivo del Verein tal cual: días del mes, horas, Bemerkung y el total Ges. Los meses sin horas van vacíos.",
   outputDownload: "Descargar Excel",
+  outputSend: "Enviar a la Geschäftsstelle",
+  outputShared: "Excel con las horas cargadas compartido.",
+  outputMailed: "Excel descargado y el correo listo para enviar.",
+  outputCancelled: "No se compartió nada.",
   outputReady: (name) => "Listo: " + name,
 };

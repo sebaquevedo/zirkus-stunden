@@ -1678,7 +1678,14 @@ html[data-theme="dark"] .repl-actions .drop {
   color: var(--ink-soft);
 }
 
+.cfg-output-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .cfg-output button {
+  flex: 1 1 auto;
   min-height: 46px;
   border-radius: 12px;
   border: 1px solid var(--accent);
@@ -1688,8 +1695,18 @@ html[data-theme="dark"] .repl-actions .drop {
   font-weight: 700;
 }
 
+/* Enviar es la acción nueva: contorno, para no cargar el botón de descarga que ya existía. */
+.cfg-output button.cfg-output-send {
+  background: transparent;
+  color: var(--accent);
+}
+
 html[data-theme="dark"] .cfg-output button {
   color: #1c1206;
+}
+
+html[data-theme="dark"] .cfg-output button.cfg-output-send {
+  color: var(--accent);
 }
 
 .cfg-output-ready {
