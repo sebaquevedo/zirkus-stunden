@@ -70,6 +70,12 @@ export interface Messages {
   noHours: string;
   clear: string;
   chipsLabel: string;
+  customHoursLabel: string;
+  customHoursHint: string;
+  customHoursEmpty: string;
+  customHoursNotNumber: string;
+  customHoursOutOfRange: string;
+  customHoursStep: string;
   classOne: string;
   classMany: string;
   deadline: (day: number, month: string) => string;

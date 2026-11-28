@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Iso } from "../domain/date";
 import { canClear, type DayEntry } from "../domain/entries";
 import { formatHours } from "../domain/money";
@@ -8,6 +8,7 @@ import { LOCALES, dayLong, dayLongRaw } from "../i18n";
 import { CalendarXIcon, WhatsAppIcon } from "../ui/icons";
 import { Sheet } from "../ui/Sheet";
 import { HOUR_OPTIONS } from "./Calendar";
+import { parseHoursDraft, type HoursDraftError } from "./hoursDraft";
 
 interface DaySheetProps {
   day: Iso;
@@ -22,9 +23,57 @@ interface DaySheetProps {
   onClose: () => void;
 }
 
+const ERROR_TEXT: Record<
+  HoursDraftError,
+  "customHoursEmpty" | "customHoursNotNumber" | "customHoursOutOfRange" | "customHoursStep"
+> = {
+  empty: "customHoursEmpty",
+  "not-a-number": "customHoursNotNumber",
+  "out-of-range": "customHoursOutOfRange",
+  "not-half-step": "customHoursStep",
+};
+
 export function DaySheet({ day, entry, teachers, org, lang, t, onHours, onRequest, onRemove, onClose }: DaySheetProps) {
   const [absentOpen, setAbsentOpen] = useState(Boolean(entry?.absence));
   const [pickedId, setPickedId] = useState<string | null>(entry?.absence?.teacherId ?? null);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [error, setError] = useState<HoursDraftError | null>(null);
+  const customChipRef = useRef<HTMLButtonElement>(null);
+  const customFieldRef = useRef<HTMLInputElement>(null);
+
+  // The same chip carries the custom amount when it is not a preset, like a pressed preset.
+  const hours = entry?.hours ?? 0;
+  const customHours = hours > 0 && !HOUR_OPTIONS.includes(hours) ? hours : null;
+
+  useEffect(() => {
+    if (!customOpen) return;
+    customFieldRef.current?.focus();
+    customFieldRef.current?.select();
+  }, [customOpen]);
+
+  const closeCustom = (refocus: boolean) => {
+    setCustomOpen(false);
+    setDraft("");
+    setError(null);
+    if (refocus) customChipRef.current?.focus();
+  };
+
+  const openCustom = () => {
+    setDraft(customHours === null ? "" : formatHours(customHours, LOCALES[lang]));
+    setError(null);
+    setCustomOpen(true);
+  };
+
+  const saveCustom = () => {
+    const parsed = parseHoursDraft(draft);
+    if ("error" in parsed) {
+      setError(parsed.error);
+      return;
+    }
+    onHours(day, parsed.hours);
+    closeCustom(true);
+  };
 
   const picked = teachers.find((teacher) => teacher.id === pickedId) ?? null;
   const current = entry?.absence ? teachers.find((teacher) => teacher.id === entry.absence!.teacherId) : undefined;
@@ -41,11 +90,71 @@ export function DaySheet({ day, entry, teachers, org, lang, t, onHours, onReques
             type="button"
             className="chip"
             aria-pressed={entry?.hours === value}
-            onClick={() => onHours(day, value)}
+            onClick={() => {
+              onHours(day, value);
+              closeCustom(false);
+            }}
           >
             {formatHours(value, LOCALES[lang])} h
           </button>
         ))}
+        <button
+          ref={customChipRef}
+          type="button"
+          className="chip custom"
+          aria-expanded={customOpen}
+          aria-pressed={customHours !== null}
+          aria-controls="hours-custom"
+          aria-label={customHours === null ? t.customHoursLabel : undefined}
+          onClick={() => (customOpen ? closeCustom(true) : openCustom())}
+        >
+          {customHours === null ? "+" : `${formatHours(customHours, LOCALES[lang])} h`}
+        </button>
+        {customOpen ? (
+          <div className={error ? "hours-custom is-invalid" : "hours-custom"} id="hours-custom">
+            <label className="visually-hidden" htmlFor="hours-custom-input">
+              {t.customHoursLabel}
+            </label>
+            <div className="hours-custom-field">
+              <input
+                ref={customFieldRef}
+                id="hours-custom-input"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder={formatHours(2.5, LOCALES[lang])}
+                value={draft}
+                aria-invalid={error ? true : undefined}
+                aria-describedby="hours-custom-hint"
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                  setError(null);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    saveCustom();
+                  }
+                  if (event.key === "Escape") {
+                    // Only the group closes here; the sheet keeps its own Escape.
+                    event.preventDefault();
+                    event.stopPropagation();
+                    closeCustom(true);
+                  }
+                }}
+              />
+              <span className="hours-custom-unit" aria-hidden="true">
+                h
+              </span>
+            </div>
+            <button type="button" className="hours-custom-save" onClick={saveCustom}>
+              {t.save}
+            </button>
+            <p className="hours-custom-hint" id="hours-custom-hint" role={error ? "alert" : undefined}>
+              {error ? t[ERROR_TEXT[error]] : t.customHoursHint}
+            </p>
+          </div>
+        ) : null}
         {canClear(entry) ? (
           <button type="button" className="chip wide" onClick={() => onHours(day, 0)}>
             {t.clear}

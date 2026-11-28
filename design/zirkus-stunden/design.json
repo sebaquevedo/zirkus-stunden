@@ -57,6 +57,13 @@
       "tradeoff": "Identidad visible y salida siempre a un toque; a cambio ocupa un icono más en la barra y el menú duplica el acceso a Ajustes.",
       "width": 1440,
       "height": 1080
+    },
+    {
+      "file": "09-horas-custom.html",
+      "title": "Horas a medida",
+      "tradeoff": "Las cantidades fijas (1 / 1,5 / 2 / 3 h) siguen a un toque y la cantidad libre es un chip más de la misma fila que abre un campo numérico con confirmación: registrar sigue costando dos toques en lo habitual, y sólo lo raro pide teclado. A cambio, la fila del diálogo gana un control y un estado abierto que ocupa el ancho entero.",
+      "width": 1440,
+      "height": 1080
     }
   ],
   "feature": "odd/tasks/zirkus-stunden-app.md"

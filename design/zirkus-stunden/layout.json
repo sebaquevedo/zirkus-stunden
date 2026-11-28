@@ -1,0 +1,41 @@
+{
+  "arrangement": "row",
+  "positions": {
+    "01-semana-toque.html": {
+      "x": 0,
+      "y": 0
+    },
+    "02-mes-abrechnung.html": {
+      "x": 470,
+      "y": 0
+    },
+    "03-hoy-proxima.html": {
+      "x": 940,
+      "y": 0
+    },
+    "04-hoja-excel.html": {
+      "x": 1410,
+      "y": 0
+    },
+    "05-responsivo.html": {
+      "x": 1880,
+      "y": 0
+    },
+    "06-acceso.html": {
+      "x": 3400,
+      "y": 0
+    },
+    "07-landing.html": {
+      "x": 4920,
+      "y": 0
+    },
+    "08-cuenta.html": {
+      "x": 6440,
+      "y": 0
+    },
+    "09-horas-custom.html": {
+      "x": 7960,
+      "y": 0
+    }
+  }
+}

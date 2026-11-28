@@ -935,6 +935,139 @@ html[data-theme="dark"] .chip.wide {
   background: rgba(255, 180, 171, 0.1);
 }
 
+/* ---------- custom hours: one more option in the same row ---------- */
+
+/* Same box as a preset (62 × 52) so the row stays a single row; reads as a gap, not a value. */
+.chip.custom {
+  font-size: 18px;
+  line-height: 1;
+  color: var(--accent);
+  background: transparent;
+  border: 1px dashed var(--accent-line);
+}
+
+/* With a stored custom amount it behaves like a pressed preset. */
+.chip.custom[aria-pressed="true"] {
+  font-size: 15px;
+  color: #fff;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+html[data-theme="dark"] .chip.custom[aria-pressed="true"] {
+  color: #0f1312;
+}
+
+/* While typing the chip says "open", not "chosen". */
+.chip.custom[aria-expanded="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+
+/* Own line inside the same chip row, before the delete chip. */
+.hours-custom {
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  /* 12 and not 8: the focus ring (3 + 2 px) needs the room. */
+  column-gap: 12px;
+  row-gap: 6px;
+}
+
+.hours-custom-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.hours-custom-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hours-custom-field input::placeholder {
+  color: var(--ink-soft);
+  font-weight: 600;
+  opacity: 1;
+}
+
+/* The ring belongs to the field container, so the control reads as one 52 px box. */
+.hours-custom-field:focus-within {
+  border-color: var(--ink);
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] .hours-custom-field:focus-within {
+  outline-color: #7cc4ff;
+}
+
+.hours-custom-field input:focus-visible {
+  outline: none;
+}
+
+.hours-custom-unit {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.hours-custom-save {
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .hours-custom-save {
+  color: #1c1206;
+}
+
+/* Always visible helper; with an error it becomes the message. */
+.hours-custom-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* Danger pair, same values .chip.wide already writes by hand (no token covers them yet). */
+.hours-custom.is-invalid .hours-custom-field {
+  border-color: #f0c9c4;
+}
+
+.hours-custom.is-invalid .hours-custom-hint {
+  color: #a3271f;
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .hours-custom.is-invalid .hours-custom-field {
+  border-color: rgba(255, 180, 171, 0.32);
+}
+
+html[data-theme="dark"] .hours-custom.is-invalid .hours-custom-hint {
+  color: #ffb4ab;
+}
+
 .divider {
   height: 1px;
   background: var(--line);

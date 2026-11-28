@@ -495,6 +495,18 @@
       "status": "resolved",
       "sentAt": "2026-11-12T18:32:42.464Z",
       "resolvedAt": "2026-11-12T18:33:31.134Z"
+    },
+    {
+      "id": "up80xmpf",
+      "file": "09-horas-custom.html",
+      "selector": "#desktopFrames > figure:nth-of-type(2) > div > div",
+      "excerpt": "× Jueves, 12 de noviembre SportJugend e.V. · 30. Grundschule · Jule 1 h 1,5 h 2 h 3 h + Otra cantidad de horas h Guardar De 0,5 a 12 h, en pasos de 0,5. Sin clase / borrar No puedo asistir Pedir reemplazo por WhatsApp a un profesor disponible ▾",
+      "comment": "muestramelo en el disño oscuro del comienzo",
+      "createdAt": "2026-11-28T04:56:22.919Z",
+      "status": "resolved",
+      "sentAt": "2026-11-28T04:56:23.004Z",
+      "resolvedAt": "2026-11-28T05:02:37.954Z",
+      "resolution": "Agregué al comienzo del tablero el recorte 1:1 del diálogo con el grupo abierto en tema oscuro (sección 0, mismo constructor con ids únicos)."
     }
   ]
 }
