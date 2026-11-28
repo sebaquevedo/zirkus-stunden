@@ -127,6 +127,10 @@ export interface Messages {
   preparedHint: (message: string) => string;
   close: string;
   credit: string;
+  outputTitle: string;
+  outputHint: string;
+  outputDownload: string;
+  outputReady: (name: string) => string;
 }
 
 export type { Lang };

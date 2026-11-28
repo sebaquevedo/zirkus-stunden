@@ -289,6 +289,8 @@ export function Workspace({ user, onSignOut }: WorkspaceProps) {
         <SettingsSheet
           org={org}
           anchor={anchor}
+          days={days}
+          year={Number(anchor.slice(0, 4))}
           monthHours={monthHours}
           yearHours={hoursOf(days)}
           lang={data.lang}

@@ -1,11 +1,13 @@
 import { useState } from "react";
 import type { Iso } from "../domain/date";
+import type { DayMap } from "../domain/entries";
 import { formatEur, formatHours } from "../domain/money";
 import type { Org } from "../domain/types";
 import type { Messages } from "../i18n/types";
 import { LOCALES, monthLong } from "../i18n";
 import { WhatsAppIcon } from "../ui/icons";
 import { Picker } from "../ui/Sheet";
+import { OutputSection } from "./output/OutputSection";
 
 interface SettingsSheetProps {
   org: Org;
@@ -13,6 +15,10 @@ interface SettingsSheetProps {
   user?: { email: string; name?: string };
   onSignOut?: () => void;
   anchor: Iso;
+  /** Días cargados: son los que viajan al archivo de salida. */
+  days: DayMap;
+  /** Año que se exporta a Excel. */
+  year: number;
   monthHours: number;
   yearHours: number;
   lang: "es" | "de" | "en";
@@ -31,6 +37,8 @@ export function SettingsSheet({
   user,
   onSignOut,
   anchor,
+  days,
+  year,
   monthHours,
   yearHours,
   lang,
@@ -132,6 +140,8 @@ export function SettingsSheet({
           {t.save}
         </button>
       </div>
+
+      <OutputSection days={days} year={year} t={t} />
 
       {user ? (
         <div className="cfg-account">

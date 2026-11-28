@@ -1508,6 +1508,54 @@ html[data-theme="dark"] .repl-actions .drop {
   color: #fff;
 }
 
+/* Salida Excel: mismo vocabulario que los campos y el resumen de ajustes. */
+.cfg-output {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+}
+
+.cfg-output-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+.cfg-output-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.cfg-output button {
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .cfg-output button {
+  color: #1c1206;
+}
+
+.cfg-output-ready {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ok);
+}
+
+.cfg-output-ready:empty {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .day:active,
   .nav:active {

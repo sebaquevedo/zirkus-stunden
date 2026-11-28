@@ -133,4 +133,9 @@ export const en: Messages = {
   preparedHint: (message) => 'Would open WhatsApp with: "' + message + '"',
   credit: "Developed with ♥ love by",
   close: "Close",
+  outputTitle: "Output · Excel",
+  outputHint:
+    "The club file as it is: days of the month, hours, Bemerkung and the Ges. total. Months without hours stay empty.",
+  outputDownload: "Download Excel",
+  outputReady: (name) => "Ready: " + name,
 };
