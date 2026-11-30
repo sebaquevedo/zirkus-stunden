@@ -507,6 +507,66 @@
       "sentAt": "2026-11-28T04:56:23.004Z",
       "resolvedAt": "2026-11-28T05:02:37.954Z",
       "resolution": "Agregué al comienzo del tablero el recorte 1:1 del diálogo con el grupo abierto en tema oscuro (sección 0, mismo constructor con ids únicos)."
+    },
+    {
+      "id": "gxenihqx",
+      "file": "01-semana-toque.html",
+      "selector": "#config > div",
+      "excerpt": "CONFIGURACIÓN DE LA ASOCIACIÓN SportJugend e.V. 30. Grundschule · Jule ESCUELA O SEDE ENCARGADO TELÉFONO VALOR POR HORA QUE SE RECIBE € ENVIAR ANTES DEL DÍA Del mes siguiente. La regla es la misma todos los meses. Noviembre · 7,5 h × 15,00 € = 112,50 € Año 21 h = 315,00 € Cancelar Guardar",
+      "comment": "los dialogos parecen quedar muy abajo siempre tengo que estar scrolleando para alcanzarlos, podemos subirlos o que partan siempre desde el tope arriba?",
+      "createdAt": "2026-11-30T10:56:25.425Z",
+      "status": "resolved",
+      "sentAt": "2026-11-30T10:56:25.464Z",
+      "resolvedAt": "2026-11-30T11:01:47.205Z",
+      "resolution": "Hojas ancladas arriba: los cinco paneles (configuración, idioma, selector, reemplazos y horas) nacen en el tope del marco con esquinas redondeadas abajo y sin scroll interno."
+    },
+    {
+      "id": "j0nekpau",
+      "file": "01-semana-toque.html",
+      "selector": "#sheet",
+      "excerpt": "× Viernes, 20 de noviembre SportJugend e.V. · 30. Grundschule · Jule 1 h 1,5 h 2 h 3 h Sin clase / borrar No puedo asistir Pedir reemplazo por WhatsApp a un profesor disponible ▾",
+      "comment": "mismo aqui o que parta al centro o al tope arriba",
+      "createdAt": "2026-11-30T10:57:07.644Z",
+      "status": "resolved",
+      "sentAt": "2026-11-30T10:57:07.663Z",
+      "resolvedAt": "2026-11-30T11:02:30.572Z",
+      "resolution": "Ya cubierto por el cambio anterior: la hoja de horas nace en el tope (top 0, 301 px, sin scroll interno), consistente con el panel de configuración."
+    },
+    {
+      "id": "sr7v89no",
+      "file": "01-semana-toque.html",
+      "selector": "#teacherList > li:nth-of-type(2) > button",
+      "excerpt": "Jonas Weber 15:00–19:00 +49 176 3344 5566",
+      "comment": "Jonas es un contacto falso, deja solo a Franziska Krug que es un contacto real y dame un boton para añadir contacto",
+      "createdAt": "2026-11-30T10:58:11.152Z",
+      "status": "resolved",
+      "sentAt": "2026-11-30T10:58:11.169Z",
+      "resolvedAt": "2026-11-30T11:04:10.404Z",
+      "resolution": "Queda sólo Franziska Krug (se fueron Jonas y también Mira, que era el tercer contacto ficticio) y se sumó «+ Añadir contacto» con formulario inline de nombre, horario y teléfono; el historial que atribuía un reemplazo a Jonas ahora es de Franziska."
+    },
+    {
+      "id": "3m6d7jyc",
+      "file": "01-semana-toque.html",
+      "selector": "#teacherList > li:nth-of-type(1) > button",
+      "excerpt": "Franziska Krug 16:00–18:00 +49 176 2233 4455",
+      "comment": "el contacto real es +491571565596",
+      "createdAt": "2026-11-30T11:00:08.966Z",
+      "status": "resolved",
+      "sentAt": "2026-11-30T11:00:08.994Z",
+      "resolvedAt": "2026-11-30T11:04:43.865Z",
+      "resolution": "El teléfono de Franziska Krug pasa al real +491571565596 en los tres lugares donde estaba el ficticio: el contacto y los dos días con reemplazo (19 y 24 de noviembre)."
+    },
+    {
+      "id": "2pzbqd52",
+      "file": "01-semana-toque.html",
+      "selector": "body",
+      "excerpt": "SportJugend e.V. ▾ 1 Noviembre de 2026 3 clases · antes del 10 de dic. HORAS 7,5 h A RECIBIR 112,50 € 15,00 € / h Día Semana Mes LUN MAR MIÉ JUE VIE SÁB DOM 26 27 28 29 1,5 30 3 31 1 2 3 3 4 5 3 6 7 8 9 10 1,5 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 1 2 3 4 5 3 6 ÚLTIMOS REGISTRO",
+      "comment": "haz que el contenido use las medidas de altura dinamicas de css como   min-height: 100dvh",
+      "createdAt": "2026-11-30T11:01:46.497Z",
+      "status": "resolved",
+      "sentAt": "2026-11-30T11:01:46.511Z",
+      "resolvedAt": "2026-11-30T11:05:51.598Z",
+      "resolution": "El marco pasa a altura dinámica: `body` con `min-height: 100dvh` y `.app` con `height: min(100dvh, 844px)` y `width: min(390px, 100dvw)`, centrado. A 844 el canvas queda idéntico; a 700 la app mide 700 sin scroll de página; a 1000 no crece más que un teléfono grande."
     }
   ]
 }
