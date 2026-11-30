@@ -1,10 +1,12 @@
 import type { Iso } from "../../domain/date";
-import { totalsIn, type DayMap } from "../../domain/entries";
-import { formatEur, formatHours } from "../../domain/money";
+import type { DayMap } from "../../domain/entries";
 import { abrechnungFileName, buildAbrechnungWorkbook, saveFile } from "./workbook";
 
 /** Empfänger der Abrechnung: die Geschäftsstelle des Vereins. */
 export const SETTLEMENT_EMAIL = "geschaeftsstelle@sport-jugend-dresden.de";
+
+/** Anrede in der Mail: wer in der Geschäftsstelle die Abrechnung bekommt. */
+export const SETTLEMENT_CONTACT = "Ray";
 
 export const SHEET_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -18,8 +20,8 @@ export interface SettlementMailInput {
   year: number;
   /** Monat 1–12, der als Stand der Abrechnung genannt wird. */
   month: number;
-  hours: number;
-  rate: number;
+  /** Name unter dem Gruß; leer lässt den Gruß allein stehen. */
+  signature?: string;
 }
 
 function germanMonth(month: number): string {
@@ -28,31 +30,27 @@ function germanMonth(month: number): string {
   );
 }
 
-function germanHours(hours: number): string {
-  const value = formatHours(hours, "de-DE");
-  return hours === 1 ? `${value} Stunde` : `${value} Stunden`;
-}
-
 /**
- * Betreff und Text der Mail an die Geschäftsstelle, auf Deutsch mit deutschem
- * Dezimalkomma und Euro-Betrag: das Attachment ist die Abrechnung des Vereins.
+ * Betreff und Text der Mail an die Geschäftsstelle. Die Stunden selbst stehen nicht
+ * im Text: sie reisen als Abrechnung im Anhang mit, damit es keine zweite Wahrheit gibt.
  */
-export function settlementMail({ year, month, hours, rate }: SettlementMailInput): SettlementMail {
+export function settlementMail({ year, month, signature = "" }: SettlementMailInput): SettlementMail {
   const name = germanMonth(month);
-  const summed = rate > 0 ? `${germanHours(hours)}, das sind ${formatEur(hours * rate)}` : germanHours(hours);
+  const lines = [
+    `Hallo ${SETTLEMENT_CONTACT},`,
+    "",
+    `anbei findest du die vollständige Übersicht meiner Unterrichtsstunden für den Monat ${name}.`,
+    "",
+    "Für Fragen oder Rückmeldungen stehe ich gerne zur Verfügung.",
+    "",
+    "Mit freundlichen Grüßen",
+  ];
+  if (signature.trim()) lines.push(signature.trim());
 
   return {
     to: SETTLEMENT_EMAIL,
-    subject: `Abrechnung ÜL-Geld ${year} (Stand: ${name})`,
-    body: [
-      "Guten Tag,",
-      "",
-      `anbei die Abrechnung ÜL-Geld ${year} (Stand: ${name} ${year}).`,
-      `Hinterlegt sind ${summed}.`,
-      "",
-      "Viele Grüße",
-      "SportJugend e.V.",
-    ].join("\n"),
+    subject: `Unterrichtsstunden ${name} ${year}`,
+    body: lines.join("\n"),
   };
 }
 
@@ -74,10 +72,6 @@ export function latestMonth(days: DayMap, year: number, today: Iso): number {
   return latest || current;
 }
 
-function hoursIn(days: DayMap, year: number): number {
-  return totalsIn(days, { start: `${year}-01-01`, end: `${year}-12-31` }).hours;
-}
-
 /** `mailto:` con el destinatario, el asunto y el cuerpo ya redactados. */
 export function mailtoUrl(mail: SettlementMail): string {
   const query = `subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.body)}`;
@@ -97,8 +91,9 @@ export interface SharePayload {
 export interface DeliverInput {
   days: DayMap;
   year: number;
-  rate: number;
   today: Iso;
+  /** Name unter dem Gruß der Mail. */
+  signature?: string;
   share?: (payload: SharePayload) => Promise<ShareOutcome>;
   save?: (file: { name: string; bytes: Uint8Array }) => void;
   open?: (url: string) => void;
@@ -131,15 +126,15 @@ function openUrl(url: string): void {
 export async function deliverAbrechnung({
   days,
   year,
-  rate,
   today,
+  signature,
   share = shareFile,
   save = saveFile,
   open = openUrl,
 }: DeliverInput): Promise<"shared" | "mailed" | "cancelled"> {
   const name = abrechnungFileName(year);
   const bytes = buildAbrechnungWorkbook({ days, year });
-  const mail = settlementMail({ year, month: latestMonth(days, year, today), hours: hoursIn(days, year), rate });
+  const mail = settlementMail({ year, month: latestMonth(days, year, today), signature });
 
   const outcome = await share({ name, bytes, mail, mime: SHEET_MIME });
   if (outcome === "cancelled") return "cancelled";

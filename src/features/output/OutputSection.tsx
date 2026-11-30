@@ -8,7 +8,7 @@ import { downloadAbrechnung } from "../abrechnung/workbook";
 interface OutputSectionProps {
   days: DayMap;
   year: number;
-  rate: number;
+  signature: string;
   t: Messages;
 }
 
@@ -16,11 +16,11 @@ interface OutputSectionProps {
  * Salida del Verein: descarga el `.xlsx` del año y lo manda a la Geschäftsstelle.
  * Lo que viaja es el archivo con las horas cargadas, nunca la plantilla vacía.
  */
-export function OutputSection({ days, year, rate, t }: OutputSectionProps) {
+export function OutputSection({ days, year, signature, t }: OutputSectionProps) {
   const [status, setStatus] = useState("");
 
   const send = async () => {
-    const how = await deliverAbrechnung({ days, year, rate, today: dayKey() });
+    const how = await deliverAbrechnung({ days, year, today: dayKey(), signature });
     setStatus(how === "shared" ? t.outputShared : how === "mailed" ? t.outputMailed : t.outputCancelled);
   };
 

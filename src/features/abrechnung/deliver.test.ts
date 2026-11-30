@@ -10,21 +10,30 @@ import {
 } from "./deliver";
 
 describe("settlementMail", () => {
-  it("schreibt Betreff und Text auf Deutsch, mit deutschem Komma und Euro", () => {
-    const mail = settlementMail({ year: 2026, month: 10, hours: 142.5, rate: 12 });
+  it("schreibt die Mail an die Geschäftsstelle auf Deutsch, mit dem Monat der Abrechnung", () => {
+    const mail = settlementMail({ year: 2026, month: 11, signature: "Sebastián" });
 
     expect(mail.to).toBe("geschaeftsstelle@sport-jugend-dresden.de");
-    expect(mail.subject).toBe("Abrechnung ÜL-Geld 2026 (Stand: Oktober)");
-    expect(mail.body).toContain("142,5 Stunden");
-    // `Intl` schreibt ein geschütztes Leerzeichen vor das Euro-Zeichen.
-    expect(mail.body.replace(/\u00A0/g, " ")).toContain("1.710,00 €");
+    expect(mail.subject).toBe("Unterrichtsstunden November 2026");
+    expect(mail.body).toContain("Hallo Ray,");
+    expect(mail.body).toContain(
+      "anbei findest du die vollständige Übersicht meiner Unterrichtsstunden für den Monat November.",
+    );
+    expect(mail.body).toContain("Für Fragen oder Rückmeldungen stehe ich gerne zur Verfügung.");
+    expect(mail.body.endsWith("Mit freundlichen Grüßen\nSebastián")).toBe(true);
   });
 
-  it("nennt keine Summe, wenn kein Stundensatz hinterlegt ist", () => {
-    const mail = settlementMail({ year: 2026, month: 3, hours: 10, rate: 0 });
+  it("lässt die Signatur weg, wenn keine hinterlegt ist", () => {
+    const mail = settlementMail({ year: 2026, month: 3 });
 
-    expect(mail.body).toContain("10 Stunden");
+    expect(mail.body.endsWith("Mit freundlichen Grüßen")).toBe(true);
+  });
+
+  it("nennt keine Beträge: die Übersicht reist als Anhang", () => {
+    const mail = settlementMail({ year: 2026, month: 11, signature: "Sebastián" });
+
     expect(mail.body).not.toContain("€");
+    expect(mail.body).not.toContain("Stunden,");
   });
 });
 
@@ -60,7 +69,15 @@ describe("deliverAbrechnung", () => {
     const save = vi.fn((_file: { name: string; bytes: Uint8Array }) => undefined);
     const open = vi.fn((_url: string) => undefined);
 
-    const how = await deliverAbrechnung({ days, year: 2026, rate: 12, today: "2026-10-31", share, save, open });
+    const how = await deliverAbrechnung({
+      days,
+      year: 2026,
+      today: "2026-10-31",
+      signature: "Sebastián",
+      share,
+      save,
+      open,
+    });
 
     expect(how).toBe("shared");
     expect(save).not.toHaveBeenCalled();
@@ -68,7 +85,8 @@ describe("deliverAbrechnung", () => {
 
     const payload = share.mock.calls[0]![0];
     expect(payload.name).toBe(abrechnungFileName(2026));
-    expect(payload.mail.subject).toBe("Abrechnung ÜL-Geld 2026 (Stand: Oktober)");
+    expect(payload.mail.subject).toBe("Unterrichtsstunden Oktober 2026");
+    expect(payload.mail.body).toContain("Hallo Ray,");
 
     // Was mitgeht, ist die ausgefüllte Abrechnung: nie die leere Vorlage.
     expect(Array.from(payload.bytes)).toEqual(Array.from(buildAbrechnungWorkbook({ days, year: 2026 })));
@@ -81,7 +99,7 @@ describe("deliverAbrechnung", () => {
     const save = vi.fn((_file: { name: string; bytes: Uint8Array }) => undefined);
     const open = vi.fn((_url: string) => undefined);
 
-    const how = await deliverAbrechnung({ days, year: 2026, rate: 12, today: "2026-10-31", share, save, open });
+    const how = await deliverAbrechnung({ days, year: 2026, today: "2026-10-31", share, save, open });
 
     expect(how).toBe("mailed");
     expect(share).toHaveBeenCalledTimes(1);
@@ -89,7 +107,7 @@ describe("deliverAbrechnung", () => {
 
     const url = String(open.mock.calls[0]![0]);
     expect(url.startsWith("mailto:geschaeftsstelle%40sport-jugend-dresden.de?")).toBe(true);
-    expect(url).toContain("subject=Abrechnung%20%C3%9CL-Geld%202026%20(Stand%3A%20Oktober)");
+    expect(url).toContain("subject=Unterrichtsstunden%20Oktober%202026");
   });
 
   it("meldet einen Abbruch der Freigabe als solchen, ohne die Mail zu öffnen", async () => {
@@ -97,7 +115,7 @@ describe("deliverAbrechnung", () => {
     const save = vi.fn((_file: { name: string; bytes: Uint8Array }) => undefined);
     const open = vi.fn((_url: string) => undefined);
 
-    const how = await deliverAbrechnung({ days, year: 2026, rate: 12, today: "2026-10-31", share, save, open });
+    const how = await deliverAbrechnung({ days, year: 2026, today: "2026-10-31", share, save, open });
 
     expect(how).toBe("cancelled");
     expect(save).not.toHaveBeenCalled();
