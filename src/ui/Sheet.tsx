@@ -80,13 +80,13 @@ export function Picker({ id, title, closeLabel, onClose, children }: PickerProps
       }}
     >
       <div className="picker-sheet" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}>
+        <button className="close" type="button" aria-label={closeLabel} onClick={onClose}>
+          ×
+        </button>
         <p className="picker-title" id={`${id}-title`}>
           {title}
         </p>
         {children}
-        <button className="visually-hidden" type="button" onClick={onClose}>
-          {closeLabel}
-        </button>
       </div>
     </div>
   );

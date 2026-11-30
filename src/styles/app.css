@@ -599,6 +599,13 @@ html[data-theme="dark"] .day.out {
   list-style: none;
   margin: 0;
   padding: 0;
+  /* Hasta 4 registros a la vista (fila medida: 35 px) y el resto con scroll propio:
+     así la lista no empuja el resto de la hoja hacia abajo. */
+  --recent-row: 35px;
+  max-height: calc(var(--recent-row) * 4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 .recent li {
@@ -714,7 +721,7 @@ html[data-theme="dark"] .scrim {
   z-index: 8;
   background: rgba(28, 22, 14, 0.45);
   display: grid;
-  align-items: end;
+  align-items: start;
 }
 
 html[data-theme="dark"] .picker {
@@ -722,17 +729,24 @@ html[data-theme="dark"] .picker {
 }
 
 .picker-sheet {
+  position: relative;
   background: var(--surface);
-  border-top: 1px solid var(--line);
-  border-radius: 20px 20px 0 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 0 20px 20px;
   padding: 14px 14px 18px;
-  box-shadow: 0 -12px 32px rgba(28, 26, 23, 0.2);
+  box-shadow: 0 12px 32px rgba(28, 26, 23, 0.2);
   max-height: calc(100% - 16px);
   overflow-y: auto;
 }
 
 .picker-title {
   margin: 0 0 10px;
+  /* La X ocupa 32 px desde arriba y 32 px de ancho: el título reserva ese espacio
+     para que el primer control no quede debajo del botón de cerrar. */
+  padding-right: 32px;
+  min-height: 26px;
+  display: flex;
+  align-items: center;
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -866,18 +880,18 @@ html[data-theme="dark"] .cfg-save {
   color: #1c1206;
 }
 
-/* hoja del día */
+/* hoja del día: nace en el tope, así el contenido nunca queda fuera de alcance */
 .sheet {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  top: 0;
   z-index: 6;
   background: var(--surface);
-  border-top: 1px solid var(--line);
-  border-radius: 20px 20px 0 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 0 20px 20px;
   padding: 16px 16px 18px;
-  box-shadow: 0 -12px 32px rgba(28, 26, 23, 0.16);
+  box-shadow: 0 12px 32px rgba(28, 26, 23, 0.16);
   max-height: calc(100% - 18px);
   overflow-y: auto;
 }
@@ -894,7 +908,8 @@ html[data-theme="dark"] .cfg-save {
   margin: 3px 0 14px;
 }
 
-.sheet .close {
+/* Cierre con X: lo comparten la hoja del día y los paneles de selección. */
+.close {
   position: absolute;
   top: 12px;
   right: 14px;
