@@ -4,7 +4,6 @@ import { dayKey, monthGrid, rangeOf, shiftAnchor } from "./domain/date";
 import {
   confirmCover,
   hoursOf,
-  pendingCoverCount,
   requestCover,
   totalsFor,
   withdrawCover,
@@ -160,12 +159,10 @@ export function Workspace({ user, onSignOut }: WorkspaceProps) {
         onSignOut={onSignOut}
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((open) => !open)}
-        pendingCovers={pendingCoverCount(days)}
         orgsOpen={overlay?.kind === "orgs"}
         onOpenOrgs={() => open({ kind: "orgs" })}
         onOpenSettings={() => open({ kind: "settings" })}
         onOpenLang={() => open({ kind: "lang" })}
-        onOpenCovers={() => open({ kind: "covers" })}
         onToggleTheme={() => setData((current) => setThemeData(current, current.theme === "dark" ? "light" : "dark"))}
       />
 
@@ -271,6 +268,8 @@ export function Workspace({ user, onSignOut }: WorkspaceProps) {
         />
       ) : null}
 
+      {/* La hoja de reemplazos queda sin entrada en la barra hasta que se pueda
+          confirmar por WhatsApp: el flujo sigue acá y se reactiva con un botón en OrgBar. */}
       {overlay?.kind === "covers" ? (
         <CoversSheet
           days={days}

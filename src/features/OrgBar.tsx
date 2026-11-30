@@ -2,7 +2,7 @@ import type { Lang, Org, Theme } from "../domain/types";
 import type { Messages } from "../i18n/types";
 import { LANG_NAMES } from "../i18n";
 import { AccountMenu } from "./account/AccountMenu";
-import { FlagIcon, GearIcon, HalfDiscIcon, SwapIcon } from "../ui/icons";
+import { FlagIcon, GearIcon, HalfDiscIcon } from "../ui/icons";
 import type { AuthUser } from "../auth/types";
 
 interface OrgBarProps {
@@ -12,12 +12,10 @@ interface OrgBarProps {
   theme: Theme;
   user?: AuthUser;
   onSignOut?: () => void;
-  pendingCovers: number;
   orgsOpen: boolean;
   onOpenOrgs: () => void;
   onOpenSettings: () => void;
   onOpenLang: () => void;
-  onOpenCovers: () => void;
   onToggleTheme: () => void;
   menuOpen: boolean;
   onToggleMenu: () => void;
@@ -32,12 +30,10 @@ export function OrgBar({
   onSignOut,
   menuOpen,
   onToggleMenu,
-  pendingCovers,
   orgsOpen,
   onOpenOrgs,
   onOpenSettings,
   onOpenLang,
-  onOpenCovers,
   onToggleTheme,
 }: OrgBarProps) {
   const settingsLabel = t.settings(org.name);
@@ -68,22 +64,6 @@ export function OrgBar({
         onClick={onOpenLang}
       >
         <FlagIcon lang={lang} />
-      </button>
-      <button
-        className="ico"
-        id="covers-btn"
-        type="button"
-        aria-haspopup="dialog"
-        aria-label={pendingCovers > 0 ? `${t.covers} · ${pendingCovers}` : t.covers}
-        title={t.covers}
-        onClick={onOpenCovers}
-      >
-        <SwapIcon />
-        {pendingCovers > 0 ? (
-          <span className="badge" aria-hidden="true">
-            {pendingCovers}
-          </span>
-        ) : null}
       </button>
       {user ? (
         <AccountMenu
