@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zirkus-Stunden · Mes y Abrechnung</title>
+<style>
+  :root {
+    --paper: #f2f4f0;
+    --card: #ffffff;
+    --ink: #12211c;
+    --ink-soft: #5b6b64;
+    --line: #d8ded8;
+    --teal: #0f766e;
+    --teal-soft: #d8efeb;
+    --warn-bg: #fff7e6;
+    --warn-line: #f0d9a8;
+    --warn-ink: #7a5208;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #cfd6cf;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    display: flex; justify-content: center;
+  }
+  .app {
+    width: 390px; height: 844px;
+    background: var(--paper);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* pestañas tipo subrayado */
+  .orgs {
+    display: flex; gap: 18px; padding: 14px 20px 0;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .orgs::-webkit-scrollbar { display: none; }
+  .org {
+    font: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: .01em;
+    background: none; border: 0; padding: 0 0 10px; margin: 0;
+    color: var(--ink-soft); cursor: pointer;
+    border-bottom: 2px solid transparent; white-space: nowrap;
+  }
+  .org[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--teal); }
+  .org.add { color: var(--ink-soft); border-bottom-style: dotted; border-bottom-color: var(--line); }
+
+  .main { overflow-y: auto; padding: 14px 16px 14px; }
+
+  /* resumen */
+  .summary {
+    display: grid; grid-template-columns: 1fr auto; align-items: end;
+    gap: 12px; margin-bottom: 12px;
+  }
+  .summary h1 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+  .summary .meta { font-size: 11.5px; color: var(--ink-soft); margin-top: 3px; }
+  .big {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 26px; font-weight: 700; letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .big small { font-family: inherit; font-size: 12px; font-weight: 600; color: var(--ink-soft); margin-left: 2px; }
+
+  /* calendario denso */
+  .cal {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 8px 8px;
+    margin-bottom: 14px;
+  }
+  .dow {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    font-size: 9.5px; text-transform: uppercase; letter-spacing: .09em;
+    color: var(--ink-soft); text-align: center; padding-bottom: 6px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .day {
+    font: inherit; background: none; border: 1px solid transparent; border-radius: 9px;
+    min-height: 44px; padding: 3px 0 3px; cursor: pointer; color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  }
+  .day .n { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+  .day .h {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px; font-weight: 700; color: var(--teal);
+  }
+  .day.out { opacity: .32; }
+  .day.filled { background: var(--teal-soft); border-color: #b9ded6; }
+  .day.filled .n { color: #0b4f49; }
+  .day.today { border-color: var(--ink); }
+  .day.sel { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal) inset; }
+  .day:hover { border-color: var(--ink-soft); }
+  .day:focus-visible, .org:focus-visible, .step button:focus-visible, .copy:focus-visible {
+    outline: 3px solid #1d4ed8; outline-offset: 2px;
+  }
+
+  /* stepper flotante */
+  .step {
+    display: none;
+    align-items: center; justify-content: space-between;
+    gap: 10px; background: var(--ink); color: #fff;
+    border-radius: 12px; padding: 8px 10px; margin: 8px 2px 2px;
+  }
+  .step.on { display: flex; }
+  .step .label { font-size: 11.5px; line-height: 1.3; }
+  .step .label b { display: block; font-size: 13px; }
+  .step .ctrl { display: flex; align-items: center; gap: 8px; }
+  .step button {
+    font: inherit; font-weight: 700; font-size: 16px; line-height: 1;
+    width: 34px; height: 34px; border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .12);
+    color: #fff; cursor: pointer;
+  }
+  .step .val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 15px; font-weight: 700; min-width: 46px; text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* panel de abrechnung */
+  .bill { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .bill header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 12px 14px 10px; border-bottom: 1px solid var(--line);
+  }
+  .bill h2 { margin: 0; font-size: 13px; letter-spacing: .01em; }
+  .bill .tag { font-size: 10.5px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .09em; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 7px 14px; }
+  thead th {
+    font-size: 10px; text-transform: uppercase; letter-spacing: .09em;
+    color: var(--ink-soft); font-weight: 600; border-bottom: 1px solid var(--line);
+  }
+  tbody tr + tr td { border-top: 1px solid #eef1ee; }
+  td.num, th.num {
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  td .note { display: block; font-size: 10.5px; color: var(--ink-soft); }
+  tfoot td {
+    border-top: 1px solid var(--line); background: #f7f9f7;
+    font-weight: 700;
+  }
+  .copy {
+    width: 100%; font: inherit; font-size: 13px; font-weight: 600;
+    padding: 13px; border: 0; border-top: 1px solid var(--line);
+    background: var(--card); color: var(--teal); cursor: pointer;
+  }
+  .copy:hover { background: #f2f8f7; }
+
+  .hint {
+    display: flex; gap: 8px; align-items: flex-start;
+    background: var(--warn-bg); border: 1px solid var(--warn-line);
+    color: var(--warn-ink); border-radius: 12px;
+    padding: 10px 12px; margin-top: 10px; font-size: 11.5px; line-height: 1.4;
+  }
+  .hint b { font-weight: 700; }
+
+  footer.bar {
+    display: flex; gap: 8px; padding: 10px 14px 14px;
+    border-top: 1px solid var(--line); background: var(--paper);
+  }
+  footer.bar button {
+    font: inherit; font-size: 13px; font-weight: 600; padding: 12px 14px;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--card);
+    color: var(--ink); cursor: pointer; min-height: 46px;
+  }
+  footer.bar .primary { flex: 1; background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="orgs" role="tablist" aria-label="Asociaciones">
+    <button class="org" role="tab" aria-selected="true">SportJugend e.V.</button>
+    <button class="org add" role="tab" aria-selected="false">+ asociación</button>
+  </div>
+
+  <div class="main">
+    <div class="summary">
+      <div>
+        <h1>Octubre 2026</h1>
+        <div class="meta" id="meta">4 clases · 3 viernes, 1 jueves</div>
+      </div>
+      <div class="big" id="total">10,5<small>h</small></div>
+    </div>
+
+    <div class="cal">
+      <div class="dow" aria-hidden="true">
+        <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="step" id="step">
+        <div class="label">
+          <b id="stepDay">Viernes 16</b>
+          Horas dictadas
+        </div>
+        <div class="ctrl">
+          <button type="button" id="minus" aria-label="Restar media hora">−</button>
+          <span class="val" id="stepVal">3 h</span>
+          <button type="button" id="plus" aria-label="Sumar media hora">+</button>
+          <button type="button" id="done" aria-label="Listo" style="width:auto;padding:0 10px;font-size:12px">Listo</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="bill" aria-labelledby="billTitle">
+      <header>
+        <h2 id="billTitle">Abrechnung · Okt.</h2>
+        <span class="tag">ÜL-Geld</span>
+      </header>
+      <table>
+        <thead>
+          <tr><th>Día</th><th>Concepto</th><th class="num">Stunden</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+        <tfoot>
+          <tr><td colspan="2">Ges.</td><td class="num" id="sum">10,5</td></tr>
+        </tfoot>
+      </table>
+      <button class="copy" type="button" id="copyBtn">Escribir en «Abrechnung ÜL-Geld 2026»</button>
+    </section>
+
+    <p class="hint">
+      <span aria-hidden="true">⏰</span>
+      <span><b>Enviar antes del 10 de noviembre.</b> Todos los meses, antes del 10 del siguiente. Esta lista entra en la columna <b>K</b> (Okt) del mismo archivo; no se genera otro.</span>
+    </p>
+  </div>
+
+  <footer class="bar">
+    <button type="button">Historial</button>
+    <button class="primary" type="button" id="quick">+ Registrar clase</button>
+  </footer>
+</div>
+
+<script>
+  // Datos reales de "Abrechnung ÜL-Geld 2026" (Tabelle1)
+  const SESSIONS = {
+    "2026-10-02": 3,
+    "2026-10-16": 3,
+    "2026-10-29": 1.5,
+    "2026-10-30": 3,
+    "2026-12-05": 3
+  };
+  const NOTES = { "2026-10-16": "Vertretung Franziska" };
+  const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+    "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const DAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const YEAR = 2026, MONTH = 9, TODAY = "2026-10-29";
+
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const fmt = (n) => (n % 1 === 0 ? String(n) : n.toFixed(1).replace(".", ","));
+
+  const first = new Date(Date.UTC(YEAR, MONTH, 1));
+  const offset = (first.getUTCDay() + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(YEAR, MONTH + 1, 0)).getUTCDate();
+  const gridStart = new Date(Date.UTC(YEAR, MONTH, 1 - offset));
+  const cells = Math.ceil((offset + daysInMonth) / 7) * 7;
+
+  const gridEl = document.getElementById("grid");
+  const step = document.getElementById("step");
+  const stepDay = document.getElementById("stepDay");
+  const stepVal = document.getElementById("stepVal");
+  let selected = null;
+
+  function render() {
+    gridEl.innerHTML = "";
+    for (let i = 0; i < cells; i++) {
+      const d = new Date(gridStart.getTime());
+      d.setUTCDate(d.getUTCDate() + i);
+      const key = iso(d);
+      const h = SESSIONS[key] || 0;
+      const inMonth = d.getUTCMonth() === MONTH;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "day" + (inMonth ? "" : " out") + (h > 0 ? " filled" : "") +
+        (key === TODAY ? " today" : "") + (key === selected ? " sel" : "");
+      b.innerHTML = '<span class="n">' + d.getUTCDate() + "</span>" + (h > 0 ? '<span class="h">' + fmt(h) + "</span>" : "");
+      b.setAttribute("aria-label", DAYS[d.getUTCDay()] + " " + d.getUTCDate() + (h > 0 ? ", " + fmt(h) + " horas" : ", sin clase"));
+      b.addEventListener("click", () => select(key, d));
+      gridEl.appendChild(b);
+    }
+
+    // lista de facturación
+    const entries = [];
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = new Date(Date.UTC(YEAR, MONTH, d));
+      const key = iso(date);
+      if (SESSIONS[key]) entries.push({ d, date, key, h: SESSIONS[key] });
+    }
+    document.getElementById("rows").innerHTML = entries.map((e) =>
+      "<tr><td>" + e.date.getUTCDate() + ". " + DAYS[e.date.getUTCDay()].slice(0, 3) + "</td>" +
+      "<td>Zirkus" + (NOTES[e.key] ? '<span class="note">' + NOTES[e.key] + "</span>" : "") + "</td>" +
+      '<td class="num">' + fmt(e.h) + "</td></tr>").join("");
+
+    const sum = entries.reduce((a, e) => a + e.h, 0);
+    document.getElementById("sum").textContent = fmt(sum);
+    document.getElementById("total").innerHTML = fmt(sum) + "<small>h</small>";
+    const fri = entries.filter((e) => e.date.getUTCDay() === 5).length;
+    document.getElementById("meta").textContent =
+      entries.length + " clases · " + fri + " viernes, " + (entries.length - fri) + " jueves";
+  }
+
+  function select(key, d) {
+    selected = key;
+    step.classList.add("on");
+    stepDay.textContent = DAYS[d.getUTCDay()].charAt(0).toUpperCase() + DAYS[d.getUTCDay()].slice(1) + " " + d.getUTCDate();
+    stepVal.textContent = fmt(SESSIONS[key] || 0) + " h";
+    render();
+  }
+  function bump(delta) {
+    if (!selected) return;
+    const next = Math.max(0, Math.round(((SESSIONS[selected] || 0) + delta) * 2) / 2);
+    if (next === 0) delete SESSIONS[selected]; else SESSIONS[selected] = next;
+    stepVal.textContent = fmt(next) + " h";
+    render();
+  }
+  document.getElementById("minus").addEventListener("click", () => bump(-0.5));
+  document.getElementById("plus").addEventListener("click", () => bump(0.5));
+  document.getElementById("done").addEventListener("click", () => {
+    step.classList.remove("on"); selected = null; render();
+  });
+  document.getElementById("quick").addEventListener("click", () => {
+    const d = new Date(TODAY + "T00:00:00Z");
+    select(TODAY, d);
+  });
+  document.getElementById("copyBtn").addEventListener("click", () => {
+    const lines = Object.keys(SESSIONS).filter((k) => k.startsWith("2026-10")).sort()
+      .map((k) => k.slice(8) + ". → " + fmt(SESSIONS[k]) + " h");
+    const btn = document.getElementById("copyBtn");
+    btn.textContent = "Escrito: " + lines.length + " filas en K (Okt)";
+    setTimeout(() => { btn.textContent = "Escribir en «Abrechnung ÜL-Geld 2026»"; }, 1800);
+  });
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zirkus-Stunden · Acceso</title>
+<style>
+  :root {
+    --bg: #f7f4ee; --surface: #fffdf9; --ink: #1c1a17; --ink-soft: #5d564c;
+    --line: #e2dbcf; --accent: #b45309; --accent-soft: #fde9c8; --accent-line: #f0cf9a;
+    --ok: #1f6b45; --wa: #128c4e; --wa-bg: #e8f7ee; --wa-line: #b7e4c7;
+    --shadow: 0 1px 2px rgba(28,26,23,.06), 0 8px 24px rgba(28,26,23,.06);
+    --page: #ded7ca;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  .split { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; }
+  :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+
+  /* ---------- lado marca ---------- */
+  .brand {
+    position: relative; overflow: hidden;
+    background: radial-gradient(120% 100% at 0% 0%, #1c1a17 0%, #241f18 45%, #2f2418 100%);
+    color: #f7f4ee; padding: 48px 56px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .brand .top { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: #1c1206; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+  .brand .top b { font-size: 15px; letter-spacing: -.01em; }
+  .brand .top span { font-size: 12px; color: #b9ac96; display: block; margin-top: 1px; }
+  .brand h1 { margin: 0; font-size: 46px; line-height: 1.05; letter-spacing: -.03em; max-width: 12ch; }
+  .brand h1 em { color: #f5b544; font-style: normal; }
+  .brand p { margin: 16px 0 0; max-width: 42ch; font-size: 14.5px; line-height: 1.55; color: #cfc4b2; }
+  .brand .points { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; max-width: 44ch; }
+  .brand .points li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #e7dfd2; }
+  .brand .points svg { flex: 0 0 auto; margin-top: 2px; color: #f5b544; }
+  .brand .foot { font-size: 11.5px; color: #9c927f; display: flex; gap: 14px; flex-wrap: wrap; }
+
+  /* mini calendario decorativo */
+  .mini { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 300px; margin-top: 26px; opacity: .95; }
+  .mini i {
+    aspect-ratio: 1 / 1; border-radius: 8px; background: rgba(247,244,238,.07);
+    border: 1px solid rgba(247,244,238,.09); font-style: normal; font-size: 9px;
+    display: grid; place-items: center; color: #9c927f;
+  }
+  .mini i.on { background: rgba(245,181,68,.18); border-color: rgba(245,181,68,.4); color: #f5b544; font-weight: 700; }
+  .mini i.today { border-color: #f7f4ee; color: #f7f4ee; }
+
+  /* ---------- lado formulario ---------- */
+  .panel { display: grid; place-items: center; padding: 48px 32px; background: var(--bg); }
+  .card { width: 100%; max-width: 420px; }
+  .card h2 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  .card .lede { margin: 6px 0 24px; font-size: 13.5px; color: var(--ink-soft); }
+
+  .provider {
+    width: 100%; display: flex; align-items: center; gap: 10px; justify-content: center;
+    min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+    font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 8px; box-shadow: var(--shadow);
+    text-align: center; cursor: pointer;
+  }
+  .provider:hover { border-color: var(--ink-soft); }
+  .provider svg { flex: 0 0 auto; }
+  .provider .soon { font-size: 10px; font-weight: 700; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 7px; margin-left: 4px; }
+  .provider[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+
+  .or { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--ink-soft); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+  .or::before, .or::after { content: ""; height: 1px; background: var(--line); flex: 1; }
+
+  .field { display: grid; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); }
+  .field input {
+    min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+    padding: 0 13px; font: inherit; font-size: 14px;
+  }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 18px; font-size: 12px; }
+  .row-between a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .btn-primary {
+    width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid var(--ink);
+    background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .alt { margin: 16px 0 0; font-size: 12.5px; color: var(--ink-soft); text-align: center; }
+  .alt a { color: var(--accent); font-weight: 700; text-decoration: none; }
+
+  .magic {
+    margin-top: 22px; border: 1px dashed var(--line); border-radius: 14px; padding: 12px 14px;
+    font-size: 12px; color: var(--ink-soft); line-height: 1.5; background: var(--surface);
+  }
+  .magic b { display: block; color: var(--ink); font-size: 12.5px; margin-bottom: 2px; }
+
+  .legal { margin-top: 26px; font-size: 11px; color: var(--ink-soft); line-height: 1.55; }
+  .legal a { color: var(--ink-soft); }
+  .credit { margin: 18px 0 0; font-size: 10.5px; color: var(--ink-soft); text-align: center; }
+  .credit a { color: inherit; font-weight: 700; text-decoration: none; }
+
+  .theme-note {
+    position: absolute; right: 22px; top: 22px; font-size: 11px; color: #9c927f;
+    border: 1px solid rgba(247,244,238,.16); border-radius: 999px; padding: 5px 10px;
+  }
+
+  @media (max-width: 900px) {
+    .split { grid-template-columns: 1fr; }
+    .brand { padding: 32px 24px; }
+    .brand h1 { font-size: 34px; max-width: 18ch; }
+    .mini { display: none; }
+    .panel { padding: 28px 20px 40px; }
+    .theme-note { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="split">
+  <section class="brand">
+    <div>
+      <div class="top">
+        <div class="logo" aria-hidden="true">Z</div>
+        <div>
+          <b>Zirkus-Stunden</b>
+          <span>SportJugend e.V. · Dresden</span>
+        </div>
+      </div>
+
+      <h1>Las horas de circo, <em>en dos toques</em>.</h1>
+      <p>
+        Marca los días dictados desde el aula, pide un reemplazo por WhatsApp cuando no puedes ir y llega al
+        día 10 con la hoja del Verein ya lista.
+      </p>
+
+      <ul class="points">
+        <li>
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.4 4.4L19 7.4"/></svg>
+          Se registra en segundos, sin abrir el Excel.
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.4 4.4L19 7.4"/></svg>
+          Reemplazos con confirmación del profesor.
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.4 4.4L19 7.4"/></svg>
+          Español, Deutsch e English.
+        </li>
+      </ul>
+
+      <div class="mini" aria-hidden="true">
+        <i>26</i><i>27</i><i>28</i><i class="on">29</i><i class="on">30</i><i>31</i><i>1</i>
+        <i>2</i><i class="on">3</i><i>4</i><i class="on">5</i><i>6</i><i>7</i><i>8</i>
+        <i>9</i><i class="on">10</i><i>11</i><i>12</i><i class="today">13</i><i>14</i><i>15</i>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>© 2026 Zirkus-Stunden</span>
+      <span>Privacidad</span>
+      <span>Ayuda</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="card">
+      <h2>Entrar</h2>
+      <p class="lede">Usa la cuenta con la que registras las clases.</p>
+
+      <button class="provider" type="button">
+        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.3 17.6 9.5 24 9.5Z"/>
+          <path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.5 7.3l7.6 5.9c4.5-4.2 6.5-10.3 6.5-17.5Z"/>
+          <path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1Z"/>
+          <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.6-5.9l-7.6-5.9c-2 1.4-4.7 2.4-8 2.4-6.4 0-11.7-3.8-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48Z"/>
+        </svg>
+        Continuar con Google
+      </button>
+
+      <button class="provider" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M16.4 12.8c0-2.4 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.5 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.4-.9-2.4-3.6ZM13.9 5.3c.7-.8 1.1-1.9 1-3-1 0-2.2.7-2.9 1.5-.6.7-1.1 1.9-1 3 1.1.1 2.2-.6 2.9-1.5Z"/></svg>
+        Continuar con Apple
+      </button>
+
+      <button class="provider" type="button" aria-disabled="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="#1877F2"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.7-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg>
+        Continuar con Facebook
+        <span class="soon">Próximamente</span>
+      </button>
+
+      <div class="or">o con tu email</div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="tu@ejemplo.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="pass">Contraseña</label>
+        <input id="pass" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+
+      <div class="row-between">
+        <label style="display:flex;gap:8px;align-items:center;color:var(--ink-soft)">
+          <input type="checkbox" checked style="width:16px;height:16px;accent-color:var(--accent)"> Mantener sesión
+        </label>
+        <a href="#">¿Olvidaste tu contraseña?</a>
+      </div>
+
+      <button class="btn-primary" type="button">Entrar</button>
+
+      <p class="alt">¿Primera vez? <a href="#">Crear cuenta</a></p>
+
+      <div class="magic">
+        <b>Sin contraseña</b>
+        Si prefieres no recordar otra clave, te enviamos un enlace mágico al correo: un toque y entras.
+        <div style="margin-top:8px"><a href="#" style="color:var(--accent);font-weight:700;text-decoration:none">Enviarme un enlace</a></div>
+      </div>
+
+      <p class="legal">
+        Al entrar aceptas los <a href="#">términos</a> y la <a href="#">política de privacidad</a>. Las cuentas
+        de profesor las habilita la asociación.
+      </p>
+
+      <p class="credit">Desarrollado con <span aria-hidden="true">♥</span> amor por <a href="https://devconcept.cl">DevConcept.cl</a></p>
+    </div>
+  </section>
+</div>
+</body>
+</html>

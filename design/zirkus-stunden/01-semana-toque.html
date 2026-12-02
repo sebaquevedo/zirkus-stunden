@@ -1,0 +1,2260 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zirkus-Stunden · Semana a un toque</title>
+<style>
+  :root {
+    --bg: #f7f4ee;
+    --surface: #fffdf9;
+    --ink: #1c1a17;
+    --ink-soft: #5d564c;
+    --line: #e2dbcf;
+    --accent: #b45309;
+    --accent-soft: #fde9c8;
+    --accent-line: #f0cf9a;
+    --ok: #1f6b45;
+    --wa: #128c4e;
+    --wa-bg: #e8f7ee;
+    --wa-line: #b7e4c7;
+    --shadow: 0 1px 2px rgba(28, 26, 23, .06), 0 8px 24px rgba(28, 26, 23, .06);
+  }
+
+  /* tema oscuro: mismos tokens, paleta de la plantilla 03 */
+  html[data-theme="dark"] {
+    --bg: #0f1312;
+    --surface: #191f1d;
+    --ink: #eef3f0;
+    --ink-soft: #93a29b;
+    --line: #2b332f;
+    --accent: #f5b544;
+    --accent-soft: #2a2416;
+    --accent-line: rgba(245, 181, 68, .38);
+    --ok: #6ee7a8;
+    --wa: #5ee39a;
+    --wa-bg: #10251a;
+    --wa-line: #1f5c3c;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .32);
+    color-scheme: dark;
+  }
+  html[data-theme="dark"] body { background: #050706; }
+  html[data-theme="dark"] .day.out { color: #86938c; }
+  html[data-theme="dark"] .day.filled { border-color: var(--accent-line); }
+  html[data-theme="dark"] .chip[aria-pressed="true"],
+  html[data-theme="dark"] .dock .primary { color: #0f1312; }
+  html[data-theme="dark"] .chip.wide {
+    color: #ffb4ab; border-color: rgba(255, 180, 171, .32); background: rgba(255, 180, 171, .1);
+  }
+  html[data-theme="dark"] .sheet,
+  html[data-theme="dark"] .picker-sheet { box-shadow: 0 -12px 32px rgba(0, 0, 0, .55); }
+  html[data-theme="dark"] :focus-visible { outline-color: #7cc4ff; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    background: #ded7ca;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .app {
+    width: min(390px, 100dvw);
+    /* Altura real del teléfono: `dvh` sigue la barra del navegador, que `vh` ignora. */
+    height: 844px;
+    height: min(100dvh, 844px);
+    min-height: 560px;
+    background: var(--bg);
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    position: relative;
+    overflow: hidden;
+  }
+  :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+
+  /* ---------- barra superior: asociación, engranaje, idioma, tema ---------- */
+  .orgbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 12px 8px 16px;
+  }
+  .orgsel {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 12px;
+    min-height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+  }
+  .orgsel .dotmark { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .orgsel .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .orgsel .chev { flex: 0 0 auto; margin-left: auto; font-size: 9px; color: var(--ink-soft); }
+  .orgsel:hover { border-color: var(--ink-soft); }
+  .orgsel[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+
+  .ico {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .ico:hover { color: var(--ink); border-color: var(--ink-soft); }
+  .ico[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+  .ico-badge { position: relative; }
+  .badge {
+    position: absolute; top: -3px; right: -3px;
+    min-width: 17px; height: 17px; padding: 0 4px;
+    display: grid; place-items: center;
+    border-radius: 999px;
+    background: var(--accent); color: #fff;
+    font-size: 9.5px; font-weight: 700; line-height: 1;
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+  html[data-theme="dark"] .badge { color: #1c1206; }
+  .flag { display: block; border-radius: 2px; box-shadow: 0 0 0 1px rgba(28, 26, 23, .18); }
+
+  /* ---------- período: flechas + título + cifras ---------- */
+  .period { padding: 4px 0 10px; }
+  .period-head { display: flex; align-items: center; gap: 4px; padding: 0 10px; }
+  .nav {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .nav:hover { border-color: var(--ink-soft); }
+  .nav:active { transform: scale(.96); }
+  .period-title { flex: 1 1 auto; min-width: 0; text-align: center; }
+  .period-title h1 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .period-title .sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stats {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat { display: grid; gap: 0; }
+  .stat .label {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--ink-soft);
+  }
+  .stat.hours .label { color: var(--accent); }
+  .stat b { font-size: 20px; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
+  .stat.hours b { font-size: 27px; }
+  .rate {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .rate:hover { border-color: var(--accent); }
+
+  /* ---------- hojas inferiores (selector, configuración, idioma) ---------- */
+  .picker {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    background: rgba(28, 22, 14, .45);
+    display: grid;
+    align-items: start;
+  }
+  html[data-theme="dark"] .picker { background: rgba(4, 7, 6, .62); }
+  .picker-sheet {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    border-radius: 0 0 20px 20px;
+    padding: 14px 14px 18px;
+    box-shadow: 0 12px 32px rgba(28, 26, 23, .2);
+    max-height: calc(100% - 16px);
+    overflow-y: auto;
+  }
+  .picker-title {
+    margin: 0 0 10px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--ink-soft);
+  }
+  .picker ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+  .pick {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .pick span.pick-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick .pick-right { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+  .pick small { flex: 0 0 auto; font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+  .pick .tick { flex: 0 0 auto; color: var(--accent); }
+  .pick .pick-flag { flex: 0 0 auto; display: flex; }
+  .pick:hover { border-color: var(--ink-soft); }
+  .pick[aria-selected="true"] { border-color: var(--accent); color: var(--accent); }
+  .pick[aria-selected="true"] small { color: var(--accent); }
+  .pick-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .picker-add {
+    width: 100%;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 46px;
+    border-radius: 12px;
+    border: 1px dashed var(--line);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .picker-form { display: grid; gap: 8px; margin-bottom: 8px; }
+  .picker-form .row { display: flex; gap: 8px; }
+  .picker-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: inherit;
+    font-size: 13px;
+    padding: 0 12px;
+    min-height: 46px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .picker-form button {
+    flex: 0 0 auto;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 16px;
+    min-height: 46px;
+    border-radius: 12px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  html[data-theme="dark"] .picker-form button,
+  html[data-theme="dark"] .cfg-actions .cfg-save { color: #1c1206; }
+  .credit { margin: 18px 4px 6px; font-size: 10.5px; color: var(--ink-soft); text-align: center; }
+  .credit a { color: inherit; font-weight: 700; text-decoration: none; }
+  .credit a:hover { color: var(--accent); }
+
+  .sr {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* configuración de la asociación */
+  .cfg-org { margin: 0 0 12px; font-size: 12.5px; color: var(--ink-soft); }
+  .cfg-org b { display: block; font-size: 15px; color: var(--ink); letter-spacing: -.01em; }
+  .cfg-field { display: grid; gap: 4px; margin-bottom: 8px; }
+  .cfg-field label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--ink-soft);
+  }
+  .cfg-field input {
+    font: inherit; font-size: 14px; padding: 0 12px; min-height: 42px;
+    border-radius: 11px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); width: 100%;
+  }
+  .cfg-hint { margin: 0; font-size: 11px; color: var(--ink-soft); }
+  .cfg-two { display: grid; grid-template-columns: 1fr; }
+  .cfg-money { display: flex; align-items: center; gap: 8px; }
+  .cfg-money input { flex: 1 1 auto; font-variant-numeric: tabular-nums; }
+  .cfg-money span {
+    flex: 0 0 auto; font-size: 14px; font-weight: 700; color: var(--ink-soft);
+    min-height: 42px; display: grid; place-items: center;
+    padding: 0 12px; border-radius: 11px; border: 1px dashed var(--line);
+  }
+  .cfg-phone { display: flex; gap: 8px; }
+  .cfg-phone input { flex: 1 1 auto; font-variant-numeric: tabular-nums; }
+  .wa {
+    flex: 0 0 auto;
+    width: 44px;
+    min-height: 42px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 11px;
+    border: 1px solid var(--wa-line);
+    background: var(--wa-bg);
+    color: var(--wa);
+    cursor: pointer;
+  }
+  .wa:hover { border-color: var(--wa); }
+  .wa-note { margin: 0 0 8px; font-size: 11px; color: var(--wa); min-height: 0; }
+  .cfg-sum {
+    margin: 0; padding: 10px 12px; border-radius: 12px;
+    background: var(--accent-soft); border: 1px solid var(--accent-line);
+    font-size: 12px; line-height: 1.45; color: var(--ink);
+    font-variant-numeric: tabular-nums; white-space: pre-line;
+  }
+  .cfg-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .cfg-actions button {
+    flex: 1; font: inherit; font-size: 13px; font-weight: 700;
+    min-height: 46px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+  }
+  .cfg-actions .cfg-save { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+  /* Salida · Excel: mismo bloque que la app muestra bajo los ajustes de la asociación. */
+  .cfg-output {
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: grid; gap: 6px;
+  }
+  .cfg-output-label {
+    margin: 0; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft);
+  }
+  .cfg-output-hint { margin: 0; font-size: 11px; line-height: 1.45; color: var(--ink-soft); }
+  .cfg-output-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cfg-output-actions button {
+    flex: 1 1 auto; font: inherit; font-size: 12.5px; font-weight: 700;
+    min-height: 44px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  }
+  html[data-theme="dark"] .cfg-output-actions button { color: #1c1206; }
+  .cfg-output-actions .cfg-output-send { background: transparent; color: var(--accent); }
+  html[data-theme="dark"] .cfg-output-actions .cfg-output-send { color: var(--accent); }
+  .cfg-output-ready { margin: 0; font-size: 11.5px; color: var(--ok); }
+  .cfg-output-ready:empty { display: none; }
+
+  /* ---------- contenido ---------- */
+  .scroll { overflow-y: auto; padding: 14px 12px 8px; }
+  .dow {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    padding: 0 4px 6px;
+    font-size: 9.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 4px; }
+  .day {
+    position: relative;
+    aspect-ratio: 1 / 1.06;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0;
+  }
+  .day .n { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .day .h {
+    font-size: 11px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums;
+    display: flex; align-items: center; justify-content: center; min-height: 12px;
+  }
+  .day .h svg { display: block; }
+  .day.out { background: transparent; box-shadow: none; color: #a9a294; border-color: var(--line); }
+  .day.filled { background: var(--accent-soft); border-color: var(--accent-line); }
+  .day.today { border-color: var(--ink); border-width: 2px; }
+  .day:hover { border-color: var(--ink-soft); }
+  @media (hover: hover) {
+    .day:not(.filled):not(.out):hover { background: var(--accent-soft); }
+  }
+  .day:active { transform: scale(.97); }
+  .day.selected { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+  .day .dot { position: absolute; top: 6px; right: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .day.note .dot { background: var(--ok); }
+
+  /* vista semanal */
+  .week-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .wk {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font: inherit;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .wk:hover { border-color: var(--ink-soft); }
+  .wk .wk-day b { display: block; font-size: 13.5px; font-weight: 600; }
+  .wk .wk-day small { font-size: 11px; color: var(--ink-soft); }
+  .wk .wk-h { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .wk .wk-none { font-weight: 600; color: var(--ink-soft); }
+  .wk.filled { background: var(--accent-soft); border-color: var(--accent-line); }
+  .wk.today { border-color: var(--ink); border-width: 2px; }
+  .wk .wk-today {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--accent); margin-left: 6px;
+  }
+
+  /* vista de día */
+  .day-card {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    padding: 16px;
+  }
+  .day-kicker {
+    margin: 0; font-size: 10px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .day-num { margin: 4px 0 0; font-size: 34px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+  .day-num span { margin-left: 8px; font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--ink-soft); }
+  .day-status { margin: 10px 0 12px; font-size: 12.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .day-note {
+    margin: 12px 0 0; padding: 8px 10px; border-radius: 10px;
+    background: var(--accent-soft); border: 1px solid var(--accent-line);
+    font-size: 12px; color: var(--ink);
+  }
+
+  .recent-title {
+    margin: 18px 4px 6px; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft);
+  }
+  .recent { list-style: none; margin: 0; padding: 0; }
+  .recent li {
+    display: grid; grid-template-columns: 1fr auto; align-items: baseline;
+    column-gap: 10px; row-gap: 2px;
+    padding: 9px 4px; border-bottom: 1px solid var(--line); font-size: 13px;
+  }
+  .recent li:last-child { border-bottom: 0; }
+  .recent li.empty { color: var(--ink-soft); font-size: 12.5px; border-bottom: 0; }
+  .recent .d { color: var(--ink-soft); font-size: 12px; }
+  .recent .d b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+  .recent .h {
+    font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent);
+    white-space: nowrap;
+  }
+  .recent .h-none { color: var(--ink-soft); font-weight: 600; }
+  .recent .tag {
+    margin-left: 8px;
+    font-size: 10.5px; color: var(--ink-soft); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px;
+    display: inline-block; vertical-align: 1px; white-space: nowrap;
+  }
+  .recent .tag.st-req { color: #2563eb; background: #e8f0fe; border-color: #b9d3f0; }
+  .recent .tag.st-taken { color: var(--wa); background: var(--wa-bg); border-color: var(--wa-line); }
+  html[data-theme="dark"] .recent .tag.st-req { color: #7cc4ff; background: #111c2c; border-color: #2a4468; }
+
+  /* ---------- hoja de horas ---------- */
+  .scrim {
+    position: absolute; inset: 0; z-index: 5;
+    background: rgba(28, 22, 14, .42);
+    border: 0; padding: 0; cursor: pointer;
+  }
+  html[data-theme="dark"] .scrim { background: rgba(4, 7, 6, .6); }
+  .sheet {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    z-index: 6;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    border-radius: 0 0 20px 20px;
+    padding: 16px 16px 18px;
+    box-shadow: 0 12px 32px rgba(28, 26, 23, .16);
+    max-height: calc(100% - 18px);
+    overflow-y: auto;
+  }
+  .sheet h2 { margin: 0; font-size: 15px; letter-spacing: -.01em; }
+  .sheet .meta { font-size: 12px; color: var(--ink-soft); margin: 3px 0 14px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    min-width: 62px;
+    min-height: 52px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.wide { min-width: 100%; font-weight: 600; font-size: 13px; color: #a3271f; border-color: #f0c9c4; background: #fdf2f0; }
+  .sheet .close {
+    position: absolute; top: 12px; right: 14px; border: 0; background: transparent;
+    font-size: 20px; cursor: pointer; color: var(--ink-soft); line-height: 1; padding: 6px;
+  }
+
+  /* ---------- no puedo asistir · reemplazo ---------- */
+  .divider { height: 1px; background: var(--line); margin: 14px 0; }
+  .absent-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: inherit;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px dashed var(--line);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .absent-toggle:hover { border-color: var(--ink-soft); }
+  .absent-toggle[aria-expanded="true"] {
+    border-style: solid;
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+  }
+  .absent-ico {
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px;
+    display: grid; place-items: center; background: var(--bg); color: var(--accent);
+  }
+  .absent-toggle[aria-expanded="true"] .absent-ico { background: var(--surface); }
+  .absent-text { min-width: 0; }
+  .absent-text b { display: block; font-size: 13.5px; font-weight: 700; }
+  .absent-text small { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink-soft); margin-top: 1px; }
+  .absent-chev { flex: 0 0 auto; margin-left: auto; color: var(--ink-soft); font-size: 11px; }
+  .absent-toggle[aria-expanded="true"] .absent-chev { transform: rotate(180deg); color: var(--accent); }
+  .absent-panel { display: grid; gap: 8px; margin-top: 10px; }
+  .panel-label {
+    margin: 4px 0 0;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .12em; color: var(--ink-soft);
+  }
+  .teachers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .teachers-empty { font-size: 12px; color: var(--ink-soft); padding: 6px 2px; }
+  .teacher {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: inherit;
+    text-align: left;
+    padding: 8px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .teacher:hover { border-color: var(--ink-soft); }
+  .teacher[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .teacher .t-name { display: block; font-size: 13px; font-weight: 600; }
+  .teacher .t-meta { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 1px; }
+  .teacher .t-phone {
+    display: block; margin-top: 2px;
+    font-size: 11.5px; font-weight: 600; color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .teacher .t-radio {
+    flex: 0 0 auto; margin-left: auto; width: 18px; height: 18px; border-radius: 50%;
+    border: 1.5px solid var(--line); display: grid; place-items: center;
+  }
+  .teacher[aria-checked="true"] .t-radio { border-color: var(--accent); }
+  .teacher[aria-checked="true"] .t-radio::after {
+    content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
+  }
+
+  /* Añadir un contacto: la lista es de números reales, así que se carga a mano. */
+  .teacher-add {
+    width: 100%; margin-top: 6px; min-height: 44px;
+    display: flex; align-items: center; gap: 8px;
+    font: inherit; font-size: 12.5px; font-weight: 600; text-align: left;
+    color: var(--accent); background: transparent;
+    border: 1px dashed var(--accent-line); border-radius: 12px;
+    padding: 10px 12px; cursor: pointer;
+  }
+  .teacher-add:hover { background: var(--accent-soft); border-style: solid; }
+  .teacher-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .teacher-add .plus { font-size: 16px; line-height: 1; font-weight: 700; }
+  .teacher-form { display: grid; gap: 8px; margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+  .teacher-form label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); margin-bottom: 4px; }
+  .teacher-form input {
+    width: 100%; font: inherit; font-size: 13px; min-height: 40px;
+    padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink);
+  }
+  .teacher-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .teacher-form .row { display: flex; gap: 8px; }
+  .teacher-form .row > div { flex: 1; min-width: 0; }
+  .teacher-form .row button { flex: 1; font: inherit; font-size: 12.5px; font-weight: 700; min-height: 40px; border-radius: 10px; cursor: pointer; }
+  .teacher-form .save { background: var(--accent); border: 1px solid var(--accent); color: #fff; }
+  html[data-theme="dark"] .teacher-form .save { color: #1c1206; }
+  .teacher-form .cancel { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .wa-preview {
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--bg);
+  }
+  .wa-head {
+    display: flex; align-items: center; gap: 5px; margin: 0 0 8px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--wa);
+  }
+  .wa-bubble {
+    margin: 0;
+    background: var(--wa-bg);
+    border: 1px solid var(--wa-line);
+    border-radius: 12px 12px 12px 4px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .wa-to { margin: 8px 0 0; font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .absent-actions { display: flex; gap: 8px; margin-top: 2px; }
+  .absent-actions button {
+    flex: 1; font: inherit; font-size: 13px; font-weight: 700; min-height: 46px;
+    border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+  }
+  .absent-actions .send { border-color: var(--wa); background: var(--wa); color: #fff; }
+  .absent-actions .send:disabled { opacity: .45; cursor: not-allowed; }
+  html[data-theme="dark"] .absent-actions .send { color: #08170f; }
+  .absent-remove {
+    font: inherit; font-size: 12px; font-weight: 700; min-height: 40px;
+    border-radius: 12px; cursor: pointer;
+    border: 1px solid #f0c9c4; background: transparent; color: #a3271f;
+  }
+  html[data-theme="dark"] .absent-remove {
+    border-color: rgba(255, 180, 171, .32); color: #ffb4ab;
+  }
+  .day.off { background: #e8f0fe; border-color: #b9d3f0; }
+  .day.off .dot { background: #2563eb; }
+  html[data-theme="dark"] .day.off { background: #111c2c; border-color: #2a4468; }
+  html[data-theme="dark"] .day.off .dot { background: #7cc4ff; }
+  .day.taken { background: var(--wa-bg); border-color: var(--wa-line); }
+  .day.taken .dot { background: var(--wa); }
+  .day.taken .h { color: var(--wa); }
+  .wk.off { background: #e8f0fe; border-color: #b9d3f0; }
+  html[data-theme="dark"] .wk.off { background: #111c2c; border-color: #2a4468; }
+  .wk.taken { background: var(--wa-bg); border-color: var(--wa-line); }
+  .wk .wk-off { color: #2563eb; font-weight: 700; }
+  html[data-theme="dark"] .wk .wk-off { color: #7cc4ff; }
+  .wk .wk-taken { color: var(--wa); font-weight: 700; }
+
+  /* ---------- sección de reemplazos ---------- */
+  .sheet-lead { margin: 0 0 10px; font-size: 12px; color: var(--ink-soft); }
+  .sheet-lead b { display: block; font-size: 15px; color: var(--ink); letter-spacing: -.01em; }
+  .absent-status {
+    margin: 4px 0 0; display: flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: var(--ink-soft);
+  }
+  .st {
+    flex: 0 0 auto;
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+    padding: 3px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+  }
+  .st-req { color: #1d4ed8; background: #e8f0fe; border-color: #c7d8f7; }
+  html[data-theme="dark"] .st-req { color: #7cc4ff; background: #111c2c; border-color: #2a4468; }
+  .st-taken { color: var(--wa); background: var(--wa-bg); border-color: var(--wa-line); }
+  .repl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .repl {
+    border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+    background: var(--bg); display: grid; gap: 6px;
+  }
+  .repl.taken { border-color: var(--wa-line); background: var(--wa-bg); }
+  .repl.ast { border-color: var(--accent-line); background: var(--accent-soft); }
+  .repl-wait { margin: 0; font-size: 11.5px; color: var(--ink-soft); }
+  .repl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .repl-date { font-size: 13.5px; font-weight: 700; }
+  .repl-line { margin: 0; font-size: 12.5px; }
+  .repl-line b { font-weight: 700; }
+  .repl-line span { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-soft); }
+  .repl-meta {
+    display: flex; align-items: center; gap: 8px; margin: 0;
+    font-size: 11.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+  }
+  .wa-mini {
+    flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center;
+    padding: 0; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--wa-line); background: var(--wa-bg); color: var(--wa);
+  }
+  .wa-mini:hover { border-color: var(--wa); }
+  .wa-mini svg { display: block; }
+  .wa-hint { margin: 0; font-size: 11px; color: var(--wa); }
+  .wa-hint:empty { display: none; }
+  .repl-actions { display: flex; gap: 6px; margin-top: 2px; }
+  .repl-actions button {
+    flex: 1; font: inherit; font-size: 12px; font-weight: 700; min-height: 38px;
+    border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  }
+  .repl-actions .take { border-color: var(--wa); background: var(--wa); color: #fff; }
+  html[data-theme="dark"] .repl-actions .take { color: #08170f; }
+  .repl-actions .drop { color: #a3271f; border-color: #f0c9c4; background: transparent; }
+  html[data-theme="dark"] .repl-actions .drop { color: #ffb4ab; border-color: rgba(255, 180, 171, .32); }
+  .repl-empty { font-size: 12.5px; color: var(--ink-soft); }
+  .repl-empty b { display: block; margin-bottom: 2px; font-size: 13px; color: var(--ink); }
+
+  /* ---------- selector de vista + dock ---------- */
+  .views {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin: 12px 16px 0;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .view {
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    min-height: 34px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .view:hover { color: var(--ink); }
+  .view[aria-checked="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+    color: var(--accent);
+  }
+  .dock {
+    display: grid;
+    padding: 8px 12px 14px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  .dock .primary {
+    min-height: 50px;
+    border-radius: 14px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .day:active, .nav:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="orgbar">
+    <button class="orgsel" id="orgSel" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="orgList">
+      <i class="dotmark" aria-hidden="true"></i>
+      <span class="name" id="orgName">SportJugend e.V.</span>
+      <span class="chev" aria-hidden="true">▾</span>
+    </button>
+    <button class="ico" id="orgGear" type="button" aria-label="Configuración de SportJugend e.V." title="Configuración de SportJugend e.V.">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3.1"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+      </svg>
+    </button>
+    <button class="ico" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langList" aria-label="Idioma">
+      <span id="langFlag"></span>
+    </button>
+    <button class="ico ico-badge" id="replBtn" type="button" aria-haspopup="dialog" aria-controls="replacements" aria-label="Solicitudes de reemplazo" title="Solicitudes de reemplazo">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16.5 2.5 20 6l-3.5 3.5"/>
+        <path d="M3.5 11.5V10a4 4 0 0 1 4-4H20"/>
+        <path d="M7.5 21.5 4 18l3.5-3.5"/>
+        <path d="M20.5 12.5V14a4 4 0 0 1-4 4H4"/>
+      </svg>
+      <span class="badge" id="replBadge" hidden>0</span>
+    </button>
+    <button class="ico" id="themeBtn" type="button" aria-pressed="false" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M12 4.4a7.6 7.6 0 0 1 0 15.2Z" fill="currentColor"/>
+      </svg>
+    </button>
+  </div>
+
+  <header class="period">
+    <div class="period-head">
+      <button class="nav" id="prevBtn" type="button" aria-label="Período anterior">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="period-title">
+        <h1 id="periodTitle">Noviembre 2026</h1>
+        <span class="sub" id="periodSub">3 clases · antes del 10 de dic.</span>
+      </div>
+      <button class="nav" id="nextBtn" type="button" aria-label="Período siguiente">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="stats">
+      <div class="stat hours">
+        <span class="label" id="hoursLabel">Horas</span>
+        <b id="totalHours">7,5 h</b>
+      </div>
+      <div class="stat">
+        <span class="label" id="moneyLabel">A recibir</span>
+        <b id="totalMoney">112,50 €</b>
+      </div>
+      <button class="rate" id="rateBtn" type="button">
+        <span id="totalDetail">15,00 € / h</span>
+      </button>
+    </div>
+    <div class="views" role="radiogroup" id="views" aria-label="Vista">
+      <button class="view" id="viewDay" type="button" role="radio" data-view="day" aria-checked="false">Día</button>
+      <button class="view" id="viewWeek" type="button" role="radio" data-view="week" aria-checked="false">Semana</button>
+      <button class="view" id="viewMonth" type="button" role="radio" data-view="month" aria-checked="true">Mes</button>
+    </div>
+  </header>
+
+  <main class="scroll">
+    <section id="monthView">
+      <div class="dow" id="dow" aria-hidden="true"></div>
+      <div id="weeks"></div>
+    </section>
+
+    <section id="weekView" hidden>
+      <ul class="week-list" id="weekList"></ul>
+    </section>
+
+    <section id="dayView" hidden>
+      <article class="day-card">
+        <p class="day-kicker" id="dayKicker">Hoy</p>
+        <p class="day-num"><b id="dayNum">12</b><span id="dayMonth">Noviembre 2026</span></p>
+        <p class="day-status" id="dayStatus">Sin horas todavía</p>
+        <div class="chips" id="dayChips" role="group" aria-label="Horas dictadas"></div>
+        <p class="day-note" id="dayNote" hidden></p>
+      </article>
+    </section>
+
+    <h2 class="recent-title" id="recentTitle">Últimos registros</h2>
+    <ul class="recent" id="recent"></ul>
+    <p class="credit">Desarrollado con <span aria-hidden="true">♥</span> amor por <a href="https://devconcept.cl" target="_blank" rel="noopener">DevConcept.cl</a></p>
+  </main>
+
+  <div class="dock">
+    <button class="primary" id="todayBtn" type="button" aria-haspopup="dialog">Registrar hoy</button>
+  </div>
+
+  <div class="picker" id="picker" hidden>
+    <div class="picker-sheet" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <p class="picker-title" id="pickerTitle">Asociación</p>
+      <ul role="listbox" id="orgList" aria-labelledby="pickerTitle"></ul>
+      <div class="picker-form" id="orgForm" role="group" aria-label="Nueva asociación" hidden>
+        <label class="sr" for="orgNew">Nombre de la asociación</label>
+        <input id="orgNew" type="text" placeholder="Nombre del Verein" autocomplete="off" maxlength="40">
+        <div class="row">
+          <label class="sr" for="orgPlace">Escuela o sede</label>
+          <input id="orgPlace" type="text" placeholder="Escuela o sede (opcional)" autocomplete="off" maxlength="40">
+          <button type="button" id="orgSave">Crear</button>
+        </div>
+      </div>
+      <button class="picker-add" id="orgAdd" type="button">+ Añadir otra asociación</button>
+    </div>
+  </div>
+
+  <div class="picker" id="langPicker" hidden>
+    <div class="picker-sheet" role="dialog" aria-modal="true" aria-labelledby="langTitle">
+      <p class="picker-title" id="langTitle">Idioma</p>
+      <ul role="listbox" id="langList" aria-labelledby="langTitle"></ul>
+    </div>
+  </div>
+
+  <div class="picker" id="replacements" hidden>
+    <div class="picker-sheet" role="dialog" aria-modal="true" aria-labelledby="replTitle">
+      <p class="picker-title" id="replTitle">Reemplazos</p>
+      <p class="sheet-lead"><b id="replCount">2 solicitudes</b><span id="replHint">Pedidos por WhatsApp. La confirmación la da quien recibe; se puede cancelar mientras sigue pendiente.</span></p>
+      <ul class="repl-list" id="replList"></ul>
+    </div>
+  </div>
+
+  <div class="picker" id="config" hidden>
+    <div class="picker-sheet" role="dialog" aria-modal="true" aria-labelledby="configTitle">
+      <p class="picker-title" id="configTitle">Configuración de la asociación</p>
+      <p class="cfg-org"><b id="cfgOrgName">SportJugend e.V.</b><span id="cfgOrgMeta">30. Grundschule · Jule</span></p>
+
+      <div class="cfg-field">
+        <label id="cfgPlaceLabel" for="cfgPlace">Escuela o sede</label>
+        <input id="cfgPlace" type="text" autocomplete="off" maxlength="40">
+      </div>
+
+      <div class="cfg-two">
+        <div class="cfg-field">
+          <label id="cfgPersonLabel" for="cfgPerson">Encargado</label>
+          <input id="cfgPerson" type="text" autocomplete="off" maxlength="40">
+        </div>
+        <div class="cfg-field">
+          <label id="cfgPhoneLabel" for="cfgPhone">Teléfono</label>
+          <div class="cfg-phone">
+            <input id="cfgPhone" type="tel" inputmode="tel" autocomplete="off" maxlength="24">
+            <button class="wa" id="waBtn" type="button" aria-label="Escribir por WhatsApp">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                <path d="M12 2.9a9.1 9.1 0 0 0-7.8 13.7L3 21l4.5-1.2A9.1 9.1 0 1 0 12 2.9Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M9.2 7.6c.3-.1.7 0 .9.3l.8 1.2c.1.2.1.5 0 .7l-.4.6c-.1.2-.1.4 0 .6.4.7 1 1.3 1.7 1.7.2.1.4.1.6 0l.6-.4c.2-.1.5-.1.7 0l1.2.8c.3.2.4.6.3.9-.2.6-.7 1.1-1.3 1.2-1 .2-2.5-.4-3.9-1.8s-2-2.9-1.8-3.9c.1-.6.6-1.1 1.2-1.3Z" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <p class="wa-note" id="waNote" aria-live="polite"></p>
+
+      <div class="cfg-field">
+        <label id="cfgRateLabel" for="cfgRate">Valor por hora que se recibe</label>
+        <div class="cfg-money">
+          <input id="cfgRate" type="text" inputmode="decimal" autocomplete="off" placeholder="15,00">
+          <span aria-hidden="true">€</span>
+        </div>
+      </div>
+
+      <div class="cfg-field">
+        <label id="cfgDayLabel" for="cfgDay">Enviar antes del día</label>
+        <input id="cfgDay" type="number" min="1" max="28" step="1" inputmode="numeric">
+        <p class="cfg-hint" id="cfgHint">Del mes siguiente. La regla es la misma todos los meses.</p>
+      </div>
+
+      <p class="cfg-sum" id="cfgSum"></p>
+
+      <div class="cfg-actions">
+        <button type="button" id="cfgCancel">Cancelar</button>
+        <button type="button" class="cfg-save" id="cfgSave">Guardar</button>
+      </div>
+
+      <div class="cfg-output">
+        <p class="cfg-output-label" id="cfgOutputTitle">Salida · Excel</p>
+        <p class="cfg-output-hint" id="cfgOutputHint">El archivo del Verein tal cual: días del mes, horas, Bemerkung y el total Ges. Los meses sin horas van vacíos.</p>
+        <div class="cfg-output-actions">
+          <button type="button" id="cfgDownload">Descargar Excel</button>
+          <button type="button" class="cfg-output-send" id="cfgSend">Enviar a la Geschäftsstelle</button>
+        </div>
+        <p class="cfg-output-ready" id="cfgOutputReady" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <button class="scrim" id="scrim" type="button" tabindex="-1" aria-label="Cerrar" hidden></button>
+
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-describedby="sheetMeta" hidden>
+    <button class="close" type="button" id="sheetClose" aria-label="Cerrar">×</button>
+    <h2 id="sheetTitle">Jueves, 12 de noviembre</h2>
+    <p class="meta" id="sheetMeta">SportJugend e.V.</p>
+    <div class="chips" id="sheetChips" role="group" aria-label="Horas dictadas"></div>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <button class="absent-toggle" id="absentToggle" type="button" aria-expanded="false" aria-controls="absentPanel">
+      <span class="absent-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M9.5 13.5l5 5M14.5 13.5l-5 5"/></svg>
+      </span>
+      <span class="absent-text">
+        <b id="absentTitle">No puedo asistir</b>
+        <small id="absentHint">Pedir reemplazo por WhatsApp a un profesor disponible</small>
+      </span>
+      <span class="absent-chev" aria-hidden="true">▾</span>
+    </button>
+
+    <div class="absent-panel" id="absentPanel" hidden>
+      <p class="absent-status" id="absentStatus" hidden>
+        <span class="st st-req" id="absentStatusChip">Pendiente</span>
+        <span id="absentStatusText"></span>
+      </p>
+      <p class="panel-label" id="teacherLabel">Profesores disponibles</p>
+      <ul class="teachers" id="teacherList" role="radiogroup" aria-labelledby="teacherLabel"></ul>
+      <button class="teacher-add" id="addTeacher" type="button" aria-expanded="false" aria-controls="teacherForm">
+        <span class="plus" aria-hidden="true">+</span>
+        <span id="addTeacherText">Añadir contacto</span>
+      </button>
+      <div class="teacher-form" id="teacherForm" hidden>
+        <div>
+          <label for="newTeacherName" id="newTeacherNameLabel">Nombre</label>
+          <input id="newTeacherName" type="text" autocomplete="off" maxlength="40" placeholder="Nombre y apellido">
+        </div>
+        <div class="row">
+          <div>
+            <label for="newTeacherWhen" id="newTeacherWhenLabel">Horario</label>
+            <input id="newTeacherWhen" type="text" autocomplete="off" maxlength="24" placeholder="16:00–18:00">
+          </div>
+          <div>
+            <label for="newTeacherPhone" id="newTeacherPhoneLabel">Teléfono</label>
+            <input id="newTeacherPhone" type="tel" inputmode="tel" autocomplete="off" maxlength="24" placeholder="+49 …">
+          </div>
+        </div>
+        <div class="row">
+          <button class="cancel" id="newTeacherCancel" type="button">Cancelar</button>
+          <button class="save" id="newTeacherSave" type="button">Guardar</button>
+        </div>
+      </div>
+
+      <p class="panel-label" id="waSendLabel">Se envía por WhatsApp</p>
+      <div class="wa-preview">
+        <p class="wa-head">
+          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2Zm0 2.2a7.8 7.8 0 1 1-4 14.5l-.4-.2-2.9.8.8-2.8-.2-.4A7.8 7.8 0 0 1 12 4.2Z"/></svg>
+          WhatsApp
+        </p>
+        <p class="wa-bubble" id="waBubble">…</p>
+        <p class="wa-to" id="waTo"></p>
+      </div>
+
+      <div class="absent-actions">
+        <button type="button" id="absentCancel">Cancelar</button>
+        <button type="button" class="send" id="absentSend">Enviar solicitud</button>
+      </div>
+      <button type="button" class="absent-remove" id="absentRemove" hidden>Quitar solicitud</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  /* ---------- datos de la hoja "Abrechnung ÜL-Geld 2026" (Tabelle1) ---------- */
+  const DATA = {
+    "SportJugend e.V.": {
+      "2026-10-02": { h: 3 },
+      "2026-10-16": { h: 3, note: "Vertretung Franziska" },
+      "2026-10-29": { h: 1.5 },
+      "2026-10-30": { h: 3 },
+      "2026-11-03": { h: 3 },
+      "2026-11-05": { h: 3 },
+      "2026-11-10": { h: 1.5 },
+      "2026-11-19": { absence: { teacher: "Franziska Krug", phone: "+491571565596" } },
+      "2026-11-24": { absence: { teacher: "Franziska Krug", phone: "+491571565596", status: "taken" } },
+      "2026-12-05": { h: 3 }
+    }
+  };
+  const ORGS = [
+    { name: "SportJugend e.V.", place: "30. Grundschule", person: "Jule", owner: "Sebastián", phone: "+49 176 4567 8912", rate: 15, deadline: 10 },
+    { name: "Hochland Zirkus e.V.", place: "", person: "", owner: "", phone: "", rate: 0, deadline: 10 }
+  ];
+  const TEACHERS = {
+    "SportJugend e.V.": [
+      { id: "franziska", first: "Franziska", name: "Franziska Krug", when: "16:00–18:00", phone: "+491571565596" },
+    ],
+    "Hochland Zirkus e.V.": []
+  };
+
+  const state = { lang: "es", view: "month", org: ORGS[0].name, anchor: null };
+
+  /* ---------- textos (es-CL · de · en) ---------- */
+  const LOCALES = { es: "es-CL", de: "de-DE", en: "en-GB" };
+  const LANG_NAMES = { es: "Español (Chile)", de: "Deutsch", en: "English" };
+
+  const STR = {
+    es: {
+      org: "Asociación", orgNew: "Nombre de la asociación", orgPlace: "Escuela o sede (opcional)",
+      create: "Crear", addOrg: "+ Añadir otra asociación", noSchool: "Sin escuela",
+      lang: "Idioma", themeDark: "Cambiar a tema oscuro", themeLight: "Cambiar a tema claro",
+      prev: "Período anterior", next: "Período siguiente", viewLabel: "Vista",
+      views: { day: "Día", week: "Semana", month: "Mes" },
+      today: "Registrar hoy", todayTag: "hoy",
+      hours: "Horas", toReceive: "A recibir", noRate: "sin valor por hora",
+      classOne: "clase", classMany: "clases",
+      deadline: (day, mon) => "antes del " + day + " de " + mon + ".",
+      recent: "Últimos registros",
+      emptyRecent: (month) => "Sin clases en " + month,
+      noClass: "Sin clase", noHours: "Sin horas todavía", clear: "Sin clase / borrar",
+      chips: "Horas dictadas",
+      cfgTitle: "Configuración de la asociación", place: "Escuela o sede",
+      person: "Encargado", phone: "Teléfono", rateLabel: "Valor por hora que se recibe",
+      deadlineLabel: "Enviar antes del día",
+      deadlineHint: "Del mes siguiente. La regla es la misma todos los meses.",
+      cancel: "Cancelar", save: "Guardar", yearLabel: "Año",
+      cfgNoRate: "Sin valor por hora: las horas no se convierten en dinero todavía.",
+      wa: "Escribir por WhatsApp",
+      waChat: "Hablar por WhatsApp con",
+      waPrepared: "Reenviar el pedido por WhatsApp a",
+      waChatHint: (who) => "Abriría el chat con " + who + ", sin mensaje.",
+      waPreparedHint: (msg) => "Abriría WhatsApp con: \"" + msg + "\"",
+      waNote: (who, phone) => "Abriría WhatsApp de " + who + " · " + phone,
+      noPhone: "sin teléfono", close: "Cerrar", tapToLog: "Tocar para registrar horas",
+      settingsOf: (org) => "Configuración de " + org,
+      absentTitle: "No puedo asistir",
+      absentHint: "Pedir reemplazo por WhatsApp a un profesor disponible",
+      teachers: "Profesores disponibles",
+      noTeachers: "No hay profesores disponibles",
+      addTeacher: "Añadir contacto",
+      newName: "Nombre",
+      newWhen: "Horario",
+      outputTitle: "Salida · Excel",
+      outputHint: "El archivo del Verein tal cual: días del mes, horas, Bemerkung y el total Ges. Los meses sin horas van vacíos.",
+      outputDownload: "Descargar Excel",
+      outputSend: "Enviar a la Geschäftsstelle",
+      outputReady: (name) => "Listo: " + name,
+      outputShared: "Excel con las horas cargadas compartido.",
+      waSendLabel: "Se envía por WhatsApp",
+      waToLabel: "Para",
+      msg: (first, when) => "Hola " + first + ", ¿puedes cubrir la clase del " + when + "? Confírmame, por favor.",
+      msgNone: "Elige un profesor para ver el mensaje.",
+      send: "Enviar solicitud",
+      remove: "Quitar solicitud",
+      tagPendingOf: (t) => "Reemplazo solicitado a " + t,
+      tagCoveredOf: (t) => "Reemplazo confirmado: " + t,
+      absDay: (t) => "No puedo asistir · reemplazo pedido a " + t,
+      absDayTaken: (t, o) => "Reemplazo confirmado · " + t + " cubre a " + o,
+      replOpen: "Solicitudes de reemplazo",
+      replTitle: "Reemplazos",
+      replCount: (n) => (n === 1 ? "1 solicitud" : n + " solicitudes"),
+      replHint: "Pedidos por WhatsApp. La confirmación la da quien recibe; se puede cancelar mientras sigue pendiente.",
+      pending: "Pendiente",
+      taken: "Confirmado",
+      origLabel: "Original",
+      subLabel: "Reemplaza",
+      waiting: (t) => "Esperando que " + t + " confirme",
+      viewAs: (t) => "Ver como " + t,
+      backOwner: "Volver a mi vista",
+      acceptRepl: "Aceptar reemplazo",
+      asksCover: (o) => o + " te pide cubrir esta clase",
+      youCover: "Aceptaste cubrir esta clase",
+      withdraw: "Cancelar reemplazo",
+      requestedTo: "Pedido a",
+      takenBy: "Confirmado por",
+      replNone: "No hay reemplazos",
+      replNoneHint: "Cuando no puedes asistir, la solicitud aparece aquí."
+    },
+    de: {
+      org: "Verein", orgNew: "Vereinsname", orgPlace: "Schule oder Ort (optional)",
+      create: "Anlegen", addOrg: "+ Verein hinzufügen", noSchool: "Ohne Schule",
+      lang: "Sprache", themeDark: "Dunkles Design", themeLight: "Helles Design",
+      prev: "Vorheriger Zeitraum", next: "Nächster Zeitraum", viewLabel: "Ansicht",
+      views: { day: "Tag", week: "Woche", month: "Monat" },
+      today: "Heute eintragen", todayTag: "heute",
+      hours: "Stunden", toReceive: "Zu erhalten", noRate: "kein Stundensatz",
+      classOne: "Klasse", classMany: "Klassen",
+      deadline: (day, mon) => "bis zum " + day + ". " + mon + ".",
+      recent: "Letzte Einträge",
+      emptyRecent: (month) => "Keine Stunden im " + month,
+      noClass: "Kein Unterricht", noHours: "Noch keine Stunden", clear: "Kein Unterricht / löschen",
+      chips: "Gegebene Stunden",
+      cfgTitle: "Verein einstellen", place: "Schule oder Ort",
+      person: "Betreuerin", phone: "Telefon", rateLabel: "Stundensatz",
+      deadlineLabel: "Senden bis Tag",
+      deadlineHint: "Des Folgemonats. Die Regel gilt jeden Monat gleich.",
+      cancel: "Abbrechen", save: "Speichern", yearLabel: "Jahr",
+      cfgNoRate: "Kein Stundensatz: Stunden werden noch nicht zu Geld.",
+      wa: "Über WhatsApp schreiben",
+      waChat: "Per WhatsApp schreiben mit",
+      waPrepared: "Anfrage erneut per WhatsApp senden an",
+      waChatHint: (who) => "Würde den Chat mit " + who + " ohne Nachricht öffnen.",
+      waPreparedHint: (msg) => "Würde WhatsApp mit: \"" + msg + "\" öffnen",
+      waNote: (who, phone) => "Würde WhatsApp von " + who + " öffnen · " + phone,
+      noPhone: "kein Telefon", close: "Schließen", tapToLog: "Tippen, um Stunden einzutragen",
+      settingsOf: (org) => "Einstellungen von " + org,
+      absentTitle: "Ich kann nicht",
+      absentHint: "Vertretung per WhatsApp bei einer Lehrkraft anfragen",
+      teachers: "Verfügbare Trainer",
+      noTeachers: "Keine Trainer verfügbar",
+      addTeacher: "Kontakt hinzufügen",
+      newName: "Name",
+      newWhen: "Zeitfenster",
+      outputTitle: "Ausgabe · Excel",
+      outputHint: "Die Datei des Vereins wie sie ist: Monatstage, Stunden, Bemerkung und die Summe Ges. Monate ohne Stunden bleiben leer.",
+      outputDownload: "Excel herunterladen",
+      outputSend: "An die Geschäftsstelle senden",
+      outputReady: (name) => "Fertig: " + name,
+      outputShared: "Excel mit den eingetragenen Stunden geteilt.",
+      waSendLabel: "Geht per WhatsApp raus",
+      waToLabel: "An",
+      msg: (first, when) => "Hallo " + first + ", kannst du die Zirkusstunde am " + when + " übernehmen? Bitte kurz bestätigen.",
+      msgNone: "Wähle eine Lehrkraft, um die Nachricht zu sehen.",
+      send: "Anfrage senden",
+      remove: "Anfrage zurückziehen",
+      tagPendingOf: (t) => "Vertretung angefragt bei " + t,
+      tagCoveredOf: (t) => "Vertretung bestätigt: " + t,
+      absDay: (t) => "Kann nicht · Vertretung angefragt bei " + t,
+      absDayTaken: (t, o) => "Vertretung bestätigt · " + t + " vertritt " + o,
+      replOpen: "Vertretungsanfragen",
+      replTitle: "Vertretungen",
+      replCount: (n) => (n === 1 ? "1 Anfrage" : n + " Anfragen"),
+      replHint: "Per WhatsApp angefragt. Die Lehrkraft bestätigt; absagen geht nur solange offen.",
+      pending: "Offen",
+      taken: "Bestätigt",
+      origLabel: "Original",
+      subLabel: "Vertretung",
+      waiting: (t) => "Warte auf Bestätigung von " + t,
+      viewAs: (t) => "Als " + t + " ansehen",
+      backOwner: "Zurück zu meiner Ansicht",
+      acceptRepl: "Vertretung annehmen",
+      asksCover: (o) => o + " bittet dich, diese Stunde zu übernehmen",
+      youCover: "Du übernimmst diese Stunde",
+      withdraw: "Vertretung absagen",
+      requestedTo: "Angefragt bei",
+      takenBy: "Bestätigt von",
+      replNone: "Keine Vertretungen",
+      replNoneHint: "Wenn du nicht kannst, erscheint die Anfrage hier."
+    },
+    en: {
+      org: "Association", orgNew: "Association name", orgPlace: "School or venue (optional)",
+      create: "Create", addOrg: "+ Add another association", noSchool: "No school",
+      lang: "Language", themeDark: "Switch to dark theme", themeLight: "Switch to light theme",
+      prev: "Previous period", next: "Next period", viewLabel: "View",
+      views: { day: "Day", week: "Week", month: "Month" },
+      today: "Log today", todayTag: "today",
+      hours: "Hours", toReceive: "To receive", noRate: "no hourly rate",
+      classOne: "class", classMany: "classes",
+      deadline: (day, mon) => "before " + day + " " + mon + ".",
+      recent: "Recent entries",
+      emptyRecent: (month) => "No classes in " + month,
+      noClass: "No class", noHours: "No hours yet", clear: "No class / clear",
+      chips: "Hours taught",
+      cfgTitle: "Association settings", place: "School or venue",
+      person: "Contact", phone: "Phone", rateLabel: "Hourly rate received",
+      deadlineLabel: "Send before day",
+      deadlineHint: "Of the next month. The same rule every month.",
+      cancel: "Cancel", save: "Save", yearLabel: "Year",
+      cfgNoRate: "No hourly rate: hours do not turn into money yet.",
+      wa: "Message on WhatsApp",
+      waChat: "Chat on WhatsApp with",
+      waPrepared: "Resend the request on WhatsApp to",
+      waChatHint: (who) => "Would open the chat with " + who + ", no message.",
+      waPreparedHint: (msg) => "Would open WhatsApp with: \"" + msg + "\"",
+      waNote: (who, phone) => "Would open WhatsApp for " + who + " · " + phone,
+      noPhone: "no phone", close: "Close", tapToLog: "Tap to log hours",
+      settingsOf: (org) => "Settings for " + org,
+      absentTitle: "I can't attend",
+      absentHint: "Request a cover on WhatsApp from an available teacher",
+      teachers: "Available teachers",
+      noTeachers: "No teachers available",
+      addTeacher: "Add contact",
+      newName: "Name",
+      newWhen: "Hours",
+      outputTitle: "Output · Excel",
+      outputHint: "The Verein's own file: month days, hours, Bemerkung and the Ges. total. Months without hours stay empty.",
+      outputDownload: "Download Excel",
+      outputSend: "Send to the Geschäftsstelle",
+      outputReady: (name) => "Ready: " + name,
+      outputShared: "Excel with the logged hours was shared.",
+      waSendLabel: "Sends on WhatsApp",
+      waToLabel: "To",
+      msg: (first, when) => "Hi " + first + ", can you cover the circus class on " + when + "? Please confirm.",
+      msgNone: "Pick a teacher to see the message.",
+      send: "Send request",
+      remove: "Remove request",
+      tagPendingOf: (t) => "Cover requested from " + t,
+      tagCoveredOf: (t) => "Cover confirmed: " + t,
+      absDay: (t) => "Can't attend · cover requested from " + t,
+      absDayTaken: (t, o) => "Cover confirmed · " + t + " covers " + o,
+      replOpen: "Cover requests",
+      replTitle: "Covers",
+      replCount: (n) => (n === 1 ? "1 request" : n + " requests"),
+      replHint: "Requested on WhatsApp. The teacher confirms; you can cancel only while pending.",
+      pending: "Pending",
+      taken: "Confirmed",
+      origLabel: "Original",
+      subLabel: "Covers",
+      waiting: (t) => "Waiting for " + t + " to confirm",
+      viewAs: (t) => "View as " + t,
+      backOwner: "Back to my view",
+      acceptRepl: "Accept cover",
+      asksCover: (o) => o + " asks you to cover this class",
+      youCover: "You're covering this class",
+      withdraw: "Cancel cover",
+      requestedTo: "Requested from",
+      takenBy: "Confirmed by",
+      replNone: "No covers",
+      replNoneHint: "When you can't attend, the request shows up here."
+    }
+  };
+  const L = () => STR[state.lang];
+
+  /* ---------- banderas (SVG en línea) ---------- */
+  const FLAGS = {
+    es: '<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true" focusable="false"><rect width="20" height="14" fill="#fff"/><rect y="7" width="20" height="7" fill="#d52b1e"/><rect width="7" height="7" fill="#0039a6"/><path d="M3.5 1.6l.6 1.85h1.95L4.47 4.8l.6 1.85L3.5 5.5 1.93 6.65l.6-1.85L.95 3.45H2.9z" fill="#fff"/></svg>',
+    de: '<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true" focusable="false"><rect width="20" height="14" fill="#000"/><rect y="4.67" width="20" height="4.66" fill="#dd0000"/><rect y="9.33" width="20" height="4.67" fill="#ffce00"/></svg>',
+    en: '<svg class="flag" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true" focusable="false"><rect width="20" height="14" fill="#012169"/><path d="M0 0l20 14M20 0L0 14" stroke="#fff" stroke-width="2.9"/><path d="M0 0l20 14M20 0L0 14" stroke="#c8102e" stroke-width="1.1"/><path d="M10 0v14M0 7h20" stroke="#fff" stroke-width="4.6"/><path d="M10 0v14M0 7h20" stroke="#c8102e" stroke-width="2.6"/></svg>'
+  };
+  const TICK = '<svg class="tick" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="M5 12.6l4.4 4.4L19 7.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const SWAP = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 2.5 20 6l-3.5 3.5"/><path d="M3.5 11.5V10a4 4 0 0 1 4-4H20"/><path d="M7.5 21.5 4 18l3.5-3.5"/><path d="M20.5 12.5V14a4 4 0 0 1-4 4H4"/></svg>';
+  const WA_GLYPH = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="M12 2.9a9.1 9.1 0 0 0-7.8 13.7L3 21l4.5-1.2A9.1 9.1 0 1 0 12 2.9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.2 7.6c.3-.1.7 0 .9.3l.8 1.2c.1.2.1.5 0 .7l-.4.6c-.1.2-.1.4 0 .6.4.7 1 1.3 1.7 1.7.2.1.4.1.6 0l.6-.4c.2-.1.5-.1.7 0l1.2.8c.3.2.4.6.3.9-.2.6-.7 1.1-1.3 1.2-1 .2-2.5-.4-3.9-1.8s-2-2.9-1.8-3.9c.1-.6.6-1.1 1.2-1.3Z" fill="currentColor"/></svg>';
+
+  /* ---------- fechas y números ---------- */
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const parseKey = (k) => new Date(k + "T00:00:00Z");
+  const addDays = (d, n) => { const x = new Date(d.getTime()); x.setUTCDate(x.getUTCDate() + n); return x; };
+  const U = (y, m, d) => new Date(Date.UTC(y, m, d));
+  const startOfDay = (d) => U(d.getFullYear(), d.getMonth(), d.getDate());
+  const TODAY = startOfDay(new Date());
+  const todayKey = () => iso(TODAY);
+
+  const loc = () => LOCALES[state.lang];
+  const fmtIn = (d, opts) => new Intl.DateTimeFormat(loc(), opts).format(d);
+  const hoursFmt = (n) => new Intl.NumberFormat(loc(), { maximumFractionDigits: 1 }).format(n);
+  const eur = (n) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
+  const cap = (s) => s.charAt(0).toLocaleUpperCase(loc()) + s.slice(1);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  const monthYear = (d) => cap(fmtIn(d, { month: "long", year: "numeric" }));
+  const monthLong = (d) => cap(fmtIn(d, { month: "long" }));
+  const monShort = (d) => fmtIn(d, { month: "short" }).replace(/\.$/, "");
+  const mdShort = (d) => fmtIn(d, { day: "numeric", month: "short" });
+  const dayLong = (d) => cap(fmtIn(d, { weekday: "long", day: "numeric", month: "long" }));
+  const dayLongRaw = (d) => fmtIn(d, { weekday: "long", day: "numeric", month: "long" });
+  const weekdayLong = (d) => cap(fmtIn(d, { weekday: "long" }));
+  const weekdayShort = (d) => fmtIn(d, { weekday: "short" });
+  const dayShort = (d) => cap(fmtIn(d, { weekday: "short", day: "numeric", month: "short" }));
+
+  /* ---------- almacén y cálculos ---------- */
+  const store = () => (DATA[state.org] = DATA[state.org] || {});
+  const orgOf = () => ORGS.find((o) => o.name === state.org) || { name: state.org, place: "", person: "", phone: "", rate: 0, deadline: 10 };
+  const rateOf = () => orgOf().rate || 0;
+  const deadlineOf = () => orgOf().deadline || 10;
+  const metaOf = (o) => [o.place, o.person].filter(Boolean).join(" · ") || L().noSchool;
+  const ownerName = () => orgOf().owner || "—";
+  const orgMetaLine = () => [state.org, orgOf().place, orgOf().person].filter(Boolean).join(" · ");
+  const parseRate = (v) => {
+    const n = parseFloat(String(v).replace(",", ".").replace(/[^\d.]/g, ""));
+    return isFinite(n) && n > 0 ? n : 0;
+  };
+
+  function totals(start, end) {
+    let h = 0, n = 0;
+    for (let d = start; d <= end; d = addDays(d, 1)) {
+      const rec = store()[iso(d)];
+      if (rec && rec.h > 0) { h += rec.h; n += 1; }
+    }
+    return { h, n };
+  }
+  function yearHours() {
+    return Object.keys(store()).reduce((acc, k) => acc + (store()[k].h > 0 ? store()[k].h : 0), 0);
+  }
+  function setHours(k, v) {
+    const st = store();
+    if (v === 0) { delete st[k]; return; }
+    const prev = st[k] || {};
+    st[k] = { h: v };
+    if (prev.note) st[k].note = prev.note;
+  }
+
+  function periodRange(anchor) {
+    const a = anchor || state.anchor;
+    if (state.view === "day") return [a, a];
+    if (state.view === "week") {
+      const off = (a.getUTCDay() + 6) % 7;
+      const s = addDays(a, -off);
+      return [s, addDays(s, 6)];
+    }
+    return [U(a.getUTCFullYear(), a.getUTCMonth(), 1), U(a.getUTCFullYear(), a.getUTCMonth() + 1, 0)];
+  }
+  function periodTitleText() {
+    const r = periodRange();
+    if (state.view === "month") return monthYear(r[0]);
+    if (state.view === "week") return cap(mdShort(r[0]) + " – " + mdShort(r[1]));
+    return dayShort(r[0]);
+  }
+  function periodSubText(t) {
+    const r = periodRange();
+    const cls = t.n + " " + (t.n === 1 ? L().classOne : L().classMany);
+    if (state.view === "month") {
+      const next = U(r[0].getUTCFullYear(), r[0].getUTCMonth() + 1, 1);
+      return cls + " · " + L().deadline(deadlineOf(), monShort(next));
+    }
+    if (state.view === "week") return cls + " · " + hoursFmt(t.h) + " h";
+    return orgMetaLine();
+  }
+</script>
+<script>
+  /* ---------- referencias ---------- */
+  const $ = (id) => document.getElementById(id);
+  const orgSel = $("orgSel"), orgNameEl = $("orgName"), orgGear = $("orgGear");
+  const langBtn = $("langBtn"), langFlag = $("langFlag"), themeBtn = $("themeBtn");
+  const prevBtn = $("prevBtn"), nextBtn = $("nextBtn");
+  const periodTitle = $("periodTitle"), periodSub = $("periodSub");
+  const hoursLabel = $("hoursLabel"), moneyLabel = $("moneyLabel");
+  const totalHours = $("totalHours"), totalMoney = $("totalMoney"), totalDetail = $("totalDetail");
+  const monthView = $("monthView"), weekView = $("weekView"), dayView = $("dayView");
+  const dow = $("dow"), weeks = $("weeks"), weekList = $("weekList");
+  const dayKicker = $("dayKicker"), dayNum = $("dayNum"), dayMonth = $("dayMonth");
+  const dayStatus = $("dayStatus"), dayChips = $("dayChips"), dayNote = $("dayNote");
+  const recentTitle = $("recentTitle"), recent = $("recent");
+  const views = $("views"), viewDay = $("viewDay"), viewWeek = $("viewWeek"), viewMonth = $("viewMonth");
+  const todayBtn = $("todayBtn");
+  const orgPicker = $("picker"), pickerTitle = $("pickerTitle"), orgList = $("orgList");
+  const orgForm = $("orgForm"), orgNew = $("orgNew"), orgPlace = $("orgPlace");
+  const orgSave = $("orgSave"), orgAdd = $("orgAdd");
+  const langPicker = $("langPicker"), langTitle = $("langTitle"), langList = $("langList");
+  const config = $("config"), configTitle = $("configTitle");
+  const cfgOrgName = $("cfgOrgName"), cfgOrgMeta = $("cfgOrgMeta");
+  const cfgPlace = $("cfgPlace"), cfgPlaceLabel = $("cfgPlaceLabel");
+  const cfgPerson = $("cfgPerson"), cfgPersonLabel = $("cfgPersonLabel");
+  const cfgPhone = $("cfgPhone"), cfgPhoneLabel = $("cfgPhoneLabel");
+  const cfgRate = $("cfgRate"), cfgRateLabel = $("cfgRateLabel");
+  const cfgDay = $("cfgDay"), cfgDayLabel = $("cfgDayLabel"), cfgHint = $("cfgHint");
+  const cfgSum = $("cfgSum"), cfgCancel = $("cfgCancel"), cfgSave = $("cfgSave");
+  const cfgOutputTitle = $("cfgOutputTitle"), cfgOutputHint = $("cfgOutputHint");
+  const cfgDownload = $("cfgDownload"), cfgSend = $("cfgSend"), cfgOutputReady = $("cfgOutputReady");
+  const waBtn = $("waBtn"), waNote = $("waNote");
+  const scrim = $("scrim"), sheet = $("sheet"), sheetClose = $("sheetClose");
+  const sheetTitle = $("sheetTitle"), sheetMeta = $("sheetMeta"), sheetChips = $("sheetChips");
+  const absentToggle = $("absentToggle"), absentTitle = $("absentTitle"), absentHint = $("absentHint");
+  const absentPanel = $("absentPanel"), teacherLabel = $("teacherLabel"), teacherList = $("teacherList");
+  const waSendLabel = $("waSendLabel"), waBubble = $("waBubble"), waTo = $("waTo");
+  const absentCancel = $("absentCancel"), absentSend = $("absentSend"), absentRemove = $("absentRemove");
+  const absentStatus = $("absentStatus"), absentStatusChip = $("absentStatusChip"), absentStatusText = $("absentStatusText");
+  const replBtn = $("replBtn"), replBadge = $("replBadge"), replSheet = $("replacements");
+  const replTitle = $("replTitle"), replCount = $("replCount"), replHint = $("replHint"), replList = $("replList");
+
+  let sheetOpener = null, cfgTarget = null, cfgOpener = null, orgOpener = null, langOpener = null;
+  let sheetKey = null, pickedTeacher = null, absentOpen = false, replOpener = null, replViewAs = null;
+
+  /* ---------- textos fijos ---------- */
+  function paintStatic() {
+    const l = L();
+    document.documentElement.lang = state.lang;
+    orgNameEl.textContent = state.org;
+    const gearLabel = l.settingsOf(state.org);
+    orgGear.setAttribute("aria-label", gearLabel);
+    orgGear.title = gearLabel;
+    langBtn.setAttribute("aria-label", l.lang + ": " + LANG_NAMES[state.lang]);
+    langBtn.title = l.lang + ": " + LANG_NAMES[state.lang];
+    replBtn.setAttribute("aria-label", l.replOpen);
+    replBtn.title = l.replOpen;
+    replTitle.textContent = l.replTitle;
+
+    pickerTitle.textContent = l.org;
+    orgNew.placeholder = l.orgNew;
+    orgPlace.placeholder = l.orgPlace;
+    orgSave.textContent = l.create;
+    orgAdd.textContent = l.addOrg;
+    langTitle.textContent = l.lang;
+    langBtn.setAttribute("aria-expanded", String(!langPicker.hidden));
+
+    configTitle.textContent = l.cfgTitle;
+    cfgPlaceLabel.textContent = l.place;
+    cfgPersonLabel.textContent = l.person;
+    cfgPhoneLabel.textContent = l.phone;
+    cfgOutputTitle.textContent = l.outputTitle;
+    cfgOutputHint.textContent = l.outputHint;
+    cfgDownload.textContent = l.outputDownload;
+    cfgSend.textContent = l.outputSend;
+    cfgOutputReady.textContent = "";
+    cfgRateLabel.textContent = l.rateLabel;
+    cfgDayLabel.textContent = l.deadlineLabel;
+    cfgHint.textContent = l.deadlineHint;
+    cfgCancel.textContent = l.cancel;
+    cfgSave.textContent = l.save;
+    waBtn.setAttribute("aria-label", l.wa);
+    waBtn.title = l.wa;
+
+    hoursLabel.textContent = l.hours;
+    moneyLabel.textContent = l.toReceive;
+    recentTitle.textContent = l.recent;
+    views.setAttribute("aria-label", l.viewLabel);
+    viewDay.textContent = l.views.day;
+    viewWeek.textContent = l.views.week;
+    viewMonth.textContent = l.views.month;
+    todayBtn.textContent = l.today;
+    prevBtn.setAttribute("aria-label", l.prev);
+    nextBtn.setAttribute("aria-label", l.next);
+    sheetClose.setAttribute("aria-label", l.close);
+    scrim.setAttribute("aria-label", l.close);
+  }
+
+  function paintLangButton() {
+    langFlag.innerHTML = FLAGS[state.lang];
+  }
+
+  /* ---------- selector de asociación ---------- */
+  function paintOrgs() {
+    orgList.innerHTML = "";
+    ORGS.forEach((o) => {
+      const li = document.createElement("li");
+      li.setAttribute("role", "presentation");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pick";
+      b.setAttribute("role", "option");
+      b.setAttribute("aria-selected", String(o.name === state.org));
+      b.innerHTML = '<span class="pick-left"><span class="pick-name">' + esc(o.name) + "</span></span>" +
+        '<span class="pick-right">' + (o.name === state.org ? TICK : "") + "<small>" + esc(metaOf(o)) + "</small></span>";
+      b.addEventListener("click", () => { setOrg(o.name); closeOrgPicker(); });
+      li.appendChild(b);
+      orgList.appendChild(li);
+    });
+  }
+
+  function openOrgPicker() {
+    paintOrgs();
+    orgForm.hidden = true;
+    orgAdd.hidden = false;
+    orgOpener = document.activeElement;
+    orgPicker.hidden = false;
+    orgSel.setAttribute("aria-expanded", "true");
+    const current = orgList.querySelector('.pick[aria-selected="true"]') || orgList.querySelector(".pick");
+    if (current) current.focus();
+  }
+  function closeOrgPicker() {
+    orgPicker.hidden = true;
+    orgSel.setAttribute("aria-expanded", "false");
+    (orgOpener && orgOpener.focus ? orgOpener : orgSel).focus();
+  }
+  function setOrg(name) {
+    state.org = name;
+    render();
+  }
+
+  /* ---------- selector de idioma ---------- */
+  function paintLangList() {
+    langList.innerHTML = "";
+    Object.keys(LANG_NAMES).forEach((code) => {
+      const li = document.createElement("li");
+      li.setAttribute("role", "presentation");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pick";
+      b.setAttribute("role", "option");
+      b.setAttribute("aria-lang", code);
+      b.setAttribute("aria-selected", String(code === state.lang));
+      b.innerHTML = '<span class="pick-left"><span class="pick-flag">' + FLAGS[code] + "</span>" +
+        '<span class="pick-name">' + esc(LANG_NAMES[code]) + "</span></span>" +
+        '<span class="pick-right">' + (code === state.lang ? TICK : "") + "</span>";
+      b.addEventListener("click", () => setLang(code));
+      li.appendChild(b);
+      langList.appendChild(li);
+    });
+  }
+  function openLangPicker() {
+    paintLangList();
+    langOpener = document.activeElement;
+    langPicker.hidden = false;
+    langBtn.setAttribute("aria-expanded", "true");
+    const current = langList.querySelector('.pick[aria-selected="true"]') || langList.querySelector(".pick");
+    if (current) current.focus();
+  }
+  function closeLangPicker() {
+    langPicker.hidden = true;
+    langBtn.setAttribute("aria-expanded", "false");
+    (langOpener && langOpener.focus ? langOpener : langBtn).focus();
+  }
+  function setLang(code) {
+    state.lang = code;
+    closeLangPicker();
+    paintLangButton();
+    render();
+  }
+
+  /* ---------- configuración ---------- */
+  function paintCfgSum() {
+    const l = L();
+    const rate = parseRate(cfgRate.value);
+    if (rate <= 0) { cfgSum.textContent = l.cfgNoRate; return; }
+    const monthTotals = totals(U(TODAY.getUTCFullYear(), TODAY.getUTCMonth(), 1), U(TODAY.getUTCFullYear(), TODAY.getUTCMonth() + 1, 0));
+    const year = yearHours();
+    cfgSum.textContent = monthLong(TODAY) + " · " + hoursFmt(monthTotals.h) + " h × " + eur(rate) + " = " + eur(monthTotals.h * rate) +
+      "\n" + l.yearLabel + " " + hoursFmt(year) + " h = " + eur(year * rate);
+  }
+  function openConfig(name) {
+    cfgTarget = name;
+    cfgOpener = document.activeElement;
+    const o = ORGS.find((x) => x.name === name) || { name: name, place: "", person: "", phone: "", rate: 0, deadline: 10 };
+    cfgOrgName.textContent = o.name;
+    cfgOrgMeta.textContent = metaOf(o);
+    cfgPlace.value = o.place || "";
+    cfgPerson.value = o.person || "";
+    cfgPhone.value = o.phone || "";
+    cfgRate.value = o.rate ? hoursFmt(o.rate) : "";
+    cfgDay.value = String(o.deadline || 10);
+    waNote.textContent = "";
+    paintCfgSum();
+    config.hidden = false;
+    cfgPerson.focus();
+  }
+  function closeConfig() {
+    config.hidden = true;
+    (cfgOpener && cfgOpener.focus ? cfgOpener : orgSel).focus();
+  }
+  function saveConfig() {
+    const o = ORGS.find((x) => x.name === cfgTarget);
+    if (o) {
+      o.place = cfgPlace.value.trim();
+      o.person = cfgPerson.value.trim();
+      o.phone = cfgPhone.value.trim();
+      o.rate = parseRate(cfgRate.value);
+      const day = parseInt(cfgDay.value, 10);
+      o.deadline = isFinite(day) ? Math.min(28, Math.max(1, day)) : 10;
+    }
+    closeConfig();
+    render();
+  }
+
+  /* ---------- fichas de horas ---------- */
+  function paintChips(container, rec, onPick) {
+    container.innerHTML = "";
+    container.setAttribute("aria-label", L().chips);
+    [1, 1.5, 2, 3].forEach((v) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.dataset.v = String(v);
+      b.textContent = hoursFmt(v) + " h";
+      b.setAttribute("aria-pressed", String(!!rec && rec.h === v));
+      b.addEventListener("click", () => onPick(v));
+      container.appendChild(b);
+    });
+    const w = document.createElement("button");
+    w.type = "button";
+    w.className = "chip wide";
+    w.dataset.v = "0";
+    w.textContent = L().clear;
+    w.setAttribute("aria-pressed", String(!rec || !rec.h));
+    w.addEventListener("click", () => onPick(0));
+    container.appendChild(w);
+  }
+
+  /* ---------- hoja de horas ---------- */
+  function openSheet(k) {
+    const d = parseKey(k);
+    const rec = store()[k];
+    sheetKey = k;
+    sheetOpener = document.activeElement;
+    const list = TEACHERS[state.org] || [];
+    absentOpen = !!(rec && rec.absence);
+    pickedTeacher = absentOpen ? list.find((t) => t.name === rec.absence.teacher) || null : null;
+    sheetTitle.textContent = dayLong(d);
+    sheetMeta.textContent = orgMetaLine();
+    paintChips(sheetChips, rec, (v) => { setHours(k, v); closeSheet(); });
+    paintAbsent();
+    scrim.hidden = false;
+    sheet.hidden = false;
+    const pressed = sheetChips.querySelector('.chip[aria-pressed="true"]');
+    (pressed || sheetChips.querySelector(".chip")).focus();
+  }
+
+  function paintAbsent() {
+    const l = L();
+    absentPanel.hidden = !absentOpen;
+    absentToggle.setAttribute("aria-expanded", String(absentOpen));
+    absentTitle.textContent = l.absentTitle;
+    absentHint.textContent = l.absentHint;
+    teacherLabel.textContent = l.teachers;
+    waSendLabel.textContent = l.waSendLabel;
+    absentCancel.textContent = l.cancel;
+    absentSend.textContent = l.send;
+    absentRemove.textContent = l.remove;
+    const a = sheetKey && store()[sheetKey] ? store()[sheetKey].absence : null;
+    absentStatus.hidden = !a;
+    if (a) {
+      const taken = a.status === "taken";
+      absentStatusChip.textContent = taken ? l.taken : l.pending;
+      absentStatusChip.className = "st " + (taken ? "st-taken" : "st-req");
+      absentStatusText.textContent = (taken ? l.takenBy : l.requestedTo) + " " + a.teacher;
+    }
+    paintTeachers();
+    paintPreview();
+  }
+
+  function paintTeachers() {
+    paintAddTeacher();
+    const list = TEACHERS[state.org] || [];
+    teacherList.innerHTML = "";
+    if (!list.length) {
+      const li = document.createElement("li");
+      li.className = "teachers-empty";
+      li.textContent = L().noTeachers;
+      teacherList.appendChild(li);
+      return;
+    }
+    list.forEach((t) => {
+      const li = document.createElement("li");
+      li.setAttribute("role", "presentation");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "teacher";
+      b.setAttribute("role", "radio");
+      b.dataset.id = t.id;
+      b.setAttribute("aria-checked", String(!!pickedTeacher && pickedTeacher.id === t.id));
+      b.innerHTML = '<span><span class="t-name">' + esc(t.name) + '</span>' +
+        '<span class="t-meta">' + esc(t.when) + '</span>' +
+        '<span class="t-phone">' + esc(t.phone) + "</span></span>" +
+        '<span class="t-radio" aria-hidden="true"></span>';
+      b.addEventListener("click", () => {
+        pickedTeacher = t;
+        paintTeachers();
+        paintPreview();
+      });
+      li.appendChild(b);
+      teacherList.appendChild(li);
+    });
+  }
+
+  // Alta de contacto: el artboard muestra el flujo completo, no un botón muerto.
+  function paintAddTeacher() {
+    const l = L();
+    const set = (id, value) => { const el = $(id); if (el) el.textContent = value; };
+    set("addTeacherText", l.addTeacher);
+    set("newTeacherNameLabel", l.newName);
+    set("newTeacherWhenLabel", l.newWhen);
+    set("newTeacherPhoneLabel", l.phone);
+    set("newTeacherCancel", l.cancel);
+    set("newTeacherSave", l.save);
+  }
+
+  const addTeacherBtn = $("addTeacher");
+  const addTeacherForm = $("teacherForm");
+
+  function resetTeacherForm() {
+    addTeacherForm.hidden = true;
+    addTeacherBtn.setAttribute("aria-expanded", "false");
+    ["newTeacherName", "newTeacherWhen", "newTeacherPhone"].forEach((id) => { $(id).value = ""; });
+  }
+
+  addTeacherBtn.addEventListener("click", () => {
+    const opening = addTeacherForm.hidden;
+    addTeacherForm.hidden = !opening;
+    addTeacherBtn.setAttribute("aria-expanded", String(opening));
+    if (opening) $("newTeacherName").focus();
+  });
+
+  $("newTeacherCancel").addEventListener("click", resetTeacherForm);
+
+  // Los dos botones de salida del panel de ajustes, como en la app.
+  cfgDownload.addEventListener("click", () => {
+    cfgOutputReady.textContent = L().outputReady("Abrechnung ÜL-Geld 2026.xlsx");
+  });
+  cfgSend.addEventListener("click", () => {
+    cfgOutputReady.textContent = L().outputShared;
+  });
+
+  $("newTeacherSave").addEventListener("click", () => {
+    const name = $("newTeacherName").value.trim();
+    if (!name) { $("newTeacherName").focus(); return; }
+    const l = L();
+    const list = TEACHERS[state.org] || (TEACHERS[state.org] = []);
+    const teacher = {
+      id: "teacher-" + (list.length + 1),
+      first: name.split(" ")[0],
+      name,
+      when: $("newTeacherWhen").value.trim() || "—",
+      phone: $("newTeacherPhone").value.trim() || l.noPhone,
+    };
+    list.push(teacher);
+    pickedTeacher = teacher;
+    resetTeacherForm();
+    paintTeachers();
+    paintPreview();
+  });
+
+  function paintPreview() {
+    const l = L();
+    const d = parseKey(sheetKey);
+    waBubble.textContent = pickedTeacher
+      ? l.msg(pickedTeacher.first, dayLongRaw(d))
+      : l.msgNone;
+    waTo.textContent = pickedTeacher ? l.waToLabel + " " + pickedTeacher.phone : "";
+    absentSend.disabled = !pickedTeacher;
+    absentRemove.hidden = !(store()[sheetKey] && store()[sheetKey].absence);
+  }
+
+  function sendAbsence() {
+    if (!pickedTeacher) return;
+    store()[sheetKey] = { absence: { teacher: pickedTeacher.name, phone: pickedTeacher.phone, status: "requested" } };
+    closeSheet();
+  }
+
+  function pendingReplCount() {
+    const st = store();
+    return Object.keys(st).filter((k) => st[k].absence && st[k].absence.status !== "taken").length;
+  }
+
+  function openReplacements() {
+    replOpener = document.activeElement;
+    replViewAs = null;
+    paintReplacements();
+    replSheet.hidden = false;
+    const first = replList.querySelector("button");
+    if (first) first.focus();
+  }
+
+  function closeReplacements() {
+    replSheet.hidden = true;
+    (replOpener && replOpener.focus ? replOpener : replBtn).focus();
+  }
+
+  function paintReplacements() {
+    const l = L();
+    const keys = Object.keys(store()).filter((k) => store()[k].absence).sort();
+    replTitle.textContent = l.replTitle;
+    replCount.textContent = l.replCount(keys.length);
+    replHint.textContent = l.replHint;
+    replList.innerHTML = "";
+    if (!keys.length) {
+      replList.innerHTML = '<li class="repl-empty"><b>' + esc(l.replNone) + "</b>" + esc(l.replNoneHint) + "</li>";
+      return;
+    }
+    keys.forEach((k) => {
+      const a = store()[k].absence;
+      const taken = a.status === "taken";
+      const asTeacher = replViewAs === k;
+      const d = parseKey(k);
+      const li = document.createElement("li");
+      li.className = "repl" + (taken ? " taken" : "") + (asTeacher ? " ast" : "");
+      const head = '<div class="repl-head"><span class="repl-date">' + esc(cap(mdShort(d))) + "</span>" +
+        '<span class="st ' + (taken ? "st-taken" : "st-req") + '">' + esc(taken ? l.taken : l.pending) + "</span></div>";
+      const body = asTeacher
+        ? '<p class="repl-line"><b>' + esc(taken ? l.youCover : l.asksCover(ownerName())) + "</b><span>" +
+          esc(dayShort(d) + (orgOf().place ? " · " + orgOf().place : "")) + "</span></p>"
+        : '<p class="repl-line"><b>' + esc(l.origLabel + ": " + ownerName()) + "</b>" +
+          "<span>" + esc(l.subLabel + ": " + a.teacher) + "</span></p>" +
+          '<p class="repl-meta"><span>' + esc(a.phone) + "</span>" +
+          '<button class="wa-mini" type="button">' + WA_GLYPH + "</button></p>" +
+          '<p class="wa-hint" aria-live="polite"></p>' +
+          '<p class="repl-wait">' + esc(taken ? l.takenBy + " " + a.teacher : l.waiting(a.teacher.split(" ")[0])) + "</p>";
+      li.innerHTML = head + body;
+      const waBtn = li.querySelector(".wa-mini");
+      if (waBtn) {
+        const waHint = li.querySelector(".wa-hint");
+        const waLabel = (taken ? l.waChat : l.waPrepared) + " " + a.teacher;
+        waBtn.setAttribute("aria-label", waLabel);
+        waBtn.title = waLabel;
+        waBtn.addEventListener("click", () => {
+          waHint.textContent = taken
+            ? l.waChatHint(a.teacher)
+            : l.waPreparedHint(l.msg(a.teacher.split(" ")[0], dayLongRaw(d)));
+        });
+      }
+      const actions = document.createElement("div");
+      actions.className = "repl-actions";
+      if (asTeacher) {
+        const accept = document.createElement("button");
+        accept.type = "button";
+        if (taken) {
+          accept.className = "drop";
+          accept.textContent = l.withdraw;
+          accept.addEventListener("click", () => {
+            a.status = "requested";
+            replViewAs = null;
+            paintReplacements();
+            render();
+          });
+        } else {
+          accept.className = "take";
+          accept.textContent = l.acceptRepl;
+          accept.addEventListener("click", () => {
+            a.status = "taken";
+            replViewAs = null;
+            paintReplacements();
+            render();
+          });
+        }
+        const back = document.createElement("button");
+        back.type = "button";
+        back.textContent = l.backOwner;
+        back.addEventListener("click", () => {
+          replViewAs = null;
+          paintReplacements();
+        });
+        actions.appendChild(accept);
+        actions.appendChild(back);
+        li.appendChild(actions);
+      } else {
+        // DEMO ONLY: "Ver como X" simula la sesión del profesor dentro de este
+        // artboard de una sola sesión. Con inicio de sesión real cada rol ve
+        // solo lo suyo y este botón se elimina (comentario vi9gagtu).
+        const asT = document.createElement("button");
+        asT.type = "button";
+        asT.textContent = l.viewAs(a.teacher.split(" ")[0]);
+        asT.addEventListener("click", () => {
+          replViewAs = k;
+          paintReplacements();
+        });
+        actions.appendChild(asT);
+        if (!taken) {
+          const drop = document.createElement("button");
+          drop.type = "button";
+          drop.className = "drop";
+          drop.textContent = l.cancel;
+          drop.addEventListener("click", () => {
+            delete store()[k];
+            replViewAs = null;
+            paintReplacements();
+            render();
+          });
+          actions.appendChild(drop);
+        }
+        li.appendChild(actions);
+      }
+      replList.appendChild(li);
+    });
+  }
+
+  function removeAbsence() {
+    delete store()[sheetKey];
+    closeSheet();
+  }
+  function closeSheet() {
+    sheet.hidden = true;
+    scrim.hidden = true;
+    sheetKey = null;
+    pickedTeacher = null;
+    absentOpen = false;
+    render();
+    if (sheetOpener && sheetOpener.focus) sheetOpener.focus();
+  }
+
+  /* ---------- vistas ---------- */
+  function renderMonth() {
+    const y = state.anchor.getUTCFullYear(), m = state.anchor.getUTCMonth();
+    const firstOfMonth = U(y, m, 1);
+    const gridStart = addDays(firstOfMonth, -((firstOfMonth.getUTCDay() + 6) % 7));
+    dow.innerHTML = "";
+    for (let i = 0; i < 7; i++) {
+      const s = document.createElement("span");
+      s.textContent = fmtIn(addDays(gridStart, i), { weekday: "short" }).replace(/\.$/, "");
+      dow.appendChild(s);
+    }
+    weeks.innerHTML = "";
+    for (let w = 0; w < 6; w++) {
+      const row = document.createElement("div");
+      row.className = "week";
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(gridStart, w * 7 + i);
+        const k = iso(d);
+        const rec = store()[k];
+        const inMonth = d.getUTCMonth() === m;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const taken = !!(rec && rec.absence && rec.absence.status === "taken");
+        btn.className = "day" + (inMonth ? "" : " out") + (rec && rec.h > 0 ? " filled" : "") +
+          (rec && rec.absence ? (taken ? " taken" : " off") : "") +
+          (k === todayKey() ? " today" : "") + (rec && rec.note ? " note" : "");
+        const stateLabel = rec && rec.absence
+          ? ", " + (taken ? L().tagCoveredOf(rec.absence.teacher) : L().tagPendingOf(rec.absence.teacher))
+          : rec && rec.h > 0 ? ", " + hoursFmt(rec.h) + " h" : ", " + L().noHours;
+        btn.setAttribute("aria-label", dayLong(d) + stateLabel);
+        btn.title = L().tapToLog;
+        btn.innerHTML = '<span class="n">' + d.getUTCDate() + "</span>" +
+          (rec && rec.h > 0 ? '<span class="h">' + hoursFmt(rec.h) + "</span>"
+            : taken ? '<span class="h">' + SWAP + "</span>" : "");
+        if (rec && (rec.h > 0 || rec.note || rec.absence)) {
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          dot.setAttribute("aria-hidden", "true");
+          btn.appendChild(dot);
+        }
+        btn.addEventListener("click", () => openSheet(k));
+        row.appendChild(btn);
+      }
+      weeks.appendChild(row);
+    }
+  }
+
+  function renderWeek() {
+    const r = periodRange();
+    weekList.innerHTML = "";
+    for (let d = r[0]; d <= r[1]; d = addDays(d, 1)) {
+      const k = iso(d);
+      const rec = store()[k];
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      const taken = !!(rec && rec.absence && rec.absence.status === "taken");
+      b.className = "wk" + (rec && rec.h > 0 ? " filled" : "") +
+        (rec && rec.absence ? (taken ? " taken" : " off") : "") +
+        (k === todayKey() ? " today" : "");
+      const wkLabel = rec && rec.absence
+        ? ", " + (taken ? L().tagCoveredOf(rec.absence.teacher) : L().tagPendingOf(rec.absence.teacher))
+        : rec && rec.h > 0 ? ", " + hoursFmt(rec.h) + " h" : ", " + L().noHours;
+      b.setAttribute("aria-label", dayLong(d) + wkLabel);
+      b.innerHTML = '<span class="wk-day"><b>' + cap(weekdayShort(d)) + " " + d.getUTCDate() + "." +
+        (k === todayKey() ? '<span class="wk-today">' + L().todayTag + "</span>" : "") + "</b>" +
+        (rec && rec.absence
+          ? '<small class="' + (taken ? "wk-taken" : "wk-off") + '">' +
+            esc(taken ? L().tagCoveredOf(rec.absence.teacher) : L().tagPendingOf(rec.absence.teacher)) + "</small>"
+          : rec && rec.note ? "<small>" + esc(rec.note) + "</small>" : "") + "</span>" +
+        '<span class="wk-h' + (rec && rec.h > 0 ? "" : " wk-none") + '">' +
+        (rec && rec.h > 0 ? hoursFmt(rec.h) + " h" : "—") + "</span>";
+      b.addEventListener("click", () => openSheet(k));
+      li.appendChild(b);
+      weekList.appendChild(li);
+    }
+  }
+
+  function renderDay() {
+    const d = state.anchor, k = iso(d), rec = store()[k];
+    dayKicker.textContent = k === todayKey() ? L().todayTag : weekdayLong(d);
+    dayNum.textContent = String(d.getUTCDate());
+    dayMonth.textContent = fmtIn(d, { month: "long", year: "numeric" });
+    dayStatus.textContent = rec && rec.absence
+      ? (rec.absence.status === "taken"
+        ? L().absDayTaken(rec.absence.teacher, ownerName())
+        : L().absDay(rec.absence.teacher))
+      : rec && rec.h > 0
+        ? hoursFmt(rec.h) + " h · " + (rateOf() > 0 ? eur(rec.h * rateOf()) : L().noRate)
+        : L().noHours;
+    dayNote.hidden = !(rec && rec.note);
+    dayNote.textContent = rec && rec.note ? rec.note : "";
+    paintChips(dayChips, rec, (v) => {
+      setHours(k, v);
+      render();
+      const chip = dayChips.querySelector('.chip[data-v="' + v + '"]');
+      if (chip) chip.focus();
+    });
+  }
+
+  function renderRecent() {
+    const y = state.anchor.getUTCFullYear(), m = state.anchor.getUTCMonth();
+    const keys = Object.keys(store()).filter((k) => {
+      const d = parseKey(k);
+      const rec = store()[k];
+      return d.getUTCFullYear() === y && d.getUTCMonth() === m && (rec.h > 0 || !!rec.absence);
+    }).sort().reverse();
+    if (!keys.length) {
+      recent.innerHTML = '<li class="empty">' + esc(L().emptyRecent(fmtIn(state.anchor, { month: "long" }))) + "</li>";
+      return;
+    }
+    recent.innerHTML = keys.slice(0, 6).map((k) => {
+      const d = parseKey(k);
+      const rec = store()[k];
+      const tag = rec.absence
+        ? (rec.absence.status === "taken" ? L().tagCoveredOf(rec.absence.teacher) : L().tagPendingOf(rec.absence.teacher))
+        : rec.note || "";
+      const stateClass = rec.absence
+        ? (rec.absence.status === "taken" ? " st-taken" : " st-req")
+        : "";
+      return '<li><span class="d"><b>' + d.getUTCDate() + ". " + weekdayShort(d) + "</b>" +
+        (tag ? '<span class="tag' + stateClass + '">' + esc(tag) + "</span>" : "") + "</span>" +
+        '<span class="h' + (rec.h > 0 ? "" : " h-none") + '">' + (rec.h > 0 ? hoursFmt(rec.h) + " h" : "—") + "</span></li>";
+    }).join("");
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    paintStatic();
+    paintLangButton();
+    const r = periodRange();
+    const t = totals(r[0], r[1]);
+    const rate = rateOf();
+    periodTitle.textContent = periodTitleText();
+    periodSub.textContent = periodSubText(t);
+    totalHours.textContent = hoursFmt(t.h) + " h";
+    totalMoney.textContent = rate > 0 ? eur(t.h * rate) : "—";
+    totalDetail.textContent = rate > 0 ? eur(rate) + " / h" : L().noRate;
+
+    monthView.hidden = state.view !== "month";
+    weekView.hidden = state.view !== "week";
+    dayView.hidden = state.view !== "day";
+    [viewDay, viewWeek, viewMonth].forEach((b) => {
+      b.setAttribute("aria-checked", String(b.dataset.view === state.view));
+    });
+
+    if (state.view === "month") renderMonth();
+    else if (state.view === "week") renderWeek();
+    else renderDay();
+    renderRecent();
+
+    const pending = pendingReplCount();
+    replBadge.hidden = pending === 0;
+    replBadge.textContent = String(pending);
+    replBtn.setAttribute("aria-label", L().replOpen + (pending ? " · " + pending : ""));
+  }
+
+  function setView(v) {
+    if (state.view === v) return;
+    state.view = v;
+    render();
+    const b = document.querySelector('.view[data-view="' + v + '"]');
+    if (b) b.focus();
+  }
+  function shift(dir) {
+    if (state.view === "month") {
+      const a = state.anchor;
+      state.anchor = U(a.getUTCFullYear(), a.getUTCMonth() + dir, 1);
+    } else if (state.view === "week") {
+      state.anchor = addDays(state.anchor, 7 * dir);
+    } else {
+      state.anchor = addDays(state.anchor, dir);
+    }
+    render();
+  }
+
+  /* ---------- tema ---------- */
+  function setTheme(dark) {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    themeBtn.setAttribute("aria-pressed", String(dark));
+    const label = dark ? L().themeLight : L().themeDark;
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.title = label;
+  }
+
+  /* ---------- eventos ---------- */
+  orgSel.addEventListener("click", openOrgPicker);
+  orgPicker.addEventListener("click", (e) => { if (e.target === orgPicker) closeOrgPicker(); });
+  langBtn.addEventListener("click", () => { if (langPicker.hidden) openLangPicker(); else closeLangPicker(); });
+  langPicker.addEventListener("click", (e) => { if (e.target === langPicker) closeLangPicker(); });
+
+  orgAdd.addEventListener("click", () => {
+    orgForm.hidden = false;
+    orgAdd.hidden = true;
+    orgNew.value = "";
+    orgPlace.value = "";
+    orgNew.focus();
+  });
+  function saveOrg() {
+    const name = orgNew.value.trim();
+    if (!name) { orgNew.focus(); return; }
+    if (!ORGS.some((o) => o.name === name)) {
+      ORGS.push({ name: name, place: orgPlace.value.trim(), person: "", phone: "", rate: 0, deadline: 10 });
+    }
+    orgForm.hidden = true;
+    orgAdd.hidden = false;
+    state.org = name;
+    closeOrgPicker();
+    render();
+  }
+  orgSave.addEventListener("click", saveOrg);
+  [orgNew, orgPlace].forEach((el) => {
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); saveOrg(); }
+    });
+  });
+
+  orgGear.addEventListener("click", () => openConfig(state.org));
+  replBtn.addEventListener("click", () => {
+    if (replSheet.hidden) openReplacements();
+    else closeReplacements();
+  });
+  replSheet.addEventListener("click", (e) => { if (e.target === replSheet) closeReplacements(); });
+  $("rateBtn").addEventListener("click", () => openConfig(state.org));
+  cfgCancel.addEventListener("click", closeConfig);
+  cfgSave.addEventListener("click", saveConfig);
+  cfgRate.addEventListener("input", paintCfgSum);
+  config.addEventListener("click", (e) => { if (e.target === config) closeConfig(); });
+  waBtn.addEventListener("click", () => {
+    waNote.textContent = L().waNote(cfgPerson.value.trim() || "—", cfgPhone.value.trim() || L().noPhone);
+  });
+
+  prevBtn.addEventListener("click", () => shift(-1));
+  nextBtn.addEventListener("click", () => shift(1));
+  [viewDay, viewWeek, viewMonth].forEach((b) => {
+    b.addEventListener("click", () => setView(b.dataset.view));
+  });
+  views.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const order = ["day", "week", "month"];
+    const i = order.indexOf(state.view);
+    const next = order[(i + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
+    e.preventDefault();
+    setView(next);
+  });
+  todayBtn.addEventListener("click", () => {
+    state.anchor = TODAY;
+    render();
+    if (state.view === "day") {
+      const chip = dayChips.querySelector('.chip[aria-pressed="true"]') || dayChips.querySelector(".chip");
+      if (chip) chip.focus();
+    } else {
+      openSheet(iso(TODAY));
+    }
+  });
+
+  sheetClose.addEventListener("click", closeSheet);
+  absentToggle.addEventListener("click", () => {
+    absentOpen = !absentOpen;
+    paintAbsent();
+    if (absentOpen) {
+      const first = teacherList.querySelector(".teacher");
+      if (first) first.focus();
+    } else {
+      absentToggle.focus();
+    }
+  });
+  absentCancel.addEventListener("click", closeSheet);
+  absentSend.addEventListener("click", sendAbsence);
+  absentRemove.addEventListener("click", removeAbsence);
+  teacherList.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const items = [...teacherList.querySelectorAll(".teacher")];
+    const i = items.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+  });
+  scrim.addEventListener("click", closeSheet);
+  themeBtn.addEventListener("click", () => {
+    setTheme(document.documentElement.dataset.theme !== "dark");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!sheet.hidden) closeSheet();
+    else if (!config.hidden) closeConfig();
+    else if (!replSheet.hidden) closeReplacements();
+    else if (!orgPicker.hidden) closeOrgPicker();
+    else if (!langPicker.hidden) closeLangPicker();
+  });
+
+  /* ---------- arranque ---------- */
+  state.anchor = TODAY;
+  setTheme(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  render();
+</script>
+</body>
+</html>

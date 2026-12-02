@@ -1,0 +1,84 @@
+{
+  "title": "Zirkus-Stunden — registro de horas para SportJugend e.V.",
+  "brief": "App de celular (acceso directo en pantalla de inicio) para reemplazar la hoja 'Abrechnung ÜL-Geld' al registrar las clases de circo para niños en SportJugend e.V. / 30. Grundschule con Jule: marcar los días dictados en segundos, agrupar por asociación en pestañas, ver el resumen del mes y preparar el envío del formulario antes del día 10. La salida siempre es el mismo archivo original (Tabelle1: días 1–31 × Jan–Dez, columna N Bemerkung, fila 34 Ges.), no un archivo nuevo.",
+  "artboards": [
+    {
+      "file": "01-semana-toque.html",
+      "title": "Semana a un toque",
+      "tradeoff": "Registrar cuesta dos toques y el mes entero entra en una pantalla; un solo selector abajo cambia entre día, semana y mes y las flechas junto al título mueven el período. Se pierde detalle por clase (horario, grupo, notas largas).",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "02-mes-abrechnung.html",
+      "title": "Mes + Abrechnung",
+      "tradeoff": "La lista del mes es literalmente la del formulario del Verein, así que el cierre mensual es inmediato; cada alta necesita un toque extra en el stepper.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "03-hoy-proxima.html",
+      "title": "Hoy y próxima clase",
+      "tradeoff": "Guía la rutina y evita el olvido con la clase de hoy y el vencimiento del día 10 al frente; menos control cuando hay que corregir varias semanas de una vez.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "04-hoja-excel.html",
+      "title": "La hoja, tal cual",
+      "tradeoff": "La app es el Excel: se ve la grilla real (Tag × Jan–Dez, Bem., Ges.) y cada celda con su dirección A1, así nunca hay que rearmar nada ni exportar otro archivo. A cambio, la pantalla es densa y las notas largas solo se leen en el globo de la celda.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "05-responsivo.html",
+      "title": "Tres tamaños",
+      "tradeoff": "Muestra el mismo diseño a 390, 834 y 1280 con sus reglas por ancho; el móvil queda idéntico al artboard 01 y todo lo nuevo vive desde 720 px. A cambio, en el tablero conviven tres dispositivos a escala y no se ve la interacción real.",
+      "width": 1440,
+      "height": 1080
+    },
+    {
+      "file": "06-acceso.html",
+      "title": "Acceso",
+      "tradeoff": "Parte la pantalla en marca + formulario: el argumento se lee antes de pedir credenciales. A cambio, en móvil todo se apila y la marca queda arriba, fuera de vista al escribir.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "07-landing.html",
+      "title": "Landing",
+      "tradeoff": "Presenta la app a quien no la conoce (problema, tres pasos, para quién) y termina en el acceso; es una página larga, pensada para scroll.",
+      "width": 1440,
+      "height": 2736
+    },
+    {
+      "file": "08-cuenta.html",
+      "title": "Cuenta del usuario (avatar)",
+      "tradeoff": "Identidad visible y salida siempre a un toque; a cambio ocupa un icono más en la barra y el menú duplica el acceso a Ajustes.",
+      "width": 1440,
+      "height": 1080
+    },
+    {
+      "file": "09-horas-custom.html",
+      "title": "Horas a medida",
+      "tradeoff": "Las cantidades fijas (1 / 1,5 / 2 / 3 h) siguen a un toque y la cantidad libre es un chip más de la misma fila que abre un campo numérico con confirmación: registrar sigue costando dos toques en lo habitual, y sólo lo raro pide teclado. A cambio, la fila del diálogo gana un control y un estado abierto que ocupa el ancho entero.",
+      "width": 1440,
+      "height": 1080
+    },
+    {
+      "file": "10-icono.html",
+      "title": "Icono de la app — tres direcciones",
+      "tradeoff": "Tres iconos completos en un tablero —monograma Z (con dos variantes), marca de horas y aro de circo—, cada uno con tamaños reales 180/120/60/32, la prueba de la máscara del 40 %, dos tiras de pantalla de inicio y su compromiso. A cambio, el tablero no rasteriza nada: hay que elegir una dirección antes de tener los PNG.",
+      "width": 1440,
+      "height": 5500
+    },
+    {
+      "file": "11-icono-circo.html",
+      "title": "Icono, vuelta 2 — circo + calendario",
+      "tradeoff": "Tres marcas que muestran circo y calendario a la vez —carpa sobre el día, aro de la semana con un segmento relleno, día con tilde y confeti—, cada una con tamaños reales 180/120/60/32, la máscara del 40 %, la tira de pantalla de inicio, la tabla de contraste medida y qué se borra a 32 px. A cambio, cada dirección gana en carácter y pierde en una lectura: la carpa coquetea con «casa», el tilde coquetea con «aceptar», el aro pierde el «siete» al tamaño chico.",
+      "width": 1440,
+      "height": 5600
+    }
+  ],
+  "feature": "odd/tasks/zirkus-stunden-app.md"
+}

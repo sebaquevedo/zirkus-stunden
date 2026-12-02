@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zirkus-Stunden · Horas a medida en el diálogo del día</title>
+<style>
+  /* ============================================================
+     Tokens: copiados de src/styles/tokens.css (fuente de verdad).
+     Ningún color nuevo: el par de peligro (#a3271f / #f0c9c4) y su
+     versión oscura son los que ya están escritos a mano en .chip.wide
+     y .absent-remove de src/styles/app.css.
+     ============================================================ */
+  :root {
+    --bg: #f7f4ee; --surface: #fffdf9; --ink: #1c1a17; --ink-soft: #5d564c;
+    --line: #e2dbcf; --accent: #b45309; --accent-soft: #fde9c8; --accent-line: #f0cf9a;
+    --ok: #1f6b45; --wa: #128c4e; --wa-bg: #e8f7ee; --wa-line: #b7e4c7;
+    --day-req: #2563eb; --day-req-bg: #e8f0fe; --day-req-line: #b9d3f0;
+    --shadow: 0 1px 2px rgba(28,26,23,.06), 0 8px 24px rgba(28,26,23,.06);
+    --page: #ded7ca;
+    --danger: #a3271f; --danger-line: #f0c9c4;
+    --focus: #1d4ed8;
+  }
+  /* El bloque `html[data-theme="dark"]` de tokens.css, aplicado al marco. */
+  .is-dark {
+    --bg: #0f1312; --surface: #191f1d; --ink: #eef3f0; --ink-soft: #93a29b;
+    --line: #2b332f; --accent: #f5b544; --accent-soft: #2a2416; --accent-line: rgba(245,181,68,.38);
+    --ok: #6ee7a8; --wa: #5ee39a; --wa-bg: #10251a; --wa-line: #1f5c3c;
+    --day-req: #7cc4ff; --day-req-bg: #111c2c; --day-req-line: #2a4468;
+    --shadow: 0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.32);
+    --page: #050706;
+    --danger: #ffb4ab; --danger-line: rgba(255,180,171,.32);
+    --focus: #7cc4ff;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--page); color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 28px 24px 44px;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ============================================================
+     Tablero
+     ============================================================ */
+  .board { max-width: 1440px; margin: 0 auto; }
+  .board-head h1 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
+  .board-head > p { margin: 6px 0 14px; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); max-width: 92ch; }
+  .board-head code, .sec-note code, .rule code, .impl-card code, .device figcaption code {
+    font-family: ui-monospace, Consolas, "Liberation Mono", monospace;
+    font-size: 11px; background: var(--accent-soft); border-radius: 5px; padding: 1px 5px; color: var(--accent);
+  }
+
+  .legend { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .legend li {
+    font-size: 11px; font-weight: 600; color: var(--ink-soft);
+    border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 10px;
+  }
+  .legend b { color: var(--ink); }
+
+  h2 {
+    font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft);
+    margin: 38px 0 6px;
+  }
+  .sec-note { margin: 0 0 16px; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); max-width: 92ch; }
+
+  .frames { display: flex; align-items: flex-start; gap: 26px; flex-wrap: wrap; }
+  .device { margin: 0; width: calc(var(--w) * var(--k)); }
+  .device figcaption {
+    margin-top: 10px; max-width: 46ch;
+    font-size: 11.5px; line-height: 1.5; color: var(--ink-soft);
+  }
+  .device figcaption b {
+    display: block; margin-bottom: 4px;
+    font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+  }
+  .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .notes li { padding-left: 13px; position: relative; }
+  .notes li::before { content: "—"; position: absolute; left: 0; color: var(--accent); }
+  .notes strong { color: var(--ink); font-weight: 600; }
+
+  /* marco: tamaño real del viewport, escalado para entrar en el tablero */
+  .slot { overflow: hidden; width: calc(var(--w) * var(--k)); height: calc(var(--h) * var(--k)); border-radius: 18px; }
+  .frame {
+    container-type: inline-size;
+    width: var(--w); height: var(--h);
+    transform: scale(var(--k)); transform-origin: top left;
+    background: var(--bg); overflow: hidden;
+    border-radius: calc(18px / var(--k));
+    box-shadow: 0 18px 40px rgba(28,26,23,.18);
+    color: var(--ink);
+  }
+
+  /* ============================================================
+     La app detrás del diálogo (valores de src/styles/app.css)
+     ============================================================ */
+  .app {
+    height: 100%;
+    display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto;
+    position: relative; overflow: hidden; background: var(--bg);
+  }
+
+  .orgbar { display: flex; align-items: center; gap: 6px; padding: 14px 12px 8px 16px; }
+  .orgsel {
+    flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; padding: 8px 12px; min-height: 36px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow);
+  }
+  .orgsel .dotmark { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .orgsel .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .orgsel .chev { flex: 0 0 auto; margin-left: auto; font-size: 9px; color: var(--ink-soft); }
+  .ico {
+    flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; padding: 0;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink-soft); position: relative;
+  }
+  .ico.on { color: var(--accent); border-color: var(--accent); }
+  .badge {
+    position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px;
+    display: grid; place-items: center; border-radius: 999px; background: var(--accent); color: #1c1206;
+    font-size: 9.5px; font-weight: 700; line-height: 1; box-shadow: 0 0 0 2px var(--bg);
+  }
+  .flag { display: block; width: 20px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(28,26,23,.18); }
+
+  .period { padding: 4px 0 10px; }
+  .period-side { display: contents; }
+  .period-head { display: flex; align-items: center; gap: 4px; padding: 0 10px; }
+  .nav {
+    flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  }
+  .period-title { flex: 1 1 auto; min-width: 0; text-align: center; }
+  .period-title h1 { margin: 0; font-size: 20px; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
+  .period-title .sub { display: block; margin-top: 2px; font-size: 11.5px; color: var(--ink-soft); }
+
+  .stats {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+    padding: 12px 16px 0; font-variant-numeric: tabular-nums;
+  }
+  .stat { display: grid; }
+  .stat .label { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); }
+  .stat.hours .label { color: var(--accent); }
+  .stat b { font-size: 20px; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
+  .stat.hours b { font-size: 27px; }
+  .rate {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 11px;
+    border-radius: 999px; border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent);
+    font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .views {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 12px 16px 0; padding: 4px;
+    border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+  }
+  .view {
+    font-size: 12.5px; font-weight: 700; min-height: 34px; display: grid; place-items: center;
+    border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--ink-soft);
+  }
+  .view.on { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+
+  .scroll { overflow: hidden; padding: 14px 12px 8px; }
+  .dow {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 0 4px 6px;
+    font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--ink-soft); text-align: center;
+  }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 4px; }
+  .day {
+    position: relative; aspect-ratio: 1 / 1.06; border: 1px solid transparent; border-radius: 12px;
+    background: var(--surface); box-shadow: var(--shadow); color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .day .n { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .day .h { font-size: 11px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; display: flex; align-items: center; min-height: 12px; }
+  .day.out { background: transparent; box-shadow: none; color: #a9a294; border-color: var(--line); }
+  .is-dark .day.out { color: #86938c; }
+  .day.filled { background: var(--accent-soft); border-color: var(--accent-line); }
+  .day.today { border-color: var(--ink); border-width: 2px; }
+  .day.off { background: var(--day-req-bg); border-color: var(--day-req-line); }
+  .day.taken { background: var(--wa-bg); border-color: var(--wa-line); }
+  .day.taken .h { color: var(--wa); }
+  .day .dot { position: absolute; top: 6px; right: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .day.note .dot { background: var(--ok); }
+  .day.off .dot { background: var(--day-req); }
+  .day.taken .dot { background: var(--wa); }
+
+  .recent-block { padding: 0 12px 8px; }
+  .recent-title { margin: 18px 4px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); }
+  .recent { list-style: none; margin: 0; padding: 0; }
+  .recent li {
+    display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 10px;
+    padding: 9px 4px; border-bottom: 1px solid var(--line); font-size: 13px;
+  }
+  .recent li:last-child { border-bottom: 0; }
+  .recent .d { color: var(--ink-soft); font-size: 12px; }
+  .recent .d b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+  .recent .h { font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tag {
+    margin-left: 8px; font-size: 10.5px; color: var(--ink-soft); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; display: inline-block; white-space: nowrap;
+  }
+  .tag.req { color: var(--day-req); background: var(--day-req-bg); border-color: var(--day-req-line); }
+  .tag.taken { color: var(--wa); background: var(--wa-bg); border-color: var(--wa-line); }
+  .credit { margin: 18px 4px 6px; font-size: 10.5px; color: var(--ink-soft); text-align: center; }
+  .credit a { color: inherit; font-weight: 700; text-decoration: none; }
+
+  .dock { display: grid; padding: 8px 12px 14px; background: var(--bg); border-top: 1px solid var(--line); }
+  .primary {
+    width: 100%; min-height: 50px; border-radius: 14px; border: 1px solid var(--ink);
+    background: var(--ink); color: #fff; font-size: 14px; font-weight: 700;
+  }
+  .is-dark .primary { color: #0f1312; }
+
+  /* ============================================================
+     Diálogo del día — valores reales de .scrim / .sheet / .chips / .chip
+     ============================================================ */
+  .scrim { position: absolute; inset: 0; z-index: 5; background: rgba(28,22,14,.42); border: 0; padding: 0; }
+  .is-dark .scrim { background: rgba(4,7,6,.6); }
+
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+    background: var(--surface); border-top: 1px solid var(--line);
+    border-radius: 20px 20px 0 0; padding: 16px 16px 18px;
+    box-shadow: 0 -12px 32px rgba(28,26,23,.16);
+    max-height: calc(100% - 18px); overflow-y: auto;
+  }
+  .sheet h2 { margin: 0; font-size: 15px; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+  .sheet .meta { font-size: 12px; color: var(--ink-soft); margin: 3px 0 14px; }
+  .sheet .close {
+    position: absolute; top: 12px; right: 14px; border: 0; background: transparent;
+    font-size: 20px; color: var(--ink-soft); line-height: 1; padding: 6px;
+  }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    display: inline-grid; place-items: center;
+    font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
+    min-width: 62px; min-height: 52px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    transition: border-color .12s ease, background-color .12s ease, color .12s ease;
+  }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .is-dark .chip[aria-pressed="true"] { color: #0f1312; }
+  .chip.wide {
+    min-width: 100%; font-weight: 600; font-size: 13px;
+    color: var(--danger); border-color: var(--danger-line); background: #fdf2f0;
+  }
+  .is-dark .chip.wide { background: rgba(255,180,171,.1); }
+
+  /* ---------- NUEVO: el chip de horas a medida ---------- */
+  /* Igual caja que un preset (62 × 52) para que la fila siga siendo una sola fila. */
+  .chip.custom {
+    font-size: 18px; line-height: 1;
+    color: var(--accent);
+    background: transparent;            /* mismo lenguaje que .picker-add: hueco, no valor */
+    border: 1px dashed var(--accent-line);
+  }
+  /* Con una cantidad propia guardada se comporta como un preset presionado. */
+  .chip.custom[aria-pressed="true"] {
+    font-size: 15px; color: #fff;
+    background: var(--ink); border: 1px solid var(--ink);
+  }
+  .is-dark .chip.custom[aria-pressed="true"] { color: #0f1312; }
+  /* Mientras se escribe, el chip dice "estoy abierto", no "estoy elegido". */
+  .chip.custom[aria-expanded="true"] {
+    color: var(--accent); background: var(--accent-soft);
+    border: 1px solid var(--accent);
+  }
+
+  /* ---------- NUEVO: grupo en línea (campo + guardar + ayuda) ---------- */
+  .hours-custom {
+    flex: 0 0 100%;                     /* su propia línea, dentro de la misma fila */
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;                   /* 12 y no 8: el anillo de foco (3 + 2 px) necesita aire */
+    row-gap: 6px;
+  }
+  .hours-custom-field {
+    display: flex; align-items: center; gap: 6px;
+    min-height: 52px; padding: 0 14px;
+    border: 1px solid var(--line); border-radius: 14px; background: var(--bg);
+  }
+  .hours-custom-field input {
+    flex: 1 1 auto; min-width: 0;
+    padding: 0; border: 0; background: transparent;
+    font-size: 18px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+  }
+  .hours-custom-field input::placeholder { color: var(--ink-soft); font-weight: 600; opacity: 1; }
+  .hours-custom-unit { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .hours-custom-field:focus-within,
+  .hours-custom-field.is-focus { border-color: var(--ink); outline: 3px solid var(--focus); outline-offset: 2px; }
+  .hours-custom-save {
+    min-height: 52px; padding: 0 18px; border-radius: 14px;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff;
+    font-size: 13.5px; font-weight: 700;
+  }
+  .is-dark .hours-custom-save { color: #1c1206; }
+  .hours-custom-hint {
+    grid-column: 1 / -1; margin: 0;
+    font-size: 11px; line-height: 1.45; color: var(--ink-soft);
+  }
+  .hours-custom.is-invalid .hours-custom-field { border-color: var(--danger-line); }
+  .hours-custom.is-invalid .hours-custom-hint { color: var(--danger); font-weight: 600; }
+
+  .divider { height: 1px; background: var(--line); margin: 14px 0; }
+  .absent-toggle {
+    width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+    padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line); background: transparent;
+  }
+  .absent-ico {
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
+    background: var(--bg); color: var(--accent);
+  }
+  .absent-text { min-width: 0; }
+  .absent-text b { display: block; font-size: 13.5px; font-weight: 700; }
+  .absent-text small { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink-soft); margin-top: 1px; }
+  .absent-chev { flex: 0 0 auto; margin-left: auto; color: var(--ink-soft); font-size: 11px; }
+
+  /* ============================================================
+     720 px+ : diálogo centrado de 520 px (mismas reglas que la app)
+     ============================================================ */
+  @container (min-width: 720px) {
+    .app { display: flex; flex-direction: column; }
+    .orgbar { padding: 16px 24px 10px; }
+    .orgsel { flex: 0 1 300px; }
+
+    .period {
+      display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+      column-gap: 24px; align-items: start; padding: 2px 24px 8px;
+    }
+    .period-head { justify-content: flex-start; gap: 10px; }
+    .period-title { flex: 0 1 auto; text-align: left; }
+    .period-title h1 { font-size: 22px; }
+    .period-side { grid-column: 2; display: flex; flex-direction: column; gap: 12px; }
+    .period-side .stats { padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+    .period-side .views { margin: 0; }
+
+    .scroll {
+      flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+      column-gap: 24px; align-content: start; padding: 0 24px 20px;
+    }
+    .scroll > section[aria-label="Calendario"] { grid-column: 1; }
+    .recent-block {
+      grid-column: 2; grid-row: 1; align-self: start;
+      padding: 4px 14px 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+    }
+    .day { aspect-ratio: auto; min-height: 68px; }
+    .day .n { font-size: 15px; }
+    .dock { display: none; }
+
+    .sheet {
+      left: 50%; top: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%);
+      width: min(520px, calc(100% - 48px)); max-height: none;
+      border: 1px solid var(--line); border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(20,16,10,.28);
+    }
+  }
+  @container (min-width: 1100px) {
+    .period, .scroll { grid-template-columns: minmax(0, 1fr) 380px; }
+    .day { min-height: 72px; }
+  }
+
+  /* Detalle 1:1 del diálogo centrado (recorte, sin la app detrás) */
+  .detail-fig { width: auto; }
+  .detail {
+    width: max-content; padding: 22px;
+    border: 1px solid var(--line); border-radius: 24px; background: var(--bg);
+  }
+  .detail .sheet {
+    position: relative; inset: auto; width: 520px; max-height: none; transform: none;
+    border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: 0 18px 40px rgba(28,26,23,.18);
+  }
+
+  /* ============================================================
+     Filas de muestra (anatomía del bloque, 358 px = ancho útil de la hoja a 390)
+     ============================================================ */
+  .anat-row { display: flex; gap: 22px; flex-wrap: wrap; }
+  .anat { margin: 0; width: 390px; }
+  .anat-body {
+    width: 390px; padding: 16px; border: 1px solid var(--line); border-radius: 18px;
+    background: var(--surface); box-shadow: var(--shadow);
+  }
+  .anat figcaption { margin-top: 10px; max-width: 46ch; font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); }
+  .anat figcaption b { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+
+  /* ============================================================
+     Reglas + notas
+     ============================================================ */
+  .rules, .impl { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .impl { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+  .rule, .impl-card {
+    border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+    padding: 14px; box-shadow: var(--shadow);
+  }
+  .rule b, .impl-card b { display: block; font-size: 12.5px; margin-bottom: 6px; }
+  .rule p { margin: 0; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+  .rule kbd {
+    font-family: inherit; font-size: 10.5px; font-weight: 700;
+    border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--ink);
+  }
+  .impl-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .impl-card li { font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); padding-left: 12px; position: relative; }
+  .impl-card li::before { content: "·"; position: absolute; left: 2px; color: var(--accent); font-weight: 700; }
+  .impl-card li strong { color: var(--ink); font-weight: 600; }
+
+  .credit { margin: 30px 0 0; font-size: 11px; color: var(--ink-soft); text-align: center; }
+  .credit a { color: inherit; font-weight: 700; text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chip { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+  <header class="board-head">
+    <h1>Horas a medida — una opción más en la fila del diálogo del día</h1>
+    <p>
+      El diálogo que abre al tocar un día ya ofrece 1 · 1,5 · 2 · 3 h y, si el día tiene horas, el chip
+      «Sin clase / borrar». Este artboard agrega <strong>un chip más</strong>, el último de la fila, para escribir
+      cualquier cantidad con números. No es un formulario aparte ni un modal sobre el modal: al tocarlo crece una
+      línea dentro de la misma fila con un campo decimal y su acción de confirmar. Cuando la cantidad guardada no es
+      un preset, el mismo chip la muestra presionada, igual que un preset — y se vuelve a abrir para cambiarla.
+      Todo lo demás del diálogo queda exactamente como está.
+    </p>
+    <ul class="legend">
+      <li><b>Móvil</b> 390 × 844 · hoja inferior</li>
+      <li><b>≥720</b> diálogo centrado de 520 px</li>
+      <li><b>Rango</b> 0,5 – 12 h · paso 0,5</li>
+      <li><b>Sin tocar</b> «Sin clase / borrar», «No puedo asistir», la vista Día</li>
+    </ul>
+  </header>
+
+  <h2>0 · El diálogo, en tema oscuro</h2>
+  <p class="sec-note">
+    El mismo recorte 1:1 del diálogo centrado, con el tema oscuro del comienzo: los mismos tokens oscuros del resto
+    de la app y el mismo bloque a medida. Para leer las medidas sin escalar y compararlas con el recorte claro de
+    la sección 2.
+  </p>
+  <div class="frames" id="darkDetailFrames"></div>
+
+  <h2>1 · Móvil 390 × 844 — la fila con una opción más</h2>
+  <p class="sec-note">
+    Los tres estados del bloque dentro de la hoja real: cerrado con un preset elegido, abierto con el campo enfocado,
+    y cerrado con una cantidad propia de 2,5 h. La app detrás del scrim no cambia.
+  </p>
+  <div class="frames" id="mobileFrames"></div>
+
+  <h2>2 · ≥720 px — el mismo bloque en el diálogo centrado de 520 px</h2>
+  <p class="sec-note">
+    Desde 720 px la hoja inferior pasa a ser un diálogo centrado de 520 px (520 − 32 de padding = 488 px útiles):
+    los cinco chips y el de borrar entran en una línea sin cambiar de tamaño. A la derecha, un recorte 1:1 del mismo
+    diálogo con el grupo abierto, para leer las medidas sin escalar.
+  </p>
+  <div class="frames" id="desktopFrames"></div>
+
+  <h2>3 · Tema oscuro — el mismo contrato</h2>
+  <p class="sec-note">
+    Mismos tokens oscuros que el resto de la app: el relleno presionado pasa a <code>--ink</code> claro con texto
+    oscuro, el chip de borrar usa el par de peligro oscuro y el error de validación gana contraste sobre
+    <code>--surface</code>.
+  </p>
+  <div class="frames" id="darkFrames"></div>
+
+  <h2>4 · La fila, en sus tres estados (358 px = ancho útil de la hoja a 390)</h2>
+  <p class="sec-note">
+    La anatomía del bloque, sin el resto del diálogo: qué chips aparecen en cada caso y dónde cae el grupo.
+  </p>
+  <div class="anat-row" id="anatRows"></div>
+
+  <h2>5 · Reglas del bloque</h2>
+  <div class="rules">
+    <div class="rule">
+      <b>Zona de toque igual a los presets</b>
+      <p>El chip mide 62 × 52 px: el mismo alto y el mismo ancho mínimo que 1 / 1,5 / 2 / 3 h, así el dedo no cambia
+        de registro y la fila sigue siendo una sola fila. El campo y «Guardar» también conservan 52 px de alto.</p>
+    </div>
+    <div class="rule">
+      <b>Coma o punto, se guarda un número</b>
+      <p>Se escribe con la coma del teclado o con el punto: <code>2,5</code> y <code>2.5</code> valen lo mismo.
+        Se guarda <code>2.5</code> y se muestra con <code>formatHours(value, locale)</code> — «2,5 h» en es/de,
+        «2.5 h» en en. El campo es <code>type="text"</code> + <code>inputmode="decimal"</code>: el
+        <code>type="number"</code> rechaza la coma en varios navegadores y agrega flechas que aquí no sirven.</p>
+    </div>
+    <div class="rule">
+      <b>Vacío o inválido: se explica, no se desactiva</b>
+      <p>«Guardar» nunca está deshabilitado, porque un botón desactivado no puede recibir foco ni explicarse.
+        Al tocarlo, la ayuda cambia de color y dice el motivo: vacío → «Escribe una cantidad de horas.»;
+        fuera de rango → «Entre 0,5 y 12 h.»; fuera de paso → «Usa pasos de 0,5 h: 2; 2,5; 3…».
+        No se guarda nada y lo escrito queda para corregir.</p>
+    </div>
+    <div class="rule">
+      <b>Un solo chip, dos papeles</b>
+      <p>No hay un chip «+» y otro «2,5 h» a la vez: el mismo chip muestra las horas cuando existen
+        (<code>entry.hours</code> no está en <code>HOUR_OPTIONS</code>) y vuelve a «+» si eliges un preset o borras el día.
+        El valor guardado se marca con el relleno de tinta de los presets, sin estilo propio.</p>
+    </div>
+    <div class="rule">
+      <b>Al lado del chip de borrar, sin tocarlo</b>
+      <p>El grupo se inserta entre los presets y «Sin clase / borrar», así borrar sigue siendo la última acción y
+        continúa apareciendo solo cuando el día ya tiene horas (<code>canClear</code>). Guardar 2,5 h no muestra ni
+        esconde el chip de borrar: aparece por tener horas, no por el valor elegido.</p>
+    </div>
+    <div class="rule">
+      <b>Alto en la hoja, por el teclado</b>
+      <p>El grupo vive en la primera fila de la hoja, no después de «No puedo asistir»: con el teclado numérico abierto
+        el campo queda por encima de él y no hay que desplazar nada. Si la hoja igual necesita scroll, ya lo tiene
+        (<code>max-height</code> + <code>overflow-y</code>).</p>
+    </div>
+    <div class="rule">
+      <b>Teclado y foco</b>
+      <p>El anillo de foco va en el contenedor del campo (mismo color de foco del sistema, 3 px con 2 px de
+        separación) para que se lea como un solo control. <kbd>Enter</kbd> confirma; <kbd>Esc</kbd> cierra solo el
+        grupo y devuelve el foco al chip; un segundo <kbd>Esc</kbd> cierra el diálogo, como hoy.</p>
+    </div>
+    <div class="rule">
+      <b>Idiomas</b>
+      <p>Los textos nuevos entran en <code>Messages</code> (es/de/en) y el número se formatea con el locale activo;
+        la ayuda no repite el separador decimal, solo el rango y el paso. «h» se mantiene en los tres idiomas, igual
+        que en los chips actuales.</p>
+    </div>
+  </div>
+
+  <h2>6 · Notas para implementar</h2>
+  <div class="impl">
+    <div class="impl-card">
+      <b>Clases nuevas — la fila (<code>src/styles/app.css</code>)</b>
+      <ul>
+        <li><code>.chip.custom</code> — variante del chip: 62 × 52, borde punteado <code>--accent-line</code>, fondo transparente, texto <code>--accent</code>, 18 px.</li>
+        <li><code>.chip.custom[aria-pressed="true"]</code> — relleno de tinta como un preset, texto 15 px (no hace falta color nuevo).</li>
+        <li><code>.chip.custom[aria-expanded="true"]</code> — borde sólido <code>--accent</code> + fondo <code>--accent-soft</code>.</li>
+        <li><code>.chip</code> y <code>.chips</code> no cambian: el chip nuevo es uno más de la misma fila.</li>
+      </ul>
+    </div>
+
+    <div class="impl-card">
+      <b>Clases nuevas — el grupo</b>
+      <ul>
+        <li><code>.hours-custom</code> — <code>flex: 0 0 100%</code>; grid <code>1fr auto</code>; <code>column-gap 12px</code> (aire para el anillo de foco), <code>row-gap 6px</code>.</li>
+        <li><code>.hours-custom-field</code> — 52 px de alto, borde <code>--line</code>, radio 14 px, fondo <code>--bg</code>, padding <code>0 14px</code>; en foco, borde <code>--ink</code> + anillo del sistema.</li>
+        <li><code>.hours-custom-field input</code> — sin borde ni fondo, 18 px / 700, <code>tabular-nums</code>.</li>
+        <li><code>.hours-custom-unit</code> — la «h» interna: 13 px / 700, <code>--ink-soft</code>.</li>
+        <li><code>.hours-custom-save</code> — 52 px, radio 14 px, fondo <code>--accent</code>, texto <code>#fff</code> (oscuro <code>#1c1206</code>).</li>
+        <li><code>.hours-custom-hint</code> — 11 px, <code>--ink-soft</code>, <code>grid-column: 1 / -1</code>.</li>
+        <li><code>.hours-custom.is-invalid .hours-custom-field</code> → borde <code>--danger-line</code>; <code>.is-invalid .hours-custom-hint</code> → <code>--danger</code>.</li>
+        <li>Opcional: promover <code>#a3271f</code>/<code>#f0c9c4</code> a <code>--danger</code>/<code>--danger-line</code> en <code>tokens.css</code>; hoy están escritos a mano en <code>.chip.wide</code> y <code>.absent-remove</code>.</li>
+      </ul>
+    </div>
+
+    <div class="impl-card">
+      <b><code>DaySheet</code> — estado y props</b>
+      <ul>
+        <li>Sin props nuevas: <code>onHours(day, value)</code> ya escribe el número; el valor propio es un <code>number</code> más.</li>
+        <li>Estado local: <code>customOpen</code>, <code>draft</code> (string) y <code>error: "empty" | "range" | "step" | null</code>.</li>
+        <li>Derivado: <code>customValue = entry?.hours &amp;&amp; entry.hours &gt; 0 &amp;&amp; !HOUR_OPTIONS.includes(entry.hours) ? entry.hours : null</code>.</li>
+        <li>Al abrir: prefill con <code>formatHours(customValue, LOCALES[lang])</code>, <code>select()</code> y foco (ref + <code>useEffect</code> sobre <code>customOpen</code>).</li>
+        <li>Al confirmar: <code>onHours(day, value)</code>, cerrar el grupo, limpiar <code>draft</code> y devolver el foco al chip.</li>
+        <li>Si toca un preset con el grupo abierto: se guarda el preset y el grupo se cierra (el borrador se descarta, no queda a medias).</li>
+        <li><code>aria</code>: chip con <code>aria-expanded</code> + <code>aria-controls="hours-custom"</code> + <code>aria-pressed</code> + <code>aria-label</code> («Otra cantidad de horas» / «2,5 horas, cambiar»). Campo con <code>aria-invalid</code> y <code>aria-describedby</code> a la ayuda; la ayuda en error con <code>role="alert"</code> para anunciarlo una vez.</li>
+      </ul>
+    </div>
+
+    <div class="impl-card">
+      <b>Dominio — <code>src/domain/entries.ts</code></b>
+      <ul>
+        <li><code>MIN_HOURS = 0.5</code>, <code>MAX_HOURS = 12</code>, <code>HOUR_STEP = 0.5</code>.</li>
+        <li><code>parseHours(raw)</code> → <code>number | null</code>: trim, coma o punto, acepta <code>2,5</code> / <code>2.5</code> / <code>2</code>; rechaza vacío, signos, texto y más de un decimal.</li>
+        <li><code>hoursError(value: number | null)</code> → <code>"empty" | "range" | "step" | null</code>: rango primero, paso después (<code>Number.isInteger(value / 0.5)</code>).</li>
+        <li>Tests de comportamiento por cada rechazo: no cambia <code>entry</code> ni los totales, y el borrador sigue escrito.</li>
+        <li><code>HOUR_OPTIONS</code> no se toca (<code>Calendar.tsx</code>); la vista Día queda fuera de esta tarea.</li>
+      </ul>
+    </div>
+
+    <div class="impl-card">
+      <b>Textos nuevos en <code>src/i18n/*.ts</code></b>
+      <ul>
+        <li><code>customLabel</code> — «Otra cantidad de horas» / «Andere Stundenzahl» / «Another amount of hours».</li>
+        <li><code>customChange</code> — «{horas} · cambiar» para el chip con valor.</li>
+        <li><code>customHint</code> — «De 0,5 a 12 h, en pasos de 0,5.».</li>
+        <li><code>customEmpty</code> — «Escribe una cantidad de horas.».</li>
+        <li><code>customRange</code> — «Entre 0,5 y 12 h.».</li>
+        <li><code>customStep</code> — «Usa pasos de 0,5 h: 2; 2,5; 3…».</li>
+        <li><code>save</code> ya existe («Guardar»): el botón del grupo lo reutiliza.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="credit">Desarrollado con <span aria-hidden="true">♥</span> amor por <a href="https://devconcept.cl">DevConcept.cl</a></p>
+</div>
+
+<template id="appTpl">
+  <div class="app">
+    <div class="orgbar">
+      <div class="orgsel"><span class="dotmark"></span><span class="name">SportJugend e.V.</span><span class="chev">▾</span></div>
+      <div class="ico" aria-hidden="true">⚙</div>
+      <div class="ico" aria-hidden="true"><span class="flag" style="background:linear-gradient(#0039a6 0 50%,#fff 50% 100%);border-left:7px solid #0039a6"></span></div>
+      <div class="ico" aria-hidden="true">⇄<span class="badge">1</span></div>
+      <div class="ico on" aria-hidden="true">◐</div>
+    </div>
+
+    <header class="period">
+      <div class="period-head">
+        <div class="nav" aria-hidden="true">‹</div>
+        <div class="period-title">
+          <h1>Noviembre de 2026</h1>
+          <span class="sub"></span>
+        </div>
+        <div class="nav" aria-hidden="true">›</div>
+      </div>
+      <div class="period-side">
+        <div class="stats">
+          <div class="stat hours"><span class="label">Horas</span><b></b></div>
+          <div class="stat"><span class="label">A recibir</span><b></b></div>
+          <div class="rate">15,00 € / h</div>
+        </div>
+        <div class="views" role="radiogroup" aria-label="Vista">
+          <div class="view" role="radio" aria-checked="false">Día</div>
+          <div class="view" role="radio" aria-checked="false">Semana</div>
+          <div class="view on" role="radio" aria-checked="true">Mes</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="scroll">
+      <section aria-label="Calendario">
+        <div class="dow" aria-hidden="true">
+          <span>lun</span><span>mar</span><span>mié</span><span>jue</span><span>vie</span><span>sáb</span><span>dom</span>
+        </div>
+        <div class="grid"></div>
+      </section>
+      <section class="recent-block">
+        <h2 class="recent-title">Últimos registros</h2>
+        <ul class="recent">
+          <li><span class="d"><b>24. nov</b><span class="tag taken">Reemplazo confirmado: Jonas Weber</span></span><span class="h">—</span></li>
+          <li><span class="d"><b>19. nov</b><span class="tag req">Reemplazo solicitado a Franziska Krug</span></span><span class="h">—</span></li>
+          <li><span class="d"><b>10. nov</b></span><span class="h">1,5 h</span></li>
+          <li><span class="d"><b>5. nov</b></span><span class="h">3 h</span></li>
+        </ul>
+        <p class="credit">Desarrollado con <span aria-hidden="true">♥</span> amor por <a href="https://devconcept.cl">DevConcept.cl</a></p>
+      </section>
+    </main>
+
+    <div class="dock"><div class="primary">Registrar hoy</div></div>
+  </div>
+</template>
+
+<script>
+  /* ---------- datos de la grilla (misma que el artboard 05) ---------- */
+  const CELLS = [
+    { n: 26, out: true }, { n: 27, out: true }, { n: 28, out: true },
+    { n: 29, out: true, h: 1.5 }, { n: 30, out: true, h: 3 }, { n: 31, out: true }, { n: 1 },
+    { n: 2 }, { n: 3, h: 3 }, { n: 4 }, { n: 5, h: 3 }, { n: 6 }, { n: 7 }, { n: 8 },
+    { n: 9 }, { n: 10, h: 1.5 }, { n: 11 }, { n: 12 }, { n: 13, today: true }, { n: 14 }, { n: 15 },
+    { n: 16 }, { n: 17 }, { n: 18 }, { n: 19, off: true }, { n: 20 }, { n: 21 }, { n: 22 },
+    { n: 23 }, { n: 24, taken: true }, { n: 25 }, { n: 26 }, { n: 27 }, { n: 28 }, { n: 29 },
+    { n: 30 }, { n: 1, out: true }, { n: 2, out: true }, { n: 3, out: true }, { n: 4, out: true },
+    { n: 5, out: true, h: 3 }, { n: 6, out: true },
+  ];
+
+  const HOUR_OPTIONS = [1, 1.5, 2, 3];
+  const HOURS_HINT = "De 0,5 a 12 h, en pasos de 0,5.";
+  const num = (value) => String(value).replace(".", ",");
+
+  /* ---------- la fila de chips + el grupo a medida ---------- */
+  function sheetHTML(state, uid) {
+    const isCustom = state.hours > 0 && !HOUR_OPTIONS.includes(state.hours);
+    const idGroup = "hours-custom-" + uid;
+    const idInput = "hours-custom-input-" + uid;
+    const idHint = "hours-custom-hint-" + uid;
+
+    const presets = HOUR_OPTIONS.map(
+      (value) =>
+        '<button type="button" class="chip" aria-pressed="' + (state.hours === value) + '">' +
+        num(value) + " h</button>",
+    ).join("");
+
+    const customChip =
+      '<button type="button" class="chip custom"' +
+      ' aria-expanded="' + state.open + '"' +
+      ' aria-pressed="' + isCustom + '"' +
+      ' aria-controls="' + idGroup + '"' +
+      ' aria-label="' + (isCustom ? num(state.hours) + " horas, cambiar la cantidad" : "Otra cantidad de horas") + '">' +
+      (isCustom ? num(state.hours) + " h" : "+") +
+      "</button>";
+
+    const group = state.open
+      ? '<div class="hours-custom' + (state.invalid ? " is-invalid" : "") + '" id="' + idGroup + '">' +
+          '<label class="visually-hidden" for="' + idInput + '">Otra cantidad de horas</label>' +
+          '<div class="hours-custom-field' + (state.focus ? " is-focus" : "") + '">' +
+            '<input id="' + idInput + '" type="text" inputmode="decimal" autocomplete="off" placeholder="2,5"' +
+              ' value="' + state.draft + '"' +
+              (state.invalid ? ' aria-invalid="true"' : "") +
+              ' aria-describedby="' + idHint + '">' +
+            '<span class="hours-custom-unit" aria-hidden="true">h</span>' +
+          "</div>" +
+          '<button type="button" class="hours-custom-save">Guardar</button>' +
+          '<p class="hours-custom-hint" id="' + idHint + '"' + (state.invalid ? ' role="alert"' : "") + ">" +
+            (state.invalid ? state.error : HOURS_HINT) +
+          "</p>" +
+        "</div>"
+      : "";
+
+    const clear = state.hours > 0
+      ? '<button type="button" class="chip wide">Sin clase / borrar</button>'
+      : "";
+
+    return (
+      '<button class="scrim" type="button" tabindex="-1" aria-label="Cerrar"></button>' +
+      '<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title-' + uid + '">' +
+        '<button class="close" type="button" aria-label="Cerrar">×</button>' +
+        '<h2 id="sheet-title-' + uid + '">Jueves, 12 de noviembre</h2>' +
+        '<p class="meta">SportJugend e.V. · 30. Grundschule · Jule</p>' +
+        '<div class="chips" role="group" aria-label="Horas dictadas">' +
+          presets + customChip + group + clear +
+        "</div>" +
+        '<div class="divider" aria-hidden="true"></div>' +
+        '<button class="absent-toggle" type="button" aria-expanded="false">' +
+          '<span class="absent-ico" aria-hidden="true">' +
+            '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M9.5 13.5l5 5M14.5 13.5l-5 5"/></svg>' +
+          "</span>" +
+          '<span class="absent-text">' +
+            "<b>No puedo asistir</b>" +
+            "<small>Pedir reemplazo por WhatsApp a un profesor disponible</small>" +
+          "</span>" +
+          '<span class="absent-chev" aria-hidden="true">▾</span>' +
+        "</button>" +
+      "</section>"
+    );
+  }
+
+  /* ---------- grilla + cifras del mes (coherentes con la hoja) ---------- */
+  function monthTotals(hours) {
+    const inMonth = CELLS.filter((cell) => !cell.out);
+    const total = inMonth.reduce((sum, cell) => sum + (cell.n === 12 ? hours : cell.h || 0), 0);
+    return { total, classes: inMonth.filter((cell) => cell.n === 12 || cell.h).length };
+  }
+
+  function gridHTML(hours) {
+    let html = "";
+    for (let week = 0; week < 6; week++) {
+      html += '<div class="week">';
+      for (const cell of CELLS.slice(week * 7, week * 7 + 7)) {
+        const h = cell.n === 12 ? hours : cell.h;
+        const classes = [
+          "day",
+          cell.out ? "out" : "",
+          h ? "filled" : "",
+          cell.off ? "off" : "",
+          cell.taken ? "taken" : "",
+          cell.today ? "today" : "",
+        ].filter(Boolean).join(" ");
+        html += '<div class="' + classes + '">' +
+          '<span class="n">' + cell.n + "</span>" +
+          (h ? '<span class="h">' + num(h) + "</span>" : cell.taken ? '<span class="h">⇄</span>' : "") +
+          (h || cell.off || cell.taken ? '<span class="dot"></span>' : "") +
+        "</div>";
+      }
+      html += "</div>";
+    }
+    return html;
+  }
+
+  const money = (value) =>
+    value.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+
+  /* ---------- marcos ---------- */
+  function frameHTML({ hours, sheetState, uid }) {
+    const app = document.getElementById("appTpl").content.firstElementChild.cloneNode(true);
+    app.querySelector(".grid").innerHTML = gridHTML(hours);
+    const totals = monthTotals(hours);
+    app.querySelector(".period-title .sub").textContent =
+      totals.classes + " clases · antes del 10 de dic.";
+    app.querySelector(".stat.hours b").textContent = num(totals.total) + " h";
+    app.querySelector(".stat:not(.hours) b").textContent = money(totals.total * 15);
+    app.insertAdjacentHTML("beforeend", sheetHTML(sheetState, uid));
+    return app;
+  }
+
+  function addFrame(host, device) {
+    const figure = document.createElement("figure");
+    figure.className = "device";
+    figure.style.setProperty("--w", device.w + "px");
+    figure.style.setProperty("--h", device.h + "px");
+    figure.style.setProperty("--k", String(device.k));
+
+    const slot = document.createElement("div");
+    slot.className = "slot";
+
+    const frame = document.createElement("div");
+    frame.className = "frame" + (device.dark ? " is-dark" : "");
+    frame.appendChild(frameHTML(device));
+    slot.appendChild(frame);
+
+    const caption = document.createElement("figcaption");
+    caption.innerHTML = "<b>" + device.label + "</b>" + device.notes;
+
+    figure.append(slot, caption);
+    host.appendChild(figure);
+  }
+
+  /* ---------- recorte 1:1 del diálogo centrado (claro y oscuro) ---------- */
+  /* The sheet markup is the same for both records; the wrapper decides the theme and the
+     `uid` suffix keeps every id unique across the board. */
+  function detailFigure({ uid, dark = false, label, notes }) {
+    const figure = document.createElement("figure");
+    figure.className = "device detail-fig";
+    figure.innerHTML =
+      '<div class="detail' + (dark ? " is-dark" : "") + '">' +
+        '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title-' + uid + '">' +
+          '<button class="close" type="button" aria-label="Cerrar">×</button>' +
+          '<h2 id="detail-title-' + uid + '">Jueves, 12 de noviembre</h2>' +
+          '<p class="meta">SportJugend e.V. · 30. Grundschule · Jule</p>' +
+          '<div class="chips" role="group" aria-label="Horas dictadas">' +
+            '<button type="button" class="chip" aria-pressed="false">1 h</button>' +
+            '<button type="button" class="chip" aria-pressed="true">1,5 h</button>' +
+            '<button type="button" class="chip" aria-pressed="false">2 h</button>' +
+            '<button type="button" class="chip" aria-pressed="false">3 h</button>' +
+            '<button type="button" class="chip custom" aria-expanded="true" aria-pressed="false" aria-controls="hours-custom-' + uid + '" aria-label="Otra cantidad de horas">+</button>' +
+            '<div class="hours-custom" id="hours-custom-' + uid + '">' +
+              '<label class="visually-hidden" for="hours-custom-input-' + uid + '">Otra cantidad de horas</label>' +
+              '<div class="hours-custom-field is-focus">' +
+                '<input id="hours-custom-input-' + uid + '" type="text" inputmode="decimal" autocomplete="off" placeholder="2,5" value="2,5" aria-describedby="hours-custom-hint-' + uid + '">' +
+                '<span class="hours-custom-unit" aria-hidden="true">h</span>' +
+              "</div>" +
+              '<button type="button" class="hours-custom-save">Guardar</button>' +
+              '<p class="hours-custom-hint" id="hours-custom-hint-' + uid + '">De 0,5 a 12 h, en pasos de 0,5.</p>' +
+            "</div>" +
+            '<button type="button" class="chip wide">Sin clase / borrar</button>' +
+          "</div>" +
+          '<div class="divider" aria-hidden="true"></div>' +
+          '<button class="absent-toggle" type="button" aria-expanded="false">' +
+            '<span class="absent-ico" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M9.5 13.5l5 5M14.5 13.5l-5 5"/></svg>' +
+            "</span>" +
+            '<span class="absent-text"><b>No puedo asistir</b><small>Pedir reemplazo por WhatsApp a un profesor disponible</small></span>' +
+            '<span class="absent-chev" aria-hidden="true">▾</span>' +
+          "</button>" +
+        "</div>" +
+      "</div>" +
+      "<figcaption><b>" + label + "</b>" +
+        '<ul class="notes">' + notes + "</ul>" +
+      "</figcaption>";
+    return figure;
+  }
+
+  /* ---------- 0 · el mismo diálogo 1:1, en tema oscuro ---------- */
+  document.getElementById("darkDetailFrames").appendChild(
+    detailFigure({
+      uid: "dark",
+      dark: true,
+      label: "Recorte 1:1 · el diálogo con el grupo abierto, en oscuro",
+      notes:
+        "<li>El relleno presionado pasa a <code>--ink</code> claro con texto <code>#0f1312</code>, igual que un preset presionado hoy.</li>" +
+        "<li>El chip nuevo conserva el borde punteado en <code>--accent-line</code> y el «+» en <code>--accent</code>.</li>" +
+        "<li>El campo, el sufijo «h» y la ayuda usan <code>--ink-soft</code> y el par de peligro oscuro: ningún color nuevo.</li>",
+    }),
+  );
+
+  /* ---------- 1 · móvil ---------- */
+  const mobile = document.getElementById("mobileFrames");
+  addFrame(mobile, {
+    w: 390, h: 844, k: 1, uid: "a",
+    hours: 1.5,
+    sheetState: { hours: 1.5, open: false, draft: "" },
+    label: "Cerrado · 1,5 h del preset",
+    notes:
+      '<ul class="notes">' +
+      "<li>El chip <strong>+</strong> es una opción más de la fila: 62 × 52 px, el mismo alto que los presets.</li>" +
+      "<li>Lee como hueco, no como valor: fondo transparente y borde punteado en acento, igual que el «Agregar» de los pickers.</li>" +
+      "<li>El día tiene horas, así que abajo sigue el chip <strong>«Sin clase / borrar»</strong>, a todo el ancho y sin cambios.</li>" +
+      "</ul>",
+  });
+
+  addFrame(mobile, {
+    w: 390, h: 844, k: 1, uid: "b",
+    hours: 1.5,
+    sheetState: { hours: 1.5, open: true, draft: "2,5", focus: true },
+    label: "Abierto · campo enfocado + ayuda",
+    notes:
+      '<ul class="notes">' +
+      "<li>El grupo ocupa su propia línea dentro de la misma fila: campo decimal, sufijo «h» adentro y <strong>Guardar</strong>. Sin caja, sin modal nuevo.</li>" +
+      "<li>La ayuda está visible antes de escribir (rango y paso); con un error cambia a rojo y dice qué corregir.</li>" +
+      "<li>Queda alto en la hoja: con el teclado abierto el campo sigue a la vista.</li>" +
+      "<li>El anillo de foco va en el contenedor del campo: se lee como un solo control de 52 px.</li>" +
+      "</ul>",
+  });
+
+  addFrame(mobile, {
+    w: 390, h: 844, k: 1, uid: "c",
+    hours: 2.5,
+    sheetState: { hours: 2.5, open: false, draft: "" },
+    label: "Cerrado · 2,5 h propias",
+    notes:
+      '<ul class="notes">' +
+      "<li>Una cantidad que no es preset se marca exactamente igual que un preset: relleno de tinta, texto blanco, «2,5 h».</li>" +
+      "<li>Ningún preset queda presionado; tocar el chip lo reabre con 2,5 escrito y seleccionado.</li>" +
+      "<li>El total del mes sube con ella (9 h → 10 h) y el chip de borrar sigue justo debajo.</li>" +
+      "</ul>",
+  });
+
+  /* ---------- 2 · ≥720 px ---------- */
+  const desktop = document.getElementById("desktopFrames");
+  addFrame(desktop, {
+    w: 1280, h: 800, k: 0.6, uid: "d",
+    hours: 1.5,
+    sheetState: { hours: 1.5, open: false, draft: "" },
+    label: "≥720 · diálogo centrado de 520 px (a 0,6)",
+    notes:
+      '<ul class="notes">' +
+      "<li>Misma hoja, otra caja: 520 px centrados con radio 20, sin borde superior ni anclaje inferior.</li>" +
+      "<li>488 px útiles: los cinco chips y el de borrar entran en una línea sin cambiar tamaños.</li>" +
+      "<li>El chip nuevo conserva sus 62 px; la fila no se estira para llenar el ancho.</li>" +
+      "</ul>",
+  });
+
+  desktop.appendChild(
+    detailFigure({
+      uid: "light",
+      label: "Recorte 1:1 · el diálogo con el grupo abierto",
+      notes:
+        "<li>520 px reales: 488 útiles. El campo toma el ancho libre y «Guardar» se queda en 52 px de alto.</li>" +
+        "<li>El grupo no agrega superficie ni borde propio: solo la línea del campo y la ayuda.</li>" +
+        "<li>Con el bloque abierto la hoja crece ~90 px; el resto del diálogo baja sin reordenarse.</li>",
+    }),
+  );
+
+  /* ---------- 3 · tema oscuro ---------- */
+  const dark = document.getElementById("darkFrames");
+  addFrame(dark, {
+    w: 390, h: 844, k: 1, uid: "e", dark: true,
+    hours: 1.5,
+    sheetState: { hours: 1.5, open: true, draft: "15", invalid: true, error: "Entre 0,5 y 12 h.", focus: true },
+    label: "Oscuro · valor fuera de rango",
+    notes:
+      '<ul class="notes">' +
+      "<li>El error usa el par de peligro oscuro que ya tiene «borrar»: <code>#ffb4ab</code> sobre <code>--surface</code>. Ningún color nuevo.</li>" +
+      "<li>El campo marca el problema con el borde, pero el texto dice qué escribir: el color solo acelera la lectura.</li>" +
+      "<li>«15» se queda escrito para corregirlo; no se guarda nada y el chip sigue en «+».</li>" +
+      "</ul>",
+  });
+
+  addFrame(dark, {
+    w: 390, h: 844, k: 1, uid: "f", dark: true,
+    hours: 2.5,
+    sheetState: { hours: 2.5, open: false, draft: "" },
+    label: "Oscuro · 2,5 h guardadas",
+    notes:
+      '<ul class="notes">' +
+      "<li>El relleno presionado pasa a <code>--ink</code> claro con texto <code>#0f1312</code>, igual que un preset presionado.</li>" +
+      "<li>El chip de borrar conserva su versión oscura: texto <code>#ffb4ab</code> y borde translúcido.</li>" +
+      "<li>El sufijo «h» y la ayuda usan <code>--ink-soft</code>: siguen legibles sin competir con el número.</li>" +
+      "</ul>",
+  });
+
+  /* ---------- 4 · anatomía de la fila ---------- */
+  const anat = document.getElementById("anatRows");
+  const ANAT = [
+    {
+      label: "Día sin horas",
+      note: "Cuatro presets + el chip nuevo. Sin horas, <code>canClear</code> es falso y no hay chip de borrar: nada de esto cambia.",
+      chips:
+        '<button type="button" class="chip" aria-pressed="false">1 h</button>' +
+        '<button type="button" class="chip" aria-pressed="false">1,5 h</button>' +
+        '<button type="button" class="chip" aria-pressed="false">2 h</button>' +
+        '<button type="button" class="chip" aria-pressed="false">3 h</button>' +
+        '<button type="button" class="chip custom" aria-expanded="false" aria-pressed="false" aria-label="Otra cantidad de horas">+</button>',
+    },
+    {
+      label: "Preset elegido (1,5 h)",
+      note: "El chip nuevo queda neutro y el de borrar aparece al final, a todo el ancho, como hoy.",
+      chips:
+        '<button type="button" class="chip" aria-pressed="false">1 h</button>' +
+        '<button type="button" class="chip" aria-pressed="true">1,5 h</button>' +
+        '<button type="button" class="chip" aria-pressed="false">2 h</button>' +
+        '<button type="button" class="chip" aria-pressed="false">3 h</button>' +
+        '<button type="button" class="chip custom" aria-expanded="false" aria-pressed="false" aria-label="Otra cantidad de horas">+</button>' +
+        '<button type="button" class="chip wide">Sin clase / borrar</button>',
+    },
+    {
+      label: "Cantidad propia (2,5 h)",
+      note: "Ningún preset presionado; el mismo chip pasa a ser el valor y se lee como un preset elegido.",
+      chips:
+        '<button type="button" class="chip" aria-pressed="false">1 h</button>' +
+        '<button type="button" class="chip" aria-pressed="false">1,5 h</button>' +
+        '<button type="button" class="chip" aria-pressed="false">2 h</button>' +
+        '<button type="button" class="chip" aria-pressed="false">3 h</button>' +
+        '<button type="button" class="chip custom" aria-expanded="false" aria-pressed="true" aria-label="2,5 horas, cambiar la cantidad">2,5 h</button>' +
+        '<button type="button" class="chip wide">Sin clase / borrar</button>',
+    },
+  ];
+
+  for (const item of ANAT) {
+    const figure = document.createElement("figure");
+    figure.className = "anat";
+    figure.innerHTML =
+      '<div class="anat-body"><div class="chips" role="group" aria-label="Horas dictadas">' +
+        item.chips +
+      "</div></div>" +
+      "<figcaption><b>" + item.label + "</b>" + item.note + "</figcaption>";
+    anat.appendChild(figure);
+  }
+</script>
+</body>
+</html>

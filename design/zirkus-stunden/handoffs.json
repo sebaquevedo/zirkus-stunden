@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "chosen": "09-horas-custom.html",
+  "handoffs": {
+    "01-semana-toque.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-11-12T19:17:53.058Z",
+      "startedAt": "2026-11-12T23:56:24.436Z",
+      "implementedAt": "2026-11-13T00:10:46.581Z",
+      "note": "SPA Vite + React + TS: mes/semana/día, hoja del día con reemplazos y WhatsApp, sección de reemplazos con estados y vista del profesor, ajustes, i18n es/de/en, tema claro/oscuro. 41 tests verdes.",
+      "previewUrl": "http://127.0.0.1:5173/"
+    },
+    "08-cuenta.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-11-14T05:11:16.965Z",
+      "startedAt": "2026-11-14T05:11:53.990Z",
+      "implementedAt": "2026-11-14T05:20:20.465Z",
+      "feature": "odd/tasks/zirkus-stunden-app.md",
+      "note": "Avatar implementado: foto de Google en la barra, menú con nombre/email/proveedor + Ajustes/legales/Cerrar sesión. Hoja inferior en móvil, popover en escritorio. Verificado por DOM (1280 y 390).",
+      "previewUrl": "http://127.0.0.1:5173/app"
+    },
+    "09-horas-custom.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-11-28T04:57:00.914Z",
+      "startedAt": "2026-11-28T04:57:05.124Z",
+      "implementedAt": "2026-11-28T05:02:35.436Z",
+      "feature": "odd/tasks/zirkus-stunden-app.md",
+      "note": "Fila de horas a medida implementada en el diálogo del día: chip + en la misma fila, campo decimal con validación (0,5–12 h, paso 0,5), chip presionado con la cantidad propia y el frame oscuro al comienzo del artboard.",
+      "previewUrl": "http://127.0.0.1:5173/"
+    }
+  }
+}

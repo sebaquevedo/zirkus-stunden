@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zirkus-Stunden · La hoja, tal cual</title>
+<style>
+  :root {
+    --paper: #fbfbf9;
+    --card: #ffffff;
+    --grid: #e3e7e4;
+    --grid-strong: #cdd4cf;
+    --ink: #101614;
+    --ink-soft: #66736d;
+    --blue: #1f4fd8;
+    --blue-soft: #e9eefb;
+    --green: #0d7a4a;
+    --green-soft: #e6f5ec;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #c9d0cb;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    display: flex; justify-content: center;
+  }
+  .app {
+    width: 390px; height: 844px;
+    background: var(--paper);
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    overflow: hidden;
+  }
+  .sr {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---------- encabezado ---------- */
+  .top { padding: 15px 16px 10px; }
+  .eyebrow {
+    font-size: 10px; text-transform: uppercase; letter-spacing: .14em;
+    color: var(--ink-soft);
+  }
+  .top h1 { margin: 3px 0 9px; font-size: 20px; letter-spacing: -.025em; }
+
+  .file {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--card); border: 1px solid var(--grid-strong);
+    border-radius: 12px; padding: 8px 10px;
+  }
+  .xls {
+    flex: 0 0 auto; width: 24px; height: 24px; border-radius: 6px;
+    background: var(--green-soft); color: var(--green);
+    border: 1px solid #b9dfc8;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 800; letter-spacing: -.02em;
+  }
+  .fname { font-size: 12px; font-weight: 600; min-width: 0; }
+  .fname small {
+    display: block; font-size: 10px; font-weight: 500;
+    color: var(--ink-soft); margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .state {
+    flex: 0 0 auto; margin-left: auto; font-size: 9.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .07em;
+    color: var(--green); background: var(--green-soft);
+    border: 1px solid #b9dfc8; border-radius: 999px; padding: 4px 8px;
+  }
+
+  /* ---------- hoja ---------- */
+  .sheetwrap {
+    overflow: auto; margin: 0 10px; min-height: 0;
+    border: 1px solid var(--grid-strong); border-radius: 10px;
+    background: var(--card);
+    scrollbar-width: thin;
+  }
+  table.sheet {
+    border-collapse: separate; border-spacing: 0; width: 100%;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+  }
+  .sheet col.c-day { width: 29px; }
+  .sheet col.c-note { width: 27px; }
+  .sheet th, .sheet td {
+    padding: 0; height: 21px; text-align: center;
+    border-right: 1px solid var(--grid); border-bottom: 1px solid var(--grid);
+    font-size: 9.5px; font-weight: 500; color: var(--ink-soft);
+  }
+  .sheet thead th {
+    position: sticky; top: 0; z-index: 3;
+    background: #f4f6f4; height: 23px;
+    font-size: 8.5px; font-weight: 700; letter-spacing: .02em;
+    color: var(--ink-soft); text-transform: none;
+  }
+  .sheet thead th.act {
+    background: var(--blue); color: #fff; border-radius: 4px 4px 0 0;
+  }
+  .sheet thead th.note, .sheet td.note { border-right: 0; }
+  .sheet tbody th {
+    background: #f7f8f7; font-size: 9px; font-weight: 700; color: var(--ink-soft);
+  }
+  .sheet tbody tr.today th { background: var(--blue); color: #fff; }
+  .sheet tbody tr.today td { background: #f7f9ff; }
+
+  .sheet td button {
+    width: 100%; height: 100%; margin: 0; padding: 0;
+    border: 0; background: transparent; font: inherit;
+    font-size: 9.5px; color: var(--ink-soft); cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .sheet td button:hover { background: var(--blue-soft); }
+  .sheet td button[data-set="1"] {
+    background: var(--blue-soft); color: var(--blue); font-weight: 700;
+  }
+  .sheet td button[data-set="1"]:hover { background: #dbe4fa; }
+  .sheet td.sel button { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .sheet td.sel button[data-set="1"] { background: var(--blue); color: #fff; }
+  .sheet td.past { color: var(--ink); font-weight: 600; }
+  .sheet td.note button { color: var(--blue); font-size: 11px; font-weight: 700; }
+  .sheet tfoot th, .sheet tfoot td {
+    position: sticky; bottom: 0; z-index: 3;
+    background: #eff2ef; height: 23px; font-weight: 700;
+    color: var(--ink); font-size: 9.5px; border-bottom: 0;
+  }
+  .sheet tfoot th { font-size: 8.5px; text-transform: uppercase; letter-spacing: .06em; }
+  .sheet tfoot td.zero { color: #b6c0ba; font-weight: 500; }
+  .sheet tfoot td.act { background: var(--blue); color: #fff; }
+  .sheet tfoot td.total { background: var(--ink); color: #fff; }
+
+  /* ---------- panel de envío ---------- */
+  .panel {
+    border-top: 1px solid var(--grid-strong); background: var(--paper);
+    padding: 10px 16px 12px; height: 180px; overflow: hidden;
+  }
+  .phead {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    margin-bottom: 7px;
+  }
+  .phead b { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+  .phead span { font-size: 10.5px; color: var(--ink-soft); }
+  .phead button {
+    border: 0; background: none; font: inherit; font-size: 11px;
+    font-weight: 700; color: var(--blue); cursor: pointer; padding: 2px 0;
+  }
+
+  ul.map { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; max-height: 140px; overflow-y: auto; }
+  ul.map[hidden], #edit[hidden] { display: none; }
+  ul.map li {
+    display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center;
+    font-size: 11px; padding: 2px 0; min-width: 0;
+  }
+  ul.map code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10px; font-weight: 700; color: var(--blue);
+    background: var(--blue-soft); border-radius: 4px; padding: 2px 0; text-align: center;
+  }
+  ul.map li span { color: var(--ink-soft); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  ul.map li b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 132px; overflow: hidden; text-overflow: ellipsis; }
+
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; margin: 2px 0 6px; }
+  .chips button {
+    font: inherit; font-size: 12px; font-weight: 700; padding: 0 12px; min-height: 34px;
+    border-radius: 9px; border: 1px solid var(--grid-strong); background: var(--card);
+    color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums;
+  }
+  .chips button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .chips button.del { color: #a3271f; border-color: #f0c9c4; background: #fdf2f0; font-weight: 600; }
+  .chips button.nota { color: var(--ink-soft); font-weight: 600; border-style: dashed; }
+  .cells { display: flex; gap: 6px; margin: 4px 0 6px; }
+  .cells span {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+    background: var(--card); border: 1px solid var(--grid-strong);
+    border-radius: 8px; padding: 5px 7px;
+  }
+  .cells code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10px; font-weight: 700; color: var(--blue);
+    background: var(--blue-soft); border-radius: 4px; padding: 2px 4px; flex: 0 0 auto;
+  }
+  .cells b {
+    font-size: 11px; font-weight: 600; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cells b.empty { color: var(--ink-soft); font-weight: 500; font-style: italic; }
+  .hintline { margin: 2px 0 0; font-size: 10.5px; color: var(--ink-soft); line-height: 1.4; }
+
+  footer.bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px 14px; border-top: 1px solid var(--grid-strong);
+    background: var(--card);
+  }
+  footer.bar button {
+    flex: 1; font: inherit; font-size: 13.5px; font-weight: 700;
+    min-height: 50px; border-radius: 13px; cursor: pointer;
+    border: 1px solid var(--ink); background: var(--ink); color: #fff;
+  }
+  footer.bar button[data-done="true"] {
+    background: var(--green-soft); color: var(--green); border-color: #b9dfc8;
+  }
+  footer.bar .count {
+    font-size: 11px; color: var(--ink-soft); text-align: right; line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  footer.bar .count b { display: block; font-size: 14px; color: var(--ink); }
+
+  button:focus-visible, td button:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="eyebrow">Salida · el archivo de siempre</div>
+    <h1>La hoja, tal cual</h1>
+    <div class="file">
+      <span class="xls" aria-hidden="true">XLS</span>
+      <span class="fname">
+        Abrechnung ÜL-Geld 2026.xlsx
+        <small>Tabelle1 · Google Drive · sin archivos nuevos</small>
+      </span>
+      <span class="state" id="state">Al día</span>
+    </div>
+  </div>
+
+  <div class="sheetwrap">
+    <table class="sheet" id="sheet">
+      <caption class="sr">
+        Hoja Abrechnung ÜL-Geld 2026, Tabelle1. Filas: día del mes. Columnas: meses de enero a
+        diciembre, más la columna Bemerkung. La fila final es el total Ges.
+      </caption>
+      <colgroup>
+        <col class="c-day">
+        <col span="12">
+        <col class="c-note">
+      </colgroup>
+      <thead>
+        <tr id="headRow"></tr>
+      </thead>
+      <tbody id="body"></tbody>
+      <tfoot>
+        <tr id="footRow"></tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <section class="panel" aria-labelledby="panelTitle">
+    <div class="phead" id="phead">
+      <b id="panelTitle">Se envía así</b>
+      <span id="panelSub">Okt → columna K</span>
+    </div>
+
+    <ul class="map" id="map" aria-label="Celdas que se actualizan en el Excel"></ul>
+
+    <div id="edit" hidden>
+      <div class="chips" role="group" id="chips" aria-label="Horas dictadas"></div>
+      <div class="cells" id="cells"></div>
+      <p class="hintline" id="editHint"></p>
+    </div>
+  </section>
+
+  <footer class="bar">
+    <button type="button" id="send" data-done="false">Actualizar el Excel</button>
+    <div class="count">
+      <b id="countH">10,5 h</b>
+      Okt
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Datos reales de "Abrechnung ÜL-Geld 2026" (Tabelle1, Google Drive)
+  const YEAR = 2026;
+  const ACTIVE = 9;                  // Okt = columna K (B = Jan, N = Bemerkung)
+  const TODAY_DAY = 29;
+  const COLS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+  const WD = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+
+  const HOURS = { "10-02": 3, "10-16": 3, "10-29": 1.5, "10-30": 3, "12-05": 3 };
+  const NOTES = { "10-16": "Vertretung Franziska", "12-05": "Sábado · confirmar con Jule" };
+
+  const fmt = (n) => (n % 1 === 0 ? String(n) : n.toFixed(1).replace(".", ","));
+  const key = (m, d) => (m + 1) + "-" + String(d).padStart(2, "0");
+  const colLetter = (m) => String.fromCharCode(66 + m);          // B..M
+  const cellRef = (m, d) => colLetter(m) + (d + 1);              // día 1 = fila 2
+  const noteRef = (d) => "N" + (d + 1);
+  const weekday = (m, d) => new Date(Date.UTC(YEAR, m, d)).getUTCDay();
+  const daysInMonth = (m) => new Date(Date.UTC(YEAR, m + 1, 0)).getUTCDate();
+
+  let selected = null;   // { m, d }
+  let sent = false;
+
+  const headRow = document.getElementById("headRow");
+  const footRow = document.getElementById("footRow");
+  const body = document.getElementById("body");
+  const map = document.getElementById("map");
+  const chips = document.getElementById("chips");
+  const edit = document.getElementById("edit");
+  const phead = document.getElementById("phead");
+  const panelTitle = document.getElementById("panelTitle");
+  const panelSub = document.getElementById("panelSub");
+  const sendBtn = document.getElementById("send");
+  const stateEl = document.getElementById("state");
+
+  // ---- encabezado: Tag + 12 meses + Bem. ----
+  const thTag = document.createElement("th");
+  thTag.scope = "col"; thTag.textContent = "Tag";
+  thTag.style.textAlign = "left"; thTag.style.paddingLeft = "4px";
+  headRow.appendChild(thTag);
+  COLS.forEach((c, i) => {
+    const th = document.createElement("th");
+    th.scope = "col"; th.textContent = c;
+    if (i === ACTIVE) th.className = "act";
+    if (i === ACTIVE) th.setAttribute("aria-label", c + " · mes activo");
+    headRow.appendChild(th);
+  });
+  const thNote = document.createElement("th");
+  thNote.scope = "col"; thNote.className = "note"; thNote.textContent = "Bem.";
+  thNote.setAttribute("aria-label", "Bemerkung");
+  headRow.appendChild(thNote);
+
+  // ---- filas 2..32: días 1..31 ----
+  for (let d = 1; d <= 31; d++) {
+    const tr = document.createElement("tr");
+    if (d === TODAY_DAY) tr.className = "today";
+    const th = document.createElement("th");
+    th.scope = "row"; th.textContent = d;
+    tr.appendChild(th);
+
+    for (let m = 0; m < 12; m++) {
+      const td = document.createElement("td");
+      const k = key(m, d);
+      const valid = d <= daysInMonth(m);
+      const h = valid ? HOURS[k] : 0;
+
+      if (m === ACTIVE && valid) {
+        const b = document.createElement("button");
+        b.type = "button";
+        if (h) b.dataset.set = "1";
+        b.textContent = h ? fmt(h) : "";
+        b.setAttribute("aria-label",
+          cellRef(m, d) + " · " + WD[weekday(m, d)] + " " + d + " · " + (h ? fmt(h) + " horas" : "vacío"));
+        b.addEventListener("click", () => select(m, d));
+        td.appendChild(b);
+      } else if (h) {
+        td.className = "past";
+        td.textContent = fmt(h);
+      } else {
+        td.textContent = "";
+      }
+      if (!valid) td.style.background = "#f7f8f7";
+      tr.appendChild(td);
+    }
+
+    const tdNote = document.createElement("td");
+    tdNote.className = "note";
+    tdNote.dataset.noteDay = d;
+    tr.appendChild(tdNote);
+    body.appendChild(tr);
+  }
+
+  function paintNote(d) {
+    const row = body.children[d - 1];
+    if (!row) return;
+    const tdNote = row.querySelector('[data-note-day="' + d + '"]');
+    const note = NOTES[key(ACTIVE, d)];
+    tdNote.textContent = "";
+    if (!note) {
+      tdNote.removeAttribute("title");
+      return;
+    }
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = "✎";
+    b.title = note;
+    b.setAttribute("aria-label", noteRef(d) + " · " + note);
+    b.addEventListener("click", () => select(ACTIVE, d));
+    tdNote.appendChild(b);
+  }
+
+  // ---- fila 34: Ges. ----
+  const fTag = document.createElement("th");
+  fTag.scope = "row"; fTag.textContent = "Ges.";
+  fTag.style.textAlign = "left"; fTag.style.paddingLeft = "4px";
+  footRow.appendChild(fTag);
+  for (let m = 0; m < 12; m++) {
+    const td = document.createElement("td");
+    td.dataset.month = m;
+    footRow.appendChild(td);
+  }
+  const fNote = document.createElement("td");
+  fNote.className = "total note";
+  fNote.id = "yearTotal";
+  footRow.appendChild(fNote);
+
+  // ---- pintado de totales y panel ----
+  function paint() {
+    let year = 0;
+    for (let m = 0; m < 12; m++) {
+      let sum = 0;
+      for (let d = 1; d <= daysInMonth(m); d++) sum += HOURS[key(m, d)] || 0;
+      year += sum;
+      const td = footRow.querySelector('[data-month="' + m + '"]');
+      td.textContent = sum ? fmt(sum) : "·";
+      td.className = (m === ACTIVE ? "act" : "") + (sum ? "" : " zero");
+    }
+    document.getElementById("yearTotal").textContent = fmt(year);
+    document.getElementById("countH").textContent = fmt(
+      Array.from({ length: daysInMonth(ACTIVE) }, (_, i) => HOURS[key(ACTIVE, i + 1)] || 0)
+        .reduce((a, b) => a + b, 0)) + " h";
+
+    // celdas del mes activo + notas
+    for (let d = 1; d <= daysInMonth(ACTIVE); d++) {
+      const row = body.children[d - 1];
+      const btn = row.children[ACTIVE + 1].querySelector("button");
+      const h = HOURS[key(ACTIVE, d)] || 0;
+      if (btn) {
+        btn.textContent = h ? fmt(h) : "";
+        if (h) btn.dataset.set = "1"; else delete btn.dataset.set;
+        btn.setAttribute("aria-label", cellRef(ACTIVE, d) + " · " + WD[weekday(ACTIVE, d)] +
+          " " + d + " · " + (h ? fmt(h) + " horas" : "vacío"));
+      }
+      paintNote(d);
+    }
+
+    // celdas seleccionadas
+    body.querySelectorAll("td.sel").forEach((td) => td.classList.remove("sel"));
+    if (selected) {
+      const row = body.children[selected.d - 1];
+      const td = row && row.children[selected.m + 1];
+      if (td) td.classList.add("sel");
+    }
+
+    // lista de lo que se escribe en el archivo
+    const rows = [];
+    for (let d = 1; d <= daysInMonth(ACTIVE); d++) {
+      const h = HOURS[key(ACTIVE, d)];
+      if (!h) continue;
+      rows.push('<li><code>' + cellRef(ACTIVE, d) + "</code><span>día " + d + " · " +
+        WD[weekday(ACTIVE, d)] + "</span><b>" + fmt(h) + " h</b></li>");
+      const n = NOTES[key(ACTIVE, d)];
+      if (n) rows.push('<li><code>' + noteRef(d) + "</code><span>Bemerkung · día " +
+        d + "</span><b>" + n + "</b></li>");
+    }
+    rows.push('<li><code>N34</code><span>Ges. · total del año</span><b>' + fmt(year) + " h</b></li>");
+    map.innerHTML = rows.join("");
+  }
+
+  // ---- edición de una celda ----
+  function select(m, d) {
+    if (selected && selected.m === m && selected.d === d) return close();
+    selected = { m, d };
+    render();
+  }
+
+  function close() {
+    selected = null;
+    render();
+  }
+
+  function render() {
+    paint();
+    const head = phead.querySelector("button");
+    if (head) head.remove();
+    if (!selected) {
+      edit.hidden = true;
+      map.hidden = false;
+      panelTitle.textContent = "Se envía así";
+      panelSub.textContent = "Okt → columna K";
+      return;
+    }
+    const { m, d } = selected;
+    const h = HOURS[key(m, d)] || 0;
+    const note = NOTES[key(m, d)] || "";
+    map.hidden = true;
+    edit.hidden = false;
+    panelTitle.textContent = "Día " + d + " · " + WD[weekday(m, d)];
+    panelSub.textContent = cellRef(m, d);
+
+    const back = document.createElement("button");
+    back.type = "button"; back.textContent = "Cerrar";
+    back.addEventListener("click", close);
+    phead.appendChild(back);
+
+    chips.innerHTML = "";
+    [1, 1.5, 2, 3].forEach((v) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = fmt(v) + " h";
+      b.setAttribute("aria-pressed", String(h === v));
+      b.addEventListener("click", () => { HOURS[key(m, d)] = v; render(); });
+      chips.appendChild(b);
+    });
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "del"; del.textContent = "Sin clase";
+    del.addEventListener("click", () => { delete HOURS[key(m, d)]; delete NOTES[key(m, d)]; render(); });
+    chips.appendChild(del);
+
+    const nota = document.createElement("button");
+    nota.type = "button"; nota.className = "nota";
+    nota.textContent = note ? "Nota ✓" : "+ Nota";
+    nota.addEventListener("click", () => {
+      NOTES[key(m, d)] = note ? "" : "Vertretung Franziska";
+      if (!NOTES[key(m, d)]) delete NOTES[key(m, d)];
+      render();
+    });
+    chips.appendChild(nota);
+
+    document.getElementById("cells").innerHTML =
+      '<span><code>' + cellRef(m, d) + "</code><b>" + (h ? fmt(h) + " h" : "—") + "</b></span>" +
+      '<span><code>' + noteRef(d) + "</code><b class=\"" + (note ? "" : "empty") + "\">" +
+      (note || "Bemerkung vacía") + "</b></span>";
+
+    document.getElementById("editHint").textContent = note
+      ? "Se escribe en la fila " + (d + 1) + " de Tabelle1: las horas en " + cellRef(m, d) +
+        " y la nota en " + noteRef(d) + "."
+      : "Se escribe en la fila " + (d + 1) + " de Tabelle1: las horas en " + cellRef(m, d) +
+        "; " + noteRef(d) + " queda vacía.";
+  }
+
+  sendBtn.addEventListener("click", () => {
+    sent = !sent;
+    sendBtn.dataset.done = String(sent);
+    sendBtn.textContent = sent ? "Excel actualizado ✓" : "Actualizar el Excel";
+    stateEl.textContent = sent ? "Guardado" : "Al día";
+    stateEl.setAttribute("aria-live", "polite");
+  });
+
+  render();
+</script>
+</body>
+</html>
